@@ -55,7 +55,7 @@
 
 Biểu đồ chỉ gồm listing có giá và RAM dương. Trục RAM dùng thang log cơ số 2.
 
-## Độ nhạy mô hình dự đoán giá TV5
+## Độ nhạy mô hình dự đoán giá Định giá Hợp lý
 
 Số liệu kiểm định độ nhạy ban đầu trước khi bổ sung quy tắc phần cứng (đối chiếu thêm với kết quả S5a/S5b chính thức tại [Phần 10 — Đánh giá & Độ nhạy](../../../docs/evaluation_demo/report_part10_evaluation_demo.md)). S4 là mốc so sánh; S5a lọc `extreme` và S5b lọc `combined_flag` trên tập train. Mỗi danh mục giữ cùng tập test.
 
@@ -70,9 +70,9 @@ Số liệu kiểm định độ nhạy ban đầu trước khi bổ sung quy t�
 
 S5a giảm MAE laptop 10.603 VNĐ nhưng làm RMSE tăng và R² giảm nhẹ. Trên smartphone, cả MAE và RMSE đều tăng. S5b làm R² giảm trên cả hai danh mục, phù hợp với rủi ro mất dữ liệu về phân khúc cao cấp khi lọc mọi cờ.
 
-## Bàn giao cho TV5 và TV8
+## Bàn giao cho Định giá Hợp lý & Thẩm định XAI
 
-Ghép theo `listing_record_id`. Các cờ và điểm số, kể cả `anomaly_type` và `recommended_action`, có thể phụ thuộc vào giá thực tế. Giữ chúng ngoài tập đặc trưng X của mô hình dự đoán giá. TV5 dùng cờ để lọc hoặc kiểm tra độ nhạy trên tập train. TV8 dùng cờ để giải thích các sai số lớn sau khi dự đoán trên tập test.
+Ghép theo `listing_record_id`. Các cờ và điểm số, kể cả `anomaly_type` và `recommended_action`, có thể phụ thuộc vào giá thực tế. Giữ chúng ngoài tập đặc trưng X của mô hình dự đoán giá. Định giá Hợp lý dùng cờ để lọc hoặc kiểm tra độ nhạy trên tập train. Thẩm định & Ứng dụng dùng cờ để giải thích các sai số lớn sau khi dự đoán trên tập test.
 
 ## Cách đọc kết quả
 

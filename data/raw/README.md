@@ -8,12 +8,12 @@
 Tài liệu này đóng vai trò là biên bản bàn giao dữ liệu kỹ thuật từ giai đoạn **Web Crawling & Data Acquisition** sang giai đoạn **Data Quality & Integration**:
 - Toàn bộ dữ liệu trong thư mục này là dữ liệu thô (Raw Data) được thu thập từ 5 sàn thương mại điện tử lớn tại Việt Nam cho 2 danh mục: **Laptop** và **Smartphone**.
 - Dữ liệu được bảo toàn nguyên vẹn ở trạng thái raw, giữ nguyên kiểu dữ liệu gốc, cấu trúc HTML/JSON-LD, thông số kỹ thuật và provenance metadata.
-- **TV2** chịu trách nhiệm tiếp nhận và thực hiện các công đoạn: làm sạch (cleaning), chuẩn hóa (normalization), khử trùng lặp (deduplication), so khớp thực thể (entity matching) và tích hợp đa nguồn (cross-source integration).
+- **Quản trị & Chuẩn hóa dữ liệu** chịu trách nhiệm tiếp nhận và thực hiện các công đoạn: làm sạch (cleaning), chuẩn hóa (normalization), khử trùng lặp (deduplication), so khớp thực thể (entity matching) và tích hợp đa nguồn (cross-source integration).
 
 ### Nguyên tắc bất biến (Core Principles)
 - **Raw data là IMMUTABLE (Bất biến)**: Tuyệt đối không thay đổi, chỉnh sửa hay xóa bất kỳ file hoặc dòng dữ liệu nào trong `data/raw/`.
-- **Không overwrite trực tiếp**: TV2 không được phép ghi đè (overwrite) hoặc ghi nối (append) vào các file snapshot thô trong `data/raw/`.
-- **Phân định ranh giới đầu ra**: Mọi kết quả, dataset sau xử lý làm sạch, chuẩn hóa và tích hợp của TV2 bắt buộc phải được lưu trữ trong thư mục `data/processed/`.
+- **Không overwrite trực tiếp**: Quản trị & Chuẩn hóa dữ liệu không được phép ghi đè (overwrite) hoặc ghi nối (append) vào các file snapshot thô trong `data/raw/`.
+- **Phân định ranh giới đầu ra**: Mọi kết quả, dataset sau xử lý làm sạch, chuẩn hóa và tích hợp của Quản trị & Chuẩn hóa dữ liệu bắt buộc phải được lưu trữ trong thư mục `data/processed/`.
 
 ---
 
@@ -56,8 +56,8 @@ data/
 ```
 
 ### Ý nghĩa các thư mục:
-- **`data/raw/`**: Thư mục lưu trữ các tập tin dữ liệu thô (raw data snapshots) định dạng JSON Lines (`.jsonl`), được trích xuất trực tiếp từ các website sàn TMĐT bởi TV1. Toàn bộ nội dung trong thư mục này là bất biến (immutable) và tuân thủ Canonical Raw Schema.
-- **`data/processed/`**: Thư mục làm việc và lưu trữ đầu ra độc quyền của TV2. Chứa các tập dữ liệu đã qua tiền xử lý, làm sạch định dạng giá, trích xuất cấu hình RAM/SSD, chuẩn hóa thương hiệu, khử trùng lặp và bảng dữ liệu tích hợp hoàn chỉnh.
+- **`data/raw/`**: Thư mục lưu trữ các tập tin dữ liệu thô (raw data snapshots) định dạng JSON Lines (`.jsonl`), được trích xuất trực tiếp từ các website sàn TMĐT bởi Thu thập dữ liệu. Toàn bộ nội dung trong thư mục này là bất biến (immutable) và tuân thủ Canonical Raw Schema.
+- **`data/processed/`**: Thư mục làm việc và lưu trữ đầu ra độc quyền của Quản trị & Chuẩn hóa dữ liệu. Chứa các tập dữ liệu đã qua tiền xử lý, làm sạch định dạng giá, trích xuất cấu hình RAM/SSD, chuẩn hóa thương hiệu, khử trùng lặp và bảng dữ liệu tích hợp hoàn chỉnh.
 
 ---
 
@@ -79,7 +79,7 @@ Dự án thu thập dữ liệu từ đúng 5 sàn thương mại điện tử p
 
 ## 4. Google Drive
 
-[Raw Data Folder trên Google Drive (TV1)](https://drive.google.com/drive/folders/1wQbWDOmYZFz2Ut3AShMu2o1wkMTJESuJ?usp=drive_link)
+[Raw Data Folder trên Google Drive](https://drive.google.com/drive/folders/1wQbWDOmYZFz2Ut3AShMu2o1wkMTJESuJ?usp=drive_link)
 
 | Source | Laptop | Smartphone | Reviews |
 |---|---:|---:|---:|
@@ -152,14 +152,14 @@ raw_payload
 | 22 | `review_count_raw` | Tổng số lượt đánh giá | Số lượng đánh giá hiển thị trên trang; kiểu `int`, `string` hoặc `null`. |
 | 23 | `total_sold_raw` | Số lượng đã bán | Số sản phẩm đã bán ra nếu sàn hiển thị công khai (thường là `null` trên các sàn này). |
 | 24 | `attributes_raw` | Bảng thông số kỹ thuật | Dictionary (`key-value`) chứa toàn bộ bảng cấu hình chi tiết trích xuất nguyên bản. |
-| 25 | `raw_payload` | Payload provenance gốc | Dict chứa metadata JSON-LD, listing snapshot phục vụ audit/debug; **TV2 không sửa**. |
+| 25 | `raw_payload` | Payload provenance gốc | Dict chứa metadata JSON-LD, listing snapshot phục vụ audit/debug; **Quản trị & Chuẩn hóa dữ liệu không sửa**. |
 
-### Các ghi chú kỹ thuật quan trọng cho TV2:
+### Các ghi chú kỹ thuật quan trọng cho Quản trị & Chuẩn hóa dữ liệu:
 - **Ý nghĩa hậu tố `_raw`**: Toàn bộ các trường có hậu tố `_raw` đều là dữ liệu trích xuất nguyên bản từ HTML DOM hoặc API của website nguồn, hoàn toàn chưa qua các bước normalize, clean, chuyển đổi đơn vị hay ép kiểu.
-- **Đặc thù trường giá (`price_raw`, `original_price_raw`)**: Tùy theo từng nguồn, giá có thể là chuỗi ký tự định dạng kiểu Việt Nam (`23.990.000 ₫`), chuỗi số (`23990000`), chuỗi ký tự thông báo (`Liên hệ`, `Tạm hết hàng`), hoặc `null`. Giá gốc `original_price_raw` đã được TV1 lọc bỏ các giá phụ kiện/trả góp/member, nhưng TV2 cần parse số và xử lý logic so sánh.
+- **Đặc thù trường giá (`price_raw`, `original_price_raw`)**: Tùy theo từng nguồn, giá có thể là chuỗi ký tự định dạng kiểu Việt Nam (`23.990.000 ₫`), chuỗi số (`23990000`), chuỗi ký tự thông báo (`Liên hệ`, `Tạm hết hàng`), hoặc `null`. Giá gốc `original_price_raw` đã được Thu thập dữ liệu lọc bỏ các giá phụ kiện/trả góp/member, nhưng Quản trị & Chuẩn hóa dữ liệu cần parse số và xử lý logic so sánh.
 - **Đặc thù thông số kỹ thuật (`attributes_raw`)**: Là một dictionary thuần túy lưu trữ các cặp thông số (như `{"Màn hình": "14 inch OLED", "CPU": "Intel Core Ultra 5"}`). Các khóa và giá trị phụ thuộc vào cấu trúc bảng của từng sàn, có thể chứa dấu xuống dòng, khoảng trắng thừa hoặc tên gọi khác nhau giữa các sàn.
-- **Trường `raw_payload`**: Là đối tượng provenance lưu vết dữ liệu gốc nhằm mục đích kiểm tra chéo (audit trail). TV2 tuyệt đối không can thiệp, chỉnh sửa hay xóa bỏ trường này.
-- **Không tự suy diễn giá trị thiếu (Missing values)**: Nếu một trường raw có giá trị `null` hoặc chuỗi rỗng `""`, TV2 phải tôn trọng bản chất thiếu dữ liệu của nguồn, không được tự ý điền các giá trị mặc định giả tạo làm sai lệch bản chất dữ liệu thô.
+- **Trường `raw_payload`**: Là đối tượng provenance lưu vết dữ liệu gốc nhằm mục đích kiểm tra chéo (audit trail). Quản trị & Chuẩn hóa dữ liệu tuyệt đối không can thiệp, chỉnh sửa hay xóa bỏ trường này.
+- **Không tự suy diễn giá trị thiếu (Missing values)**: Nếu một trường raw có giá trị `null` hoặc chuỗi rỗng `""`, Quản trị & Chuẩn hóa dữ liệu phải tôn trọng bản chất thiếu dữ liệu của nguồn, không được tự ý điền các giá trị mặc định giả tạo làm sai lệch bản chất dữ liệu thô.
 
 ---
 
@@ -211,7 +211,7 @@ raw_payload
 | 16 | `buy_date_raw` | Ngày mua hàng đã xác thực | Thời điểm khách hàng mua hàng (verified purchase badge nếu có). |
 | 17 | `reply_raw` | Phản hồi của quản trị viên | Nội dung phản hồi từ đại diện sàn bán hàng / CSKH (nếu có). |
 | 18 | `attached_files_raw` | Danh sách tệp đính kèm | Mảng chứa URL các hình ảnh/video thực tế người dùng chụp đính kèm review. |
-| 19 | `raw_payload` | Payload provenance gốc | Dict chứa bản ghi response thô từ API review của sàn; **TV2 không sửa**. |
+| 19 | `raw_payload` | Payload provenance gốc | Dict chứa bản ghi response thô từ API review của sàn; **Quản trị & Chuẩn hóa dữ liệu không sửa**. |
 
 ---
 
@@ -246,11 +246,11 @@ Hệ thống dữ liệu thô đã trải qua quy trình kiểm thử và thẩm
 
 ---
 
-## 8. Quy định cho TV2
+## 8. Quy định cho Quản trị & Chuẩn hóa dữ liệu
 
-Nhằm đảm bảo tính toàn vẹn dữ liệu, quy trình khoa học dữ liệu chuẩn mực và phân định trách nhiệm rõ ràng giữa các giai đoạn của dự án, các quy định sau được áp dụng bắt buộc cho thành viên phụ trách **TV2 (Data Quality & Integration)**:
+Nhằm đảm bảo tính toàn vẹn dữ liệu, quy trình khoa học dữ liệu chuẩn mực và phân định trách nhiệm rõ ràng giữa các giai đoạn của dự án, các quy định sau được áp dụng bắt buộc cho thành viên phụ trách **Quản trị & Chuẩn hóa dữ liệu (Data Quality & Integration)**:
 
-### TV2 ĐƯỢC PHÉP:
+### Quản trị & Chuẩn hóa dữ liệu ĐƯỢC PHÉP:
 1. **Làm sạch và chuẩn hóa giá (Price parsing & normalization)**: Phân tích cú pháp chuỗi `price_raw`, `original_price_raw` thành kiểu số nguyên/thực (`int`/`float`), quy đổi về đơn vị chuẩn (VND), tính toán tỷ lệ chiết khấu, xử lý các trường hợp "Liên hệ" hoặc ngoại lai.
 2. **Xử lý dữ liệu khuyết thiếu (Missing value handling)**: Phân loại cơ chế missing (MCAR, MAR, MNAR), áp dụng kỹ thuật loại bỏ hoặc điền khuyết (imputation) phù hợp trong tập dữ liệu mới dưới `data/processed/`.
 3. **Chuẩn hóa thông số kỹ thuật (Specification normalization)**: Bóc tách, trích xuất và chuẩn hóa các trường thông số kỹ thuật quan trọng từ `attributes_raw` và tên sản phẩm thành các cột có cấu trúc riêng (RAM theo GB, SSD theo GB/TB, CPU family/generation, độ phân giải màn hình, kích thước màn hình theo inch, dung lượng pin theo mAh/Wh).
@@ -260,7 +260,7 @@ Nhằm đảm bảo tính toàn vẹn dữ liệu, quy trình khoa học dữ li
 7. **Tích hợp đa nguồn (Cross-source integration)**: Xây dựng bảng dữ liệu thống nhất phục vụ phân tích so sánh giá, thị phần và mô hình hóa machine learning.
 8. **Tạo dataset mới trong `data/processed/`**: Tự do kiến trúc các bảng dữ liệu mới, định dạng tập tin lưu trữ (ví dụ `.csv`, `.parquet`, `.jsonl`) bên trong thư mục `data/processed/`.
 
-### TV2 KHÔNG ĐƯỢC PHÉP:
+### Quản trị & Chuẩn hóa dữ liệu KHÔNG ĐƯỢC PHÉP:
 1. **Không sửa raw**: Tuyệt đối không chỉnh sửa nội dung bất kỳ tập tin nào trong `data/raw/`.
 2. **Không overwrite raw**: Không lưu đè kết quả đã làm sạch vào các file thô ban đầu.
 3. **Không xóa raw**: Không xóa bất kỳ tập tin snapshot nào trong `data/raw/` (kể cả các file rỗng như `hoanghamobile/*_reviews.jsonl`).
@@ -271,4 +271,4 @@ Nhằm đảm bảo tính toàn vẹn dữ liệu, quy trình khoa học dữ li
 
 ## 9. Handoff Note
 
-> TV1 đã hoàn tất crawling và validation schema cho 5 nguồn. TV2 bắt đầu từ các file trong `data/raw/` và tạo toàn bộ output xử lý dưới `data/processed/`.
+> Thu thập dữ liệu đã hoàn tất crawling và validation schema cho 5 nguồn. Quản trị & Chuẩn hóa dữ liệu bắt đầu từ các file trong `data/raw/` và tạo toàn bộ output xử lý dưới `data/processed/`.

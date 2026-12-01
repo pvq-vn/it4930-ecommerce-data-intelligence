@@ -390,3 +390,29 @@ def test_smartphone_csv_has_no_all_nan_perf_rating_column() -> None:
     assert 0.0 < df["cpu_perf_rating"].max() <= 100.0
     ordered = df.dropna(subset=["cpu_benchmark_score"]).sort_values("cpu_benchmark_score")
     assert ordered["cpu_perf_rating"].is_monotonic_increasing
+
+
+@requires_phone_benchmarks
+def test_apple_a18_bionic_and_a20_flagship_tier_handling() -> None:
+    from src.market_graph.louvain_segments import extract_cpu_tier
+
+    main_index, alias_index = _load_phone_index(PHONE_CPU_CSV)
+    matched, reason = match_phone_cpu("Apple A18 Bionic", main_index, alias_index)
+    assert reason is None
+    assert matched is not None
+    assert matched["bench_model"] == "Apple A18"
+    assert matched["benchmark_score"] == pytest.approx(6130.0)
+
+    assert extract_cpu_tier("Apple A20 Pro") == "apple_a_flagship"
+    assert extract_cpu_tier("Apple M6") == "apple_m_base"
+
+    segments_path = Path(__file__).resolve().parents[1] / "data" / "market_graph" / "louvain_segments.csv"
+    if segments_path.exists():
+        seg_df = pd.read_csv(segments_path)
+        apple_flagships = seg_df[
+            (seg_df["category"] == "smartphone")
+            & (seg_df["price_min_m"] >= 35.0)
+            & seg_df["top_brands"].astype(str).str.contains("Apple", na=False)
+        ]
+        assert not apple_flagships.empty
+        assert (apple_flagships["cpu_perf_median"] >= 5000.0).all()

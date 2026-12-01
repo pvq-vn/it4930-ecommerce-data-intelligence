@@ -27,7 +27,6 @@ cpu,MediaTek D7100,3,not_in_benchmark
 cpu,MediaTek G99,3,not_in_benchmark
 cpu,MediaTek Dimensity 7100,3,not_in_benchmark
 cpu,Dimensity 6360 MAX,3,not_in_benchmark
-cpu,Apple A18 Bionic,3,not_in_benchmark
 cpu,Helio P23,2,not_in_benchmark
 cpu,Spreadtrum SC6531E,2,not_in_benchmark
 cpu,MT6261M,2,not_in_benchmark

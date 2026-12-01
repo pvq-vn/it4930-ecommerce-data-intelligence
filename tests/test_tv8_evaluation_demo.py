@@ -15,11 +15,11 @@ OUTPUT = DEMO / "outputs"
 CATEGORIES = {"laptop": (3227, 819), "smartphone": (3276, 810)}
 MODELS = ("ridge", "rf", "lgbm")
 EXPECTED_TABS = [
-    "Tổng quan & Quy luật giá (TV1–TV3)",
-    "Cạnh tranh đa sàn & Review (TV4 & TV6)",
-    "Thẩm định giá hợp lý (TV5–TV8)",
-    "Kiểm toán bất thường (TV7)",
-    "Đánh giá mô hình & XAI (TV8)",
+    "Tổng quan & Quy luật giá",
+    "Cạnh tranh đa sàn & Review",
+    "Thẩm định giá hợp lý",
+    "Kiểm toán bất thường",
+    "Đánh giá mô hình & XAI",
 ]
 TABLES = {
     "table_10_1_model_benchmark_3d.csv": {"category", "model", "mae_vnd", "rmse_vnd", "r2", "mae_change_pct"},
@@ -214,8 +214,8 @@ def test_market_data_loaders_cover_all_tv1_to_tv7_pillars(market_api):
         assert item["question"] and item["finding"] and item["action"]
 
     holes = market_api.load_structural_holes()
-    assert len(holes) == 90
-    assert int(holes["gap_type"].eq("retailer_blind_spot").sum()) == 68
+    assert len(holes) == 94
+    assert int(holes["gap_type"].eq("retailer_blind_spot").sum()) == 72
     assert int(holes["gap_type"].eq("underserved_high_demand").sum()) == 22
 
     flags = market_api.load_tv7_full_flags()
@@ -256,14 +256,29 @@ def test_demo_screenshots_are_valid_jpeg(filename):
 
 
 def test_app_renders_five_tabs_and_supports_both_fair_value_modes():
+    import re
     from streamlit.testing.v1 import AppTest
 
     app = AppTest.from_file(str(DEMO / "app.py"), default_timeout=90).run()
     assert [tab.label for tab in app.tabs] == EXPECTED_TABS
     assert not app.exception and not app.error
 
+    # Verify zero TV1-TV8 tags leak into rendered UI labels, metrics, or subheaders
+    tv_pat = re.compile(r"\bTV[1-8]\b")
+    for el in [*app.tabs, *app.metric, *app.subheader]:
+        txt = getattr(el, "label", "") or getattr(el, "value", "")
+        assert not tv_pat.search(str(txt)), f"Unexpected TV tag in UI element: {txt}"
+
+    # Verify Light <-> Dark mode toggle works cleanly in both directions
+    app.toggle(key="dark_mode_toggle").set_value(True).run()
+    assert not app.exception and not app.error
+    assert app.toggle(key="dark_mode_toggle").value is True
+    app.toggle(key="dark_mode_toggle").set_value(False).run()
+    assert not app.exception and not app.error
+    assert app.toggle(key="dark_mode_toggle").value is False
+
     initial_metrics = {metric.label: metric.value for metric in app.metric}
-    assert initial_metrics["Tổng sản phẩm thu thập (TV1)"] == "10.316"
+    assert initial_metrics["Tổng sản phẩm thu thập"] == "10.316"
     assert "Giá niêm yết thực tế tại sàn" in initial_metrics
     assert "Giá hợp lý theo cấu hình (Fair Value)" in initial_metrics
     assert "Độ lệch (Thực tế − Hợp lý)" in initial_metrics
@@ -274,3 +289,21 @@ def test_app_renders_five_tabs_and_supports_both_fair_value_modes():
     assert not app.exception and not app.error
     sim_metrics = {metric.label: metric.value for metric in app.metric}
     assert sim_metrics["Giá dự đoán"] == "22.642.018 đ"
+
+
+def test_cross_platform_plot_figures_renders_300_dpi_pngs(tmp_path):
+    with pytest.MonkeyPatch.context() as patch:
+        patch.syspath_prepend(str(DEMO))
+        plotter = import_module("plot_figures")
+
+    out_ablation = plotter.render_ablation_figure(figure_dir=tmp_path)
+    out_diag = plotter.render_error_diagnostic_figures(figure_dir=tmp_path)
+    out_xai = plotter.render_explainability_figures(figure_dir=tmp_path)
+    all_paths = [out_ablation, *out_diag, *out_xai]
+    assert len(all_paths) == 7
+    for path in all_paths:
+        assert path.is_file()
+        with Image.open(path) as img:
+            assert img.format == "PNG"
+            assert img.size[0] >= 2400
+            assert img.info.get("dpi") == pytest.approx((300, 300), abs=0.5)

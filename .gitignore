@@ -4,6 +4,9 @@ __pycache__/
 *$py.class
 *.so
 .Python
+*.egg-info/
+dist/
+build/
 
 # Virtual Environment
 .venv/
@@ -11,41 +14,53 @@ env/
 venv/
 ENV/
 
-# Testing & Cache
+# Testing, Linting & Cache
 .pytest_cache/
 .coverage
 htmlcov/
+.mypy_cache/
+.ruff_cache/
+.cache/
 
-# Logs
+# Jupyter Notebook Checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# Logs & Temp Files
 *.log
+*.bak
+*.tmp
+*.swp
+scratch_test_out.txt
+test.*
 
 # IDE & OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Temporary & Scratch
+# Temporary, Scratch & Ad-hoc Local Experiments (not for submission)
 scratch/
+experiments/
+catboost_info/
 
 # Environment variables & secrets
 .env
+.env.*
 
-# raw data
+# Raw & Intermediate Large Datasets (stored externally on Google Drive)
 data/raw
-
-# TV6 Large models (weights exceed 100MB GitHub limit)
-data/tv6/models/
-data/tv6/*.jsonl
-
-scratch_test_out.txt
-
-# Large local datasets / generated market-graph artifacts
 data/TV2_Data_Handoff/
 data/laptopmedia/
 data/staging/
 data/silver_v2/
 data/gold_v2/*.jsonl
+
+# TV6 Large models & intermediate JSONL (weights exceed 100MB GitHub limit)
+data/tv6/models/
+data/tv6/*.jsonl
 
 # PyVis local assets generated at runtime
 lib/
@@ -58,5 +73,33 @@ data/market_graph/benchmarks/*.html
 !data/market_graph/benchmarks/notebookcheck_cpu_phone.html
 data/market_graph/benchmarks/*.js
 
-test.*
-catboost_info/
+# LaTeX / Beamer slides & build artifacts (delivered separately outside Git repo)
+Slide/
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+_minted*/
+
+# Internal team notes, auto-generated profiling dumps & redundant intermediate artifacts
+docs/reports/PRESENTATION_AND_DEFENSE_PLAYBOOK.md
+docs/EDA/tv3.md
+reports/
+src/eda/outputs/tables/*.md
+src/evaluation_demo/outputs/baseline_summary.md
+src/evaluation_demo/outputs/tv3_stage_summary.md
+data/market_graph/sample_100_*
+data/market_graph/raw_products_export.csv
+data/market_graph/llm_spec_cache.jsonl
+data/market_graph/products_cleaned.jsonl
+data/market_graph/split/

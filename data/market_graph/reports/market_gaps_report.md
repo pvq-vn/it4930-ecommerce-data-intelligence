@@ -46,7 +46,7 @@
 
 ## 3. Khoảng trống Thị trường (Structural Holes)
 
-- **Điểm mù theo nhà bán lẻ (Retailer Blind Spots):** 68 phân khúc bỏ ngỏ.
+- **Điểm mù theo nhà bán lẻ (Retailer Blind Spots):** 72 phân khúc bỏ ngỏ.
 - **Phân khúc nhu cầu cao ít cạnh tranh (Underserved):** 22 phân khúc.
 
 ### 3.1 Điểm mù của từng sàn (Retailer Blind Spots)

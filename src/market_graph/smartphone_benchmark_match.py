@@ -162,7 +162,7 @@ def match_phone_cpu(
             return _result(alias_index[alias], "product_alias", "medium"), None
 
     suffix_variants = [
-        (f" {suffix}", suffix) for suffix in ("ultimate", "ultra", "energy", "aie")
+        (f" {suffix}", suffix) for suffix in ("bionic", "ultimate", "ultra", "energy", "aie")
     ] + [("+", "+")]
     for suffix, label in suffix_variants:
         if key.endswith(suffix):

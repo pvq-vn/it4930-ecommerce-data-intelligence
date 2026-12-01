@@ -2,7 +2,7 @@
 Script thực thi Nhiệm vụ 2.1: Phân tích tương quan & Mối liên hệ Cấu hình - Giá bán
 (Bivariate Correlations, Hardware Segments & Hypothesis Testing: ANOVA & Kruskal-Wallis)
 
-Thực hiện theo tiêu chuẩn TV3 (docs/tv3/tv3.md) và feature contracts (docs/feature_contracts_tv3_tv8.md).
+Thực hiện theo tiêu chuẩn TV3 (docs/EDA/tv3.md) và feature contracts (docs/data_engineering/feature_contracts_tv3_tv8.md).
 """
 
 import sys

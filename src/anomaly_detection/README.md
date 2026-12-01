@@ -1,6 +1,6 @@
 # Phát hiện bất thường
 
-Bản thảo nội dung Phần 9 của báo cáo đồ án nằm tại [`report_section_9.md`](report_section_9.md).
+Bản thảo nội dung Phần 9 của báo cáo đồ án nằm tại [`report_section_9.md`](../../docs/anomaly_detection/report_part9_anomaly_detection.md).
 
 Chạy từ thư mục gốc dự án:
 
@@ -13,10 +13,10 @@ Chương trình đọc `data/processed/products_processed.jsonl` và tạo:
 - `outputs/anomaly_flags.csv`: cờ theo từng listing, nhóm đối chiếu và lý do.
 - `outputs/anomaly_summary.csv`: số lượng theo danh mục, trạng thái giá và mức cờ.
 - `outputs/anomaly_method_summary.csv`: số lượng cờ của từng phương pháp và phần giao nhau.
-- `outputs/anomaly_report.md`: phương pháp, thống kê theo loại bất thường, biểu đồ và kết quả độ nhạy TV5.
+- `outputs/anomaly_report.md`: phương pháp, thống kê theo loại bất thường, biểu đồ và kết quả độ nhạy Định giá Hợp lý.
 - `outputs/anomaly_price_vs_ram.png`: log giá theo RAM, tô màu theo mức độ bất thường.
 
-`outputs/tv5_sensitivity.csv` lưu số liệu S4/S5a/S5b trích từ mục TV5.B của báo cáo kiểm toán. Chương trình đọc bảng này để đưa vào báo cáo, không huấn luyện lại mô hình TV5. Các thư viện cần thiết gồm NumPy, pandas, scikit-learn, Matplotlib và tabulate.
+`outputs/tv5_sensitivity.csv` lưu số liệu S4/S5a/S5b trích từ mục Định giá Hợp lý.B của báo cáo kiểm toán. Chương trình đọc bảng này để đưa vào báo cáo, không huấn luyện lại mô hình Định giá Hợp lý. Các thư viện cần thiết gồm NumPy, pandas, scikit-learn, Matplotlib và tabulate.
 
 Giá thiếu hoặc không dương được ghi trạng thái riêng. IQR và Isolation Forest chỉ xét giá dương, tách laptop và smartphone. IQR dùng log giá và nhóm danh mục + thương hiệu khi thương hiệu có ít nhất 20 bản ghi giá dương trong danh mục. Các thương hiệu ít mẫu được gộp theo danh mục. Vi phạm biên 3 IQR hoặc có ít nhất hai phương pháp đồng thuận được xếp mức `extreme`; các bản ghi có cờ còn lại là `review`.
 
@@ -36,4 +36,4 @@ File chi tiết tách riêng `rule_flag`, `iqr_flag`, `isolation_forest_flag`, `
 
 Nếu nhiều loại cùng khớp, ưu tiên lỗi giá thấp/sai danh mục rồi tới lỗi thông số. Flagship cần giá trên biên IQR, không vi phạm quy tắc và có RAM ≥ 32 GB, storage ≥ 1.024 GB hoặc RTX 4080/4090. Xác minh nguồn trước khi xử lý. Pipeline giữ đầy đủ listing.
 
-**Bàn giao TV5 và TV8.** Ghép theo `listing_record_id`. Loại cờ và điểm bất thường, gồm `isolation_score`, `combined_flag`, `anomaly_type` và `recommended_action`, khỏi đặc trưng đầu vào của mô hình giá vì chúng có thể phụ thuộc vào giá mục tiêu. TV5 dùng chúng để lọc hoặc đo độ nhạy trên tập train. TV8 đối chiếu với sai số lớn sau khi dự đoán trên tập test.
+**Bàn giao Định giá Hợp lý & Thẩm định XAI.** Ghép theo `listing_record_id`. Loại cờ và điểm bất thường, gồm `isolation_score`, `combined_flag`, `anomaly_type` và `recommended_action`, khỏi đặc trưng đầu vào của mô hình giá vì chúng có thể phụ thuộc vào giá mục tiêu. Định giá Hợp lý dùng chúng để lọc hoặc đo độ nhạy trên tập train. Thẩm định & Ứng dụng đối chiếu với sai số lớn sau khi dự đoán trên tập test.

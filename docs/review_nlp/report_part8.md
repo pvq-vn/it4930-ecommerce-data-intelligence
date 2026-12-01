@@ -1,21 +1,21 @@
 # PHẦN 8: XỬ LÝ NGÔN NGỮ TỰ NHIÊN & KHAI PHÁ DỮ LIỆU ĐÁNH GIÁ (REVIEW NLP & SENTIMENT ANALYSIS)
 
-**Tác giả phụ trách**: Thành viên 6 (TV6 – Xử lý Ngôn ngữ Tự nhiên & Khai phá Đánh giá Khách hàng)  
+**Tác giả phụ trách**: Thành viên 6 (Khai phá Đánh giá (NLP) – Xử lý Ngôn ngữ Tự nhiên & Khai phá Đánh giá Khách hàng)  
 **Mã học phần**: IT4930 – Khoa học Dữ liệu & Trí tuệ Kinh doanh  
 **Tập dữ liệu nghiên cứu**: Toàn bộ kho dữ liệu đánh giá thương mại điện tử công nghệ gồm **15.805 bản ghi** ($14.869$ review hợp lệ có văn bản, $936$ review cách ly audit)  
-**Căn cứ tài liệu quy chuẩn**: [docs/feature_contracts_tv3_tv8.md](../feature_contracts_tv3_tv8.md)  
+**Căn cứ tài liệu quy chuẩn**: [docs/feature_contracts_tv3_tv8.md](../data_engineering/feature_contracts_tv3_tv8.md)  
 **Môi trường thực nghiệm**: Python 3.12, PyTorch 2.5.1, Transformers 4.46.3, Underthesea 6.8.4, Scikit-learn 1.6.1 trên GPU NVIDIA GeForce RTX 2060 SUPER (8GB VRAM GDDR6, CUDA 12.2)  
 
 ---
 
-## 8.1. Tổng quan Phân hệ TV6 & Kiến trúc View Phân tích Độc lập (Bước 0)
+## 8.1. Tổng quan Phân hệ Khai phá Đánh giá (NLP) & Kiến trúc View Phân tích Độc lập (Bước 0)
 
-Trong hệ sinh thái dữ liệu đa chiều của đồ án **IT4930 E-Commerce Data Intelligence**, các phân hệ TV3, TV4, TV5 và TV7 chủ yếu khai thác các thuộc tính định lượng và thông số kỹ thuật phần cứng (RAM, CPU, Ổ cứng, Giá niêm yết, Tỷ lệ giảm giá). Tuy nhiên, thông số kỹ thuật thuần túy chỉ đại diện cho cấu hình xuất xưởng lý thuyết, chưa thể hiện được:
+Trong hệ sinh thái dữ liệu đa chiều của đồ án **IT4930 E-Commerce Data Intelligence**, các phân hệ Khám phá dữ liệu (EDA), Đồ thị Thị trường, Định giá Hợp lý & Kiểm toán Bất thường chủ yếu khai thác các thuộc tính định lượng và thông số kỹ thuật phần cứng (RAM, CPU, Ổ cứng, Giá niêm yết, Tỷ lệ giảm giá). Tuy nhiên, thông số kỹ thuật thuần túy chỉ đại diện cho cấu hình xuất xưởng lý thuyết, chưa thể hiện được:
 1. **Trải nghiệm sử dụng thực tế**: Máy chạy mượt hay giật lag, tản nhiệt tốt hay nóng ran, quạt kêu ồn, màn hình có điểm chết hay hở sáng.
 2. **Thiện cảm thương hiệu & Mức độ tín nhiệm (Brand Sentiment & Trust)**: Phản hồi về độ bền bỉ, độ tin cậy của nhà sản xuất.
 3. **Chất lượng dịch vụ bán lẻ**: Khâu tư vấn, đóng gói, tốc độ giao vận và chính sách bảo hành hậu mãi của chuỗi cửa hàng.
 
-**Phân hệ TV6** nhận trách nhiệm tiếp nhận dữ liệu review thô từ TV2 (Gold v2), xây dựng pipeline NLP tiếng Việt chuyên sâu, kiểm toán chất lượng nội dung, phân loại cảm xúc đa lớp, khai phá chủ đề và khía cạnh công nghệ (ABSA), và bàn giao bảng đặc trưng tổng hợp theo sản phẩm cho **TV5 (Mô hình hóa Dự đoán Giá)**.
+**Phân hệ Khai phá Đánh giá (NLP)** nhận trách nhiệm tiếp nhận dữ liệu review thô từ Quản trị & Chuẩn hóa dữ liệu (Gold v2), xây dựng pipeline NLP tiếng Việt chuyên sâu, kiểm toán chất lượng nội dung, phân loại cảm xúc đa lớp, khai phá chủ đề và khía cạnh công nghệ (ABSA), và bàn giao bảng đặc trưng tổng hợp theo sản phẩm cho **Định giá Hợp lý (Mô hình hóa Dự đoán Giá)**.
 
 ```mermaid
 flowchart TD
@@ -41,10 +41,10 @@ flowchart TD
 - **Bảo toàn 100% dữ liệu gốc (Zero Data Loss)**: Toàn bộ 15.805 review được giữ nguyên vẹn trong [`reviews_tv6_all.jsonl`](../../data/tv6/reviews_tv6_all.jsonl). 
 - **Cách ly kiểm toán chuẩn mực**: Phân tách thành hai luồng xử lý:
   * **Tập Usable** ($N = 14.869$, chiếm $94,08\%$): Chứa văn bản thực tế, thỏa mãn tiền điều kiện NLP.
-  * **Tập Unusable** ($N = 936$, chiếm $5,92\%$): Bao gồm 489 review từ Viettel Store bị khuyết toàn bộ văn bản và 447 review rỗng/chỉ chứa khoảng trắng từ CellphoneS. Nhóm này được cách ly riêng trong [`reviews_tv6_unusable.jsonl`](../../data/tv6/reviews_tv6_unusable.jsonl) để phục vụ thanh tra chất lượng dữ liệu của TV8.
+  * **Tập Unusable** ($N = 936$, chiếm $5,92\%$): Bao gồm 489 review từ Viettel Store bị khuyết toàn bộ văn bản và 447 review rỗng/chỉ chứa khoảng trắng từ CellphoneS. Nhóm này được cách ly riêng trong [`reviews_tv6_unusable.jsonl`](../../data/tv6/reviews_tv6_unusable.jsonl) để phục vụ thanh tra chất lượng dữ liệu của Thẩm định & Ứng dụng.
 - **Làm giàu ngữ cảnh**: Nối khóa `source_parent_id` với `dim_source_parents.jsonl` để bổ sung tên sản phẩm cha chuẩn mực (`product_name`), giải quyết triệt để lỗi sinh 45.651 dòng giả nếu nối nhầm với bảng biến thể listing.
 
-### Bảng 8.1: Quy chuẩn Bảng View 23 Trường Canonical Phân hệ TV6
+### Bảng 8.1: Quy chuẩn Bảng View 23 Trường Canonical Phân hệ Khai phá Đánh giá (NLP)
 
 | Nhóm Trường | Tên Cột Canonical | Kiểu Dữ liệu | Ý nghĩa & Mục đích Sử dụng |
 |:---|:---|:---|:---|
@@ -55,7 +55,7 @@ flowchart TD
 | | `category` | string | Ngành hàng thiết bị (`laptop`, `smartphone`) |
 | **Nội dung đánh giá** | `rating_raw` | int8 ($1 \rightarrow 5$) | Điểm số sao đánh giá gốc của người dùng |
 | | `rating_norm` | float32 ($1.0 \rightarrow 5.0$) | Điểm số sao đã chuẩn hóa kiểu dữ liệu |
-| | `review_text_normalized` | string (UTF-8) | Văn bản đánh giá sau tầng làm sạch sơ bộ của TV2 |
+| | `review_text_normalized` | string (UTF-8) | Văn bản đánh giá sau tầng làm sạch sơ bộ của Quản trị & Chuẩn hóa dữ liệu |
 | | `review_time_raw` | string (ISO-8601) | Mốc thời gian gửi đánh giá của người mua hàng |
 | | `author_raw` | string | Tên hoặc biệt danh người đánh giá |
 | **Cờ kiểm toán** | `review_usable` | boolean | Cờ xác định review có văn bản hợp lệ cho NLP (True/False) |
@@ -70,7 +70,7 @@ flowchart TD
 | | `raw_file` | string | Đường dẫn tệp dữ liệu thô ban đầu |
 | | `raw_line_number` | int32 | Vị trí dòng bản ghi trong tệp thô |
 | | `gold_version` | string | Phiên bản schema Gold (`gold_v2`) |
-| | `tv6_pipeline_version` | string | Phiên bản pipeline TV6 (`tv6-v1.0.0`) |
+| | `tv6_pipeline_version` | string | Phiên bản pipeline Khai phá Đánh giá (NLP) (`tv6-v1.0.0`) |
 
 ---
 
@@ -110,7 +110,7 @@ flowchart TD
   * *"Ok"* (128 lần).
   * *"5 sao"* (104 lần).
   * *"tốt"* (91 lần) / *"Hài lòng"* (52 lần) / *"Sản phẩm rất tốt"* (50 lần)...
-- **Khẳng định phương pháp luận khoa học**: Đây **không phải là dữ liệu giả (fake reviews)** hay lỗi cào dữ liệu lặp lại. Đây là các giao dịch mua hàng độc lập từ những khách hàng khác nhau (`author_raw` và mã giao dịch khác biệt) sử dụng các gợi ý có sẵn trên ứng dụng di động để nhanh chóng hoàn thành đánh giá. Việc TV6 giữ lại nguyên vẹn các review này đảm bảo đo lường chính xác khối lượng giao dịch và sự tín nhiệm của từng model máy.
+- **Khẳng định phương pháp luận khoa học**: Đây **không phải là dữ liệu giả (fake reviews)** hay lỗi cào dữ liệu lặp lại. Đây là các giao dịch mua hàng độc lập từ những khách hàng khác nhau (`author_raw` và mã giao dịch khác biệt) sử dụng các gợi ý có sẵn trên ứng dụng di động để nhanh chóng hoàn thành đánh giá. Việc Khai phá Đánh giá (NLP) giữ lại nguyên vẹn các review này đảm bảo đo lường chính xác khối lượng giao dịch và sự tín nhiệm của từng model máy.
 
 ### 8.2.3. Phát hiện Nghịch lý Bất nhất Điểm số – Văn bản (Rating–Text Mismatch)
 *Căn cứ [table_1_5_rating_text_mismatch_audit.md](../../data/tv6/tables/table_1_5_rating_text_mismatch_audit.md):*
@@ -125,7 +125,7 @@ flowchart TD
   * Chỉ có **1.897 sản phẩm** ($26,90\%$) có ít nhất 1 review hợp lệ.
   * Có tới **5.154 sản phẩm** ($73,10\%$) **hoàn toàn không có review**.
   * Hoàng Hà Mobile ($285$ sản phẩm) và Viettel Store ($167$ sản phẩm) hoàn toàn khuyết review text.
-- Đây là insight mang tính sống còn để TV6 thiết kế cờ nhị phân `has_review_data` trong bảng bàn giao cho TV5.
+- Đây là insight mang tính sống còn để Khai phá Đánh giá (NLP) thiết kế cờ nhị phân `has_review_data` trong bảng bàn giao cho Định giá Hợp lý.
 
 ---
 
@@ -133,7 +133,7 @@ flowchart TD
 
 ![Fig 2.1: Phân bố Tần suất Top 30 Từ tố Tiếng Việt Sau Tiền Xử Lý](../../data/tv6/figures/fig_2_1_top_tokens_frequency.png)
 
-Ngôn ngữ review thương mại điện tử công nghệ tại Việt Nam mang tính phi hình thức cao, pha trộn dày đặc từ lóng, teencode, viết tắt thuật ngữ phần cứng và tiếng lóng chuyển dịch nghĩa. Phân hệ TV6 đã thiết kế một pipeline tiền xử lý 7 tầng chuyên sâu tại [`src/review_nlp/vietnamese_nlp_utils.py`](../../src/review_nlp/vietnamese_nlp_utils.py):
+Ngôn ngữ review thương mại điện tử công nghệ tại Việt Nam mang tính phi hình thức cao, pha trộn dày đặc từ lóng, teencode, viết tắt thuật ngữ phần cứng và tiếng lóng chuyển dịch nghĩa. Phân hệ Khai phá Đánh giá (NLP) đã thiết kế một pipeline tiền xử lý 7 tầng chuyên sâu tại [`src/review_nlp/vietnamese_nlp_utils.py`](../../src/review_nlp/vietnamese_nlp_utils.py):
 
 ### 8.3.1. Các Tầng Chuyển đổi Dữ liệu Cốt lõi
 *Căn cứ [table_2_1_preprocessing_pipeline_stages.md](../../data/tv6/tables/table_2_1_preprocessing_pipeline_stages.md):*
@@ -175,7 +175,7 @@ Nhiều từ viết tắt trong đánh giá công nghệ mang tính đa nghĩa t
   * **Negative ($8,78\%$)**: Gồm các đánh giá 1–2 sao hoặc văn bản phàn nàn sự cố.
   * **Neutral ($2,99\%$)**: Gồm các đánh giá 3 sao hoặc nhận xét pha trộn khen chê vừa phải.
 - **Phân chia dữ liệu chuẩn**: Phân tầng (Stratified Split) tỷ lệ **$80\%$ Train ($11.895$ review)** và **$20\%$ Test ($2.974$ review)**, cố định `random_state=42`.
-- **Thước đo quyết định**: Trong điều kiện mất cân bằng lớp trầm trọng, độ chính xác tổng thể (Accuracy) là chỉ số vô nghĩa (mô hình ngây thơ luôn dự đoán Positive cũng đạt $88\%$ accuracy). TV6 lựa chọn **Macro F1-Score** (trung bình cộng F1 không trọng số của 3 lớp) làm **chỉ số thẩm định tối cao**.
+- **Thước đo quyết định**: Trong điều kiện mất cân bằng lớp trầm trọng, độ chính xác tổng thể (Accuracy) là chỉ số vô nghĩa (mô hình ngây thơ luôn dự đoán Positive cũng đạt $88\%$ accuracy). Khai phá Đánh giá (NLP) lựa chọn **Macro F1-Score** (trung bình cộng F1 không trọng số của 3 lớp) làm **chỉ số thẩm định tối cao**.
 
 ### 8.4.2. Huấn luyện Mô hình Baseline Machine Learning (Bước 3.1)
 *Căn cứ [table_3_1_model_comparison.md](../../data/tv6/tables/table_3_1_model_comparison.md):*
@@ -205,7 +205,7 @@ Nhiều từ viết tắt trong đánh giá công nghệ mang tính đa nghĩa t
 | ComplementNB | 86,38% | 0,5226 | 0,8856 | 0,4453 | 0,1867 | 0,9359 | $+53,0\%$ |
 | LinearSVC | 92,57% | 0,5778 | 0,9227 | 0,5606 | 0,2032 | 0,9697 | $+69,2\%$ |
 | Logistic Regression (Baseline tốt nhất) | 89,81% | 0,5901 | 0,9116 | 0,5623 | 0,2526 | 0,9556 | $+72,8\%$ |
-| **PhoBERT Transformer (SOTA TV6)** | **92,23%** | **0,6491** | **0,9302** | **0,6316** | **0,3472** | **0,9686** | **$+90,1\%$ (vs MNB) / $+10,0\%$ (vs LR)** |
+| **PhoBERT Transformer (SOTA Khai phá Đánh giá (NLP))** | **92,23%** | **0,6491** | **0,9302** | **0,6316** | **0,3472** | **0,9686** | **$+90,1\%$ (vs MNB) / $+10,0\%$ (vs LR)** |
 
 ### Luận chứng Khoa học vì sao 3 Epochs là "Điểm Rơi Vàng" (Golden Epoch):
 Phân tích diễn tiến Loss và Macro F1 qua 3 chu kỳ huấn luyện:
@@ -239,7 +239,7 @@ Phân tích diễn tiến Loss và Macro F1 qua 3 chu kỳ huấn luyện:
 
 ### 8.5.2. Phân tích Cảm xúc theo 5 Khía cạnh Công nghệ Chuyên sâu (ABSA)
 *Căn cứ [table_4_3_aspect_sentiment_distribution.md](../../data/tv6/tables/table_4_3_aspect_sentiment_distribution.md):*
-Áp dụng bộ quy tắc ngữ cảnh kết hợp trọng số sắc thái câu, TV6 bóc tách cảm xúc theo 5 khía cạnh kỹ thuật trên $8.312$ review có đề cập khía cạnh (Độ phủ khía cạnh đạt **$55,90\%$**):
+Áp dụng bộ quy tắc ngữ cảnh kết hợp trọng số sắc thái câu, Khai phá Đánh giá (NLP) bóc tách cảm xúc theo 5 khía cạnh kỹ thuật trên $8.312$ review có đề cập khía cạnh (Độ phủ khía cạnh đạt **$55,90\%$**):
 
 ### Bảng 8.5: Phân bố Sắc thái Cảm xúc theo Từng Khía cạnh Kỹ thuật & Dịch vụ
 
@@ -262,14 +262,14 @@ Phân tích diễn tiến Loss và Macro F1 qua 3 chu kỳ huấn luyện:
 
 ---
 
-## 8.6. Tổng hợp Bảng Đặc trưng Bàn giao cho TV5 (Price Prediction - Bước 5)
+## 8.6. Tổng hợp Bảng Đặc trưng Bàn giao cho Định giá Hợp lý (Price Prediction - Bước 5)
 
-![Fig 5.1: Ma trận Tương quan Tuyến tính giữa các Đặc trưng Review TV6 Bàn giao](../../data/tv6/figures/fig_5_1_feature_correlation_matrix.png)
+![Fig 5.1: Ma trận Tương quan Tuyến tính giữa các Đặc trưng Review Khai phá Đánh giá (NLP) Bàn giao](../../data/tv6/figures/fig_5_1_feature_correlation_matrix.png)
 ![Fig 5.2: Đối chiếu Điểm Sao Gốc (Avg Rating) vs Điểm Cảm xúc PhoBERT (Avg Sentiment)](../../data/tv6/figures/fig_5_2_sentiment_vs_rating_scatter.png)
 ![Fig 5.3: Phân bố Điểm Cảm xúc 5 Khía cạnh Kỹ thuật trên các Sản phẩm Cha](../../data/tv6/figures/fig_5_3_aspect_scores_distribution.png)
 
 ### 8.6.1. Hợp đồng Bàn giao & Giải quyết Thách thức Cold-Start
-Để phục vụ bài toán huấn luyện mô hình dự đoán giá của TV5, TV6 đã đóng gói toàn bộ tri thức khai phá được thành bảng dữ liệu đặc trưng chuẩn mực cấp sản phẩm cha (`source_parent_id`), bao phủ toàn bộ **7.051 sản phẩm cha** của thị trường:
+Để phục vụ bài toán huấn luyện mô hình dự đoán giá của Định giá Hợp lý, Khai phá Đánh giá (NLP) đã đóng gói toàn bộ tri thức khai phá được thành bảng dữ liệu đặc trưng chuẩn mực cấp sản phẩm cha (`source_parent_id`), bao phủ toàn bộ **7.051 sản phẩm cha** của thị trường:
 1. **Kiểm toán Chống Rò rỉ Dữ liệu (Anti-Leakage Audit)**: Đạt chứng chỉ **100% PASS** trên toàn bộ 15.316 cặp thời gian (`review_time_raw <= crawl_time`), 0 vi phạm rò rỉ thời gian.
 2. **Cờ nhị phân `has_review_data`**:
    - $1.897$ sản phẩm Active ($26,90\%$) $\rightarrow$ `has_review_data = 1`.
@@ -277,11 +277,11 @@ Phân tích diễn tiến Loss và Macro F1 qua 3 chu kỳ huấn luyện:
 3. **Quy tắc Điền khuyết có Cơ sở Khoa học**:
    - `avg_sentiment_score = 0.0` (trung tính tuyệt đối).
    - Toàn bộ điểm khía cạnh `aspect_sentiment_score_*` và tỷ lệ `*_ratio` gán `= 0.0`.
-   - `avg_rating = null` (trong Parquet/CSV, TV5 có thể điền median thị trường $4,50★$ hoặc để GBDT tự phân nhánh).
+   - `avg_rating = null` (trong Parquet/CSV, Định giá Hợp lý có thể điền median thị trường $4,50★$ hoặc để GBDT tự phân nhánh).
 
-### Bảng 8.6: Từ điển 35 Đặc trưng Bàn giao Cho Mô hình Dự đoán Giá của TV5
+### Bảng 8.6: Từ điển 35 Đặc trưng Bàn giao Cho Mô hình Dự đoán Giá của Định giá Hợp lý
 
-| Tên Đặc trưng (`feature_name`) | Kiểu dữ liệu | Miền giá trị | Xử lý Cold-Start | Ý nghĩa & Hướng dẫn Sử dụng trong Mô hình TV5 |
+| Tên Đặc trưng (`feature_name`) | Kiểu dữ liệu | Miền giá trị | Xử lý Cold-Start | Ý nghĩa & Hướng dẫn Sử dụng trong Mô hình Định giá Hợp lý |
 |:---|:---|:---|:---|:---|
 | `source_parent_id` | string | Chuỗi băm Hex 32 ký tự | Khóa chính (Không null) | Khóa định danh sản phẩm cha để join trực tiếp với `dim_source_parents` và `fact_listings_features`. |
 | `source` | string | `cellphones`, `fptshop`, `tgdd`... | Giữ nguyên | Sàn thương mại điện tử phân phối sản phẩm, phục vụ phân nhóm hoặc target encoding. |
@@ -290,7 +290,7 @@ Phân tích diễn tiến Loss và Macro F1 qua 3 chu kỳ huấn luyện:
 | `has_review_data` | int8 | $0$ hoặc $1$ | $0$ | Cờ nhị phân phân tách sản phẩm có review vs Cold-Start (73.1%). Feature cực kỳ quan trọng cho mô hình cây (LightGBM/XGBoost). |
 | `review_count_usable` | int32 | $0 \rightarrow 171$ | $0$ | Khối lượng đánh giá hợp lệ. Phản ánh độ phổ biến và thanh khoản của sản phẩm trên thị trường. |
 | `review_count_last_90d` | int32 | $0 \rightarrow 19$ | $0$ | Số lượng review trong 90 ngày gần nhất tính đến snapshot crawl. Thước đo động lượng bán hàng (sales momentum). |
-| `avg_rating` | float32 | $[1.0, 5.0]$ | `null` | Điểm đánh giá sao trung bình. TV5 có thể điền median thị trường (4.50) kết hợp với cờ `has_review_data=0`. |
+| `avg_rating` | float32 | $[1.0, 5.0]$ | `null` | Điểm đánh giá sao trung bình. Định giá Hợp lý có thể điền median thị trường (4.50) kết hợp với cờ `has_review_data=0`. |
 | `rating_std` | float32 | $[0.0, 2.83]$ | $0.0$ | Độ lệch chuẩn điểm rating. Đo lường mức độ đồng thuận hay phân cực của người mua đối với sản phẩm. |
 | `rating_min` | int8 | $[1, 5]$ | `null` | Điểm sao thấp nhất từng nhận được. Đo lường rủi ro trải nghiệm xấu. |
 | `rating_max` | int8 | $[1, 5]$ | `null` | Điểm sao cao nhất từng nhận được. |
@@ -317,7 +317,7 @@ Phân tích diễn tiến Loss và Macro F1 qua 3 chu kỳ huấn luyện:
 | `earliest_review_time` | string (ISO) | 2019 $\rightarrow$ 2026 | `null` | Thời điểm nhận review đầu tiên của model sản phẩm. |
 | `latest_review_time` | string (ISO) | 2019 $\rightarrow$ 2026 | `null` | Thời điểm nhận review gần nhất trước ngày snapshot cào dữ liệu. |
 | `review_span_days` | float32 | $\ge 0.0$ | $0.0$ | Số ngày tồn tại trên thị trường có hoạt động review (ước lượng vòng đời sản phẩm lifecycle). |
-| `tv6_pipeline_version` | string | `tv6-v1.0.0` | `tv6-v1.0.0` | Phiên bản mã nguồn pipeline TV6 đảm bảo tính truy nguyên khoa học dữ liệu. |
+| `tv6_pipeline_version` | string | `tv6-v1.0.0` | `tv6-v1.0.0` | Phiên bản mã nguồn pipeline Khai phá Đánh giá (NLP) đảm bảo tính truy nguyên khoa học dữ liệu. |
 
 ### Bảng 8.7: Thống kê Phân vị Đặc trưng Bàn giao (Toàn thị trường vs Nhóm có Review)
 
@@ -338,11 +338,11 @@ Phân tích diễn tiến Loss và Macro F1 qua 3 chu kỳ huấn luyện:
 | `aspect_sentiment_score_service_logistics` | 0,13 | 0 | **0,48** | 0,53 | -1,00 | 0,67 | 1,00 |
 | `review_span_days` | 59,07 | 0 | **219,57** | 316,86 | 0 | 68,8 | 2.434,9 |
 
-### 8.6.2. Giá trị Thặng dư của Đặc trưng NLP đối với TV5
+### 8.6.2. Giá trị Thặng dư của Đặc trưng NLP đối với Định giá Hợp lý
 - **Hiệu chỉnh Hiện tượng Lạm phát Sao**: Phân tích đối chiếu giữa `avg_rating` và `avg_sentiment_score` (Biểu đồ 5.2) chứng minh rằng tại cùng mức điểm $5.0★$, điểm cảm xúc PhoBERT thực tế dao động rất mạnh từ $0,35$ đến $0,98$. Những model máy bị lỗi tản nhiệt hoặc nhanh tụt pin được PhoBERT hạ điểm cảm xúc xuống sâu, cung cấp tín hiệu định giá nhạy bén mà thông số phần cứng tĩnh không thể có.
 - **Tương quan và Tính trực giao**: Điểm số các khía cạnh công nghệ có độ tương quan vừa phải ($r \in [0,30; 0,55]$), khẳng định chúng đóng góp các đặc trưng độc lập bổ sung cho các mô hình Gradient Boosted Trees (LightGBM/XGBoost/CatBoost).
 
-### 8.6.3. Mã Nguồn Mẫu Tích hợp Bảng Đặc trưng Cho TV5
+### 8.6.3. Mã Nguồn Mẫu Tích hợp Bảng Đặc trưng Cho Định giá Hợp lý
 ```python
 import pandas as pd
 import lightgbm as lgb
@@ -389,11 +389,11 @@ print(f"Sẵn sàng huấn luyện mô hình TV5 với {len(features)} đặc tr
 
 ## 8.7. Kết luận, Đóng góp Khoa học & Hướng Mở rộng
 
-### 8.7.1. Tổng kết Đóng góp Khoa học của Phân hệ TV6
+### 8.7.1. Tổng kết Đóng góp Khoa học của Phân hệ Khai phá Đánh giá (NLP)
 1. **Thiết lập Pipeline NLP Tiếng Việt Toàn diện**: Xây dựng thành công chuỗi xử lý khép kín từ dữ liệu cào thô đa nguồn, chuẩn hóa Unicode, khử nhập nhằng ngữ cảnh 26 cụm từ đa nghĩa công nghệ, đến trích xuất đặc trưng phục vụ downstream tasks.
 2. **Làm chủ Mô hình Transformer SOTA trên Hạ tầng GPU Cá nhân**: Huấn luyện thành công PhoBERT với kỹ thuật tối ưu hóa bộ nhớ hiện đại (Mixed Precision FP16 AMP, Class-Weighted Loss), đạt đỉnh hiệu năng phân loại cảm xúc **Accuracy $92,23\%$**, **Macro F1 $0,6491$**, vượt trội baseline machine learning $+10,0\%$.
 3. **Khai phá Tri thức Đa chiều về Thị trường Công nghệ**: Xác định rõ ràng các chủ đề và khía cạnh nhạy cảm nhất đối với người tiêu dùng (Hiệu năng tản nhiệt là điểm nóng phàn nàn lớn nhất, Dịch vụ là khía cạnh làm hài lòng nhất).
-4. **Bàn giao Hoàn hảo cho TV5**: Cung cấp bộ 35 đặc trưng cấp sản phẩm cha đạt chuẩn kiểm toán chống rò rỉ $100\%$, định dạng Parquet tốc độ cao, xử lý triệt để thách thức Cold-Start $73,10\%$.
+4. **Bàn giao Hoàn hảo cho Định giá Hợp lý**: Cung cấp bộ 35 đặc trưng cấp sản phẩm cha đạt chuẩn kiểm toán chống rò rỉ $100\%$, định dạng Parquet tốc độ cao, xử lý triệt để thách thức Cold-Start $73,10\%$.
 5. **Đảm bảo Tính Tái hiện & Kiểm thử Toàn diện**: Toàn bộ hệ thống được bảo vệ bởi **38 unit tests tự động**, đạt tỷ lệ **PASS 100%**.
 
 ### 8.7.2. Hướng Mở rộng trong Tương lai
@@ -402,15 +402,15 @@ print(f"Sẵn sàng huấn luyện mô hình TV5 với {len(features)} đặc tr
 
 ---
 
-## 8.8. Bảng Tổng hợp Tệp Đầu ra & Lệnh Tái hiện Toàn bộ Phân hệ TV6
+## 8.8. Bảng Tổng hợp Tệp Đầu ra & Lệnh Tái hiện Toàn bộ Phân hệ Khai phá Đánh giá (NLP)
 
 ### Danh mục Tệp Artifacts Canonical:
 - **Dữ liệu View & NLP**:
   * [`data/tv6/reviews_tv6_all.jsonl`](../../data/tv6/reviews_tv6_all.jsonl) ($15.805$ bản ghi)
   * [`data/tv6/reviews_tv6_usable.jsonl`](../../data/tv6/reviews_tv6_usable.jsonl) ($14.869$ bản ghi)
   * [`data/tv6/reviews_tv6_preprocessed.jsonl`](../../data/tv6/reviews_tv6_preprocessed.jsonl) ($196.819$ tokens)
-  * [`data/tv6/reviews_tv6_aspects.jsonl`](../../data/tv6/reviews_tv6_aspects.jsonl) ($14.869$ bản ghi enriched)
-- **Dữ liệu Bàn giao TV5**:
+  * `data/tv6/reviews_tv6_aspects.jsonl` ($14.869$ bản ghi enriched)
+- **Dữ liệu Bàn giao Định giá Hợp lý**:
   * [`data/tv6/tv5_review_features.parquet`](../../data/tv6/tv5_review_features.parquet) ($7.051$ dòng x $35$ cột)
   * [`data/tv6/tv5_review_features.csv`](../../data/tv6/tv5_review_features.csv) ($7.051$ dòng x $35$ cột)
 - **Báo cáo Metadata Máy đọc được**:
@@ -423,7 +423,7 @@ print(f"Sẵn sàng huấn luyện mô hình TV5 với {len(features)} đặc tr
 - **Báo cáo Đồ án Hoàn chỉnh (File Duy nhất)**:
   * [`docs/review_nlp/report_part8.md`](./report_part8.md)
 
-### Lệnh Chạy Tái hiện Toàn bộ Pipeline TV6:
+### Lệnh Chạy Tái hiện Toàn bộ Pipeline Khai phá Đánh giá (NLP):
 ```bash
 # 1. Bước 0: Tạo View phân tích độc lập
 python src/review_nlp/run_step0.py

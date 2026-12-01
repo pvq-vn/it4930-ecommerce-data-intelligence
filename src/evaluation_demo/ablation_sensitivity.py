@@ -381,12 +381,11 @@ def train_s2():
 
 
 def render_ablation_figure():
-    """Use the same Windows renderer as the standalone Figure 10.3 command."""
-    powershell = shutil.which("pwsh") or shutil.which("powershell")
-    if not powershell:
-        raise SystemExit("Figure 10.3 uses Windows PowerShell. The experiment tables can be generated separately.")
-    script = Path(__file__).with_name("plot_ablation.ps1")
-    subprocess.run([powershell, "-NoProfile", "-File", str(script)], check=True)
+    """Render Figure 10.3 via the cross-platform Matplotlib renderer."""
+    from plot_figures import render_ablation_figure as _render_ablation
+
+    out_path = _render_ablation()
+    print(out_path)
 
 
 def run_stage(stage):

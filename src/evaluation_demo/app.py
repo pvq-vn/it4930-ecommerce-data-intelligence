@@ -51,11 +51,11 @@ from market_data import (
 
 OUTPUT = Path(__file__).resolve().parent / "outputs"
 TAB_LABELS = [
-    "Tổng quan & Quy luật giá (TV1–TV3)",
-    "Cạnh tranh đa sàn & Review (TV4 & TV6)",
-    "Thẩm định giá hợp lý (TV5–TV8)",
-    "Kiểm toán bất thường (TV7)",
-    "Đánh giá mô hình & XAI (TV8)",
+    "Tổng quan & Quy luật giá",
+    "Cạnh tranh đa sàn & Review",
+    "Thẩm định giá hợp lý",
+    "Kiểm toán bất thường",
+    "Đánh giá mô hình & XAI",
 ]
 CATEGORIES = {"laptop": "Laptop", "smartphone": "Điện thoại"}
 MODELS = {"lgbm": "LightGBM", "rf": "Random Forest", "ridge": "Ridge"}
@@ -177,6 +177,185 @@ def render_insight_box(question: str, finding: str, action: str) -> None:
         st.markdown(f"**3. Ý nghĩa kinh doanh & Quyết định phân tích:** {action}")
 
 
+def _is_native_dark() -> bool:
+    try:
+        return getattr(st.context.theme, "type", "light") == "dark"
+    except Exception:
+        return False
+
+
+def is_dark_mode() -> bool:
+    return bool(st.session_state.get("dark_mode_toggle", False))
+
+
+def style_altair_chart(chart: alt.Chart, dark: bool) -> alt.Chart:
+    if not dark:
+        return chart.configure_view(stroke=None)
+    return (
+        chart.configure(background="#131E33")
+        .configure_view(stroke=None, fill="#131E33")
+        .configure_axis(
+            labelColor="#CBD5E1",
+            titleColor="#E2E8F0",
+            gridColor="#253652",
+            domainColor="#3B5175",
+            tickColor="#3B5175",
+        )
+        .configure_legend(
+            labelColor="#CBD5E1",
+            titleColor="#E2E8F0",
+        )
+        .configure_title(color="#F1F5F9")
+    )
+
+
+def render_theme_css(dark: bool) -> None:
+    native_dark = _is_native_dark()
+    if dark:
+        df_invert = (
+            ""
+            if native_dark
+            else """
+          [data-testid="stDataFrame"] { filter: invert(0.90) hue-rotate(180deg); border-radius: .65rem; overflow: hidden; }
+            """
+        )
+        css = f"""
+        <style>
+          :root {{
+            --ds-bg: #0B1220;
+            --ds-surface: #131E33;
+            --ds-surface-alt: #1A2842;
+            --ds-ink: #E2E8F0;
+            --ds-muted: #94A3B8;
+            --ds-blue: #60A5FA;
+            --ds-line: #273A58;
+            --ds-banner-bg: linear-gradient(112deg, #101C32, #0F172A 60%, #0D262B);
+            color-scheme: dark;
+          }}
+          html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stHeader"],
+          [data-testid="stToolbar"], [data-testid="stBottom"] {{
+            background-color: var(--ds-bg) !important;
+            color: var(--ds-ink) !important;
+          }}
+          .block-container {{ max-width: 1320px; padding-top: 1.5rem; padding-bottom: 3rem; }}
+          .ds-banner {{
+            padding: clamp(1.05rem,2.4vw,1.7rem) clamp(1.15rem,2.6vw,2rem);
+            margin-bottom: .9rem;
+            border: 1px solid var(--ds-line);
+            border-radius: 1rem;
+            color: #F8FAFC;
+            background: var(--ds-banner-bg);
+          }}
+          .ds-banner h1 {{ font-size: clamp(1.55rem,3.4vw,2.45rem); margin: .25rem 0; padding: 0; color: #F8FAFC; }}
+          .ds-banner p {{ color: #CBD5E1; font-size: .96rem; margin: .4rem 0 0; line-height: 1.5; }}
+          .ds-tag {{ color: var(--ds-blue); font-size: .78rem; font-weight: 750; letter-spacing: .09em; }}
+          h1, h2, h3, h4, h5, h6, p, li, label, span, [data-testid="stMarkdownContainer"] {{
+            color: var(--ds-ink);
+          }}
+          [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
+          [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {{
+            color: var(--ds-muted) !important;
+          }}
+          [data-testid="stMetricValue"] {{ color: #F8FAFC !important; }}
+          [data-testid="stVerticalBlockBorderWrapper"], [data-testid="stExpander"],
+          [data-testid="stMetric"] {{
+            background-color: var(--ds-surface);
+            border-color: var(--ds-line) !important;
+            border-radius: .75rem;
+          }}
+          [data-testid="stMetric"] {{
+            padding: .75rem .9rem;
+            border: 1px solid var(--ds-line);
+          }}
+          [data-testid="stExpander"] summary, [data-testid="stExpander"] details {{
+            background-color: var(--ds-surface) !important;
+            color: var(--ds-ink) !important;
+            border-color: var(--ds-line) !important;
+          }}
+          [data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="base-input"],
+          [data-baseweb="popover"] ul, [data-baseweb="menu"], [role="listbox"], [role="option"] {{
+            background-color: var(--ds-surface-alt) !important;
+            color: var(--ds-ink) !important;
+            border-color: var(--ds-line) !important;
+          }}
+          [role="option"]:hover, [aria-selected="true"][role="option"] {{
+            background-color: #24395E !important;
+            color: #F8FAFC !important;
+          }}
+          input, textarea {{ color: var(--ds-ink) !important; -webkit-text-fill-color: var(--ds-ink) !important; }}
+          [data-testid="stAlert"] {{
+            background-color: #16233A !important;
+            border: 1px solid var(--ds-line) !important;
+            color: var(--ds-ink) !important;
+          }}
+          [data-testid="stImage"] img {{
+            background-color: #FFFFFF;
+            padding: .35rem;
+            border-radius: .75rem;
+            border: 1px solid var(--ds-line);
+          }}
+          [role='tab'] {{ min-height: 44px; padding-inline: .65rem; color: var(--ds-muted) !important; }}
+          [role='tab'][aria-selected='true'] {{ color: var(--ds-blue) !important; }}
+          .stButton button, .stFormSubmitButton button {{ min-height: 44px; }}
+          button:focus-visible, [role='tab']:focus-visible {{ outline: 2px solid var(--ds-blue); outline-offset: 2px; }}
+          code {{ background-color: var(--ds-surface-alt) !important; color: #93C5FD !important; }}
+          {df_invert}
+          @media (max-width:640px) {{ .block-container {{ padding: 1.1rem .9rem 2rem; }} }}
+        </style>
+        """
+    else:
+        df_invert = (
+            """
+          [data-testid="stDataFrame"] { filter: invert(0.90) hue-rotate(180deg); border-radius: .65rem; overflow: hidden; }
+            """
+            if native_dark
+            else ""
+        )
+        css = f"""
+        <style>
+          :root {{
+            --ds-bg: #F8FAFC;
+            --ds-surface: #FFFFFF;
+            --ds-surface-alt: #F1F5F9;
+            --ds-ink: #152C47;
+            --ds-muted: #475569;
+            --ds-blue: #1E40AF;
+            --ds-line: #DBEAFE;
+            --ds-banner-bg: linear-gradient(112deg,#EFF6FF,#F8FAFC 60%,#EDF8F7);
+            color-scheme: light;
+          }}
+          html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stHeader"] {{
+            background-color: var(--ds-bg) !important;
+            color: var(--ds-ink) !important;
+          }}
+          .block-container {{ max-width: 1320px; padding-top: 1.5rem; padding-bottom: 3rem; }}
+          .ds-banner {{
+            padding: clamp(1.05rem,2.4vw,1.7rem) clamp(1.15rem,2.6vw,2rem);
+            margin-bottom: .9rem;
+            border: 1px solid var(--ds-line);
+            border-radius: 1rem;
+            color: var(--ds-ink);
+            background: var(--ds-banner-bg);
+          }}
+          .ds-banner h1 {{ font-size: clamp(1.55rem,3.4vw,2.45rem); margin: .25rem 0; padding: 0; color: inherit; }}
+          .ds-banner p {{ color: #3B5269; font-size: .96rem; margin: .4rem 0 0; line-height: 1.5; }}
+          .ds-tag {{ color: var(--ds-blue); font-size: .78rem; font-weight: 750; letter-spacing: .09em; }}
+          [data-testid="stMetric"] {{
+            background-color: var(--ds-surface);
+            padding: .75rem .9rem;
+            border: 1px solid #E2E8F0;
+            border-radius: .75rem;
+          }}
+          [role='tab'] {{ min-height: 44px; padding-inline: .65rem; }}
+          .stButton button, .stFormSubmitButton button {{ min-height: 44px; }}
+          button:focus-visible, [role='tab']:focus-visible {{ outline: 2px solid var(--ds-blue); outline-offset: 2px; }}
+          {df_invert}
+          @media (max-width:640px) {{ .block-container {{ padding: 1.1rem .9rem 2rem; }} }}
+        </style>
+        """
+    st.html(css)
+
+
 def plot_contributions(contribution: pd.DataFrame) -> None:
     ordered = contribution.assign(magnitude=contribution["delta_vnd"].abs()).sort_values("magnitude", ascending=False)
     top = ordered.head(6)[["label", "delta_vnd"]].reset_index(drop=True)
@@ -185,13 +364,15 @@ def plot_contributions(contribution: pd.DataFrame) -> None:
     top["Triệu đồng"] = top["delta_vnd"] / 1e6
     top["Hướng"] = np.where(top["delta_vnd"].ge(0), "Tăng", "Giảm")
     top["Đóng góp"] = top["delta_vnd"].map(signed_money)
+    dark = is_dark_mode()
+    bar_colors = ["#F97316", "#38BDF8"] if dark else ["#C54F2C", "#196A9F"]
     chart = alt.Chart(top).mark_bar(cornerRadiusEnd=4).encode(
         x=alt.X("Triệu đồng:Q", title="Đóng góp vào giá hợp lý (triệu đồng)"),
         y=alt.Y("label:N", sort=top["label"].tolist(), title=None, axis=alt.Axis(labelLimit=185)),
-        color=alt.Color("Hướng:N", scale=alt.Scale(domain=["Tăng", "Giảm"], range=["#C54F2C", "#196A9F"]), legend=None),
+        color=alt.Color("Hướng:N", scale=alt.Scale(domain=["Tăng", "Giảm"], range=bar_colors), legend=None),
         tooltip=[alt.Tooltip("label:N", title="Yếu tố"), alt.Tooltip("Đóng góp:N")],
     ).properties(height=240)
-    st.altair_chart(chart, **_STRETCH_KW)
+    st.altair_chart(style_altair_chart(chart, dark), **_STRETCH_KW)
 
 
 def example_row(train: pd.DataFrame, brand: str, device: str) -> dict:
@@ -211,23 +392,23 @@ def example_row(train: pd.DataFrame, brand: str, device: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# TAB 1: TV1 - TV3 (Data Acquisition, Integration & Exploratory Data Analysis)
+# TAB 1: Data Acquisition, Integration & Exploratory Data Analysis
 # ---------------------------------------------------------------------------
 def overview_eda_tab() -> None:
     kpis = kpis_for_demo()
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Tổng sản phẩm thu thập (TV1)", f"{kpis['total_listings']:,}".replace(",", "."), "Laptop & Smartphone")
+    c1.metric("Tổng sản phẩm thu thập", f"{kpis['total_listings']:,}".replace(",", "."), "Laptop & Smartphone")
     c2.metric("Hệ thống bán lẻ tích hợp", f"{kpis['retailer_count']} sàn", "CellphoneS · TGDĐ · FPT · Hoàng Hà · Viettel")
-    c3.metric("Đánh giá khách hàng (TV6)", f"{kpis['total_reviews']:,}".replace(",", "."), f"{kpis['usable_reviews']:,} review có văn bản".replace(",", "."))
-    c4.metric("Bản ghi sạch phân tích giá", f"{kpis['clean_listings']:,}".replace(",", "."), f"{kpis['canonical_products']:,} sản phẩm chuẩn TV4".replace(",", "."))
+    c3.metric("Đánh giá khách hàng", f"{kpis['total_reviews']:,}".replace(",", "."), f"{kpis['usable_reviews']:,} review có văn bản".replace(",", "."))
+    c4.metric("Bản ghi sạch phân tích giá", f"{kpis['clean_listings']:,}".replace(",", "."), f"{kpis['canonical_products']:,} sản phẩm chuẩn".replace(",", "."))
 
     st.caption(
-        "Quy trình Khoa học Dữ liệu khép kín: Thu thập đa nguồn bất biến (TV1) → Chuẩn hóa 5 tầng Staging/Silver/Gold (TV2) "
-        "→ Khám phá quy luật thị trường & kiểm định giả thuyết thống kê (TV3)."
+        "Quy trình Khoa học Dữ liệu khép kín: Thu thập đa nguồn bất biến → Chuẩn hóa 5 tầng Staging/Silver/Gold "
+        "→ Khám phá quy luật thị trường & kiểm định giả thuyết thống kê (EDA)."
     )
 
     theme_key = st.selectbox(
-        "Chọn nhóm câu hỏi nghiên cứu EDA (TV3)",
+        "Chọn nhóm câu hỏi nghiên cứu EDA",
         list(EDA_THEMES),
         format_func=EDA_THEMES.get,
         key="eda_theme_selector",
@@ -243,16 +424,16 @@ def overview_eda_tab() -> None:
                 st.dataframe(df_tbl, hide_index=True, **_STRETCH_KW)
 
     st.info(
-        "Lưu ý phương pháp luận (TV3): Mọi hệ số tương quan (Pearson r, Spearman ρ) và kiểm định (ANOVA F, Kruskal-Wallis H, Mann-Whitney U) "
+        "Lưu ý phương pháp luận EDA: Mọi hệ số tương quan (Pearson r, Spearman ρ) và kiểm định (ANOVA F, Kruskal-Wallis H, Mann-Whitney U) "
         "phản ánh mối liên hệ thống kê quan sát trên thị trường thương mại điện tử Việt Nam, không đồng nhất với quan hệ nhân quả về chi phí sản xuất."
     )
 
 
 # ---------------------------------------------------------------------------
-# TAB 2: TV4 (Market Graph & Structural Holes) + TV6 (Customer Review NLP)
+# TAB 2: Market Graph, Structural Holes & Customer Review NLP
 # ---------------------------------------------------------------------------
 def market_and_nlp_tab() -> None:
-    st.subheader("A. Đồ thị cạnh tranh đa sàn & Khoảng trống thị trường (TV4)")
+    st.subheader("A. Đồ thị cạnh tranh đa sàn & Khoảng trống thị trường")
     category = st.radio(
         "Ngành hàng phân tích đồ thị",
         list(CATEGORIES),
@@ -320,7 +501,12 @@ def market_and_nlp_tab() -> None:
         gap_filter = f3.selectbox("Loại khoảng trống", list(GAP_TYPE_LABELS), format_func=GAP_TYPE_LABELS.get, key="hole_gap")
 
         filtered_holes = load_structural_holes(category=cat_filter, retailer=ret_filter, gap_type=gap_filter)
-        st.caption(f"Tìm thấy **{len(filtered_holes)}** khoảng trống danh mục (trên tổng số 68 điểm mù nhà bán lẻ & 22 phân khúc thiếu cung toàn thị trường).")
+        n_blind = int(all_holes["gap_type"].eq("retailer_blind_spot").sum())
+        n_under = int(all_holes["gap_type"].eq("underserved_high_demand").sum())
+        st.caption(
+            f"Tìm thấy **{len(filtered_holes)}** khoảng trống danh mục "
+            f"(trên tổng số {n_blind} điểm mù nhà bán lẻ & {n_under} phân khúc thiếu cung toàn thị trường)."
+        )
         hole_cols = {
             "gap_type": "Loại khoảng trống",
             "retailer": "Đơn vị",
@@ -342,12 +528,15 @@ def market_and_nlp_tab() -> None:
     with st.expander(f"Mở đồ thị tương tác hai phía Nhà bán lẻ – Sản phẩm chuẩn ({CATEGORIES[category]})"):
         html_doc = load_bipartite_html(category)
         if html_doc:
-            components.html(html_doc, height=580, scrolling=True)
+            if hasattr(st, "iframe"):
+                st.iframe(html_doc, height=580, alt=f"Đồ thị hai phía Nhà bán lẻ và Sản phẩm ({CATEGORIES[category]})")
+            else:
+                components.html(html_doc, height=580, scrolling=True)
         else:
             st.caption("Không tìm thấy tệp đồ thị HTML tương tác.")
 
     st.divider()
-    st.subheader("B. Khai phá Tiếng nói Khách hàng bằng Xử lý Ngôn ngữ Tự nhiên (TV6)")
+    st.subheader("B. Khai phá Tiếng nói Khách hàng bằng Xử lý Ngôn ngữ Tự nhiên (NLP)")
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Tỷ lệ đánh giá 5 sao", "84,79%", "Lạm phát điểm sao (TB 4,56★)")
     m2.metric("Tỷ lệ sản phẩm Cold-Start", "73,10%", "5.154/7.051 SP cha chưa có review")
@@ -378,7 +567,7 @@ def market_and_nlp_tab() -> None:
 
     tv6_charts = get_tv6_charts()
     chosen_idx = st.selectbox(
-        "Chọn biểu đồ phân tích NLP chuyên sâu (TV6)",
+        "Chọn biểu đồ phân tích NLP chuyên sâu",
         list(range(len(tv6_charts))),
         format_func=lambda idx: tv6_charts[idx]["title"],
         key="tv6_chart_selector",
@@ -509,12 +698,12 @@ def _render_real_sku_audit_mode(splits: dict, catalog: pd.DataFrame) -> None:
             st.caption(f"Chưa hiển thị được biểu đồ đóng góp cho mô hình này: {exc}")
 
     with right_col:
-        st.markdown("**Hồ sơ Kiểm toán Dữ liệu (TV7) & Cảm xúc Khách hàng (TV6)**")
+        st.markdown("**Hồ sơ Kiểm toán Bất thường & Cảm xúc Khách hàng**")
         with st.container(border=True):
             a_type = str(row.get("anomaly_type", "none"))
             a_act = str(row.get("recommended_action", "none"))
             a_sev = SEVERITIES.get(str(row.get("anomaly_severity", "none")), "Không rõ")
-            st.markdown(f"- **Mức cờ kiểm toán TV7:** `{a_sev}`")
+            st.markdown(f"- **Mức cờ kiểm toán bất thường:** `{a_sev}`")
             st.markdown(f"- **Phân loại bản chất (`anomaly_type`):** {ANOMALY_TYPE_LABELS.get(a_type, a_type)}")
             st.markdown(f"- **Khuyến nghị xử lý (`recommended_action`):** {RECOMMENDED_ACTION_LABELS.get(a_act, a_act)}")
             if row.get("anomaly_reasons"):
@@ -528,12 +717,12 @@ def _render_real_sku_audit_mode(splits: dict, catalog: pd.DataFrame) -> None:
                 avg_rat = row.get("avg_rating")
                 rat_str = f"{float(avg_rat):.2f}★" if pd.notna(avg_rat) else "N/A"
                 st.markdown(
-                    f"- **Đánh giá thực tế (TV6):** Có **{rev_cnt}** review hợp lệ · Sao TB: **{rat_str}** · "
+                    f"- **Đánh giá khách hàng (NLP):** Có **{rev_cnt}** review hợp lệ · Sao TB: **{rat_str}** · "
                     f"Tích cực PhoBERT: **{pos_ratio:.1f}%** (Điểm cảm xúc: `{avg_sent:+.3f}`)"
                 )
             else:
                 st.markdown(
-                    "- **Đánh giá thực tế (TV6):** Sản phẩm thuộc nhóm Cold-Start (chưa có bình luận văn bản); "
+                    "- **Đánh giá khách hàng (NLP):** Sản phẩm thuộc nhóm Cold-Start (chưa có bình luận văn bản); "
                     "mô hình sử dụng chỉ số uy tín cảm xúc thương hiệu (`brand_sentiment_prior`)."
                 )
 
@@ -550,7 +739,7 @@ def _render_real_sku_audit_mode(splits: dict, catalog: pd.DataFrame) -> None:
             "ram_gb": "RAM (GB)",
             "storage_gb": "Bộ nhớ (GB)",
             "price_vnd": "Giá niêm yết",
-            "anomaly_type": "Phân loại TV7",
+            "anomaly_type": "Phân loại bất thường",
             "anomaly_severity": "Mức cờ",
         }),
         hide_index=True,
@@ -785,7 +974,7 @@ def _render_compatible_simulator_mode(splits: dict, catalog: pd.DataFrame) -> No
             "ram_gb": "RAM (GB)",
             "storage_gb": "Bộ nhớ (GB)",
             "price_vnd": "Giá ghi nhận",
-            "anomaly_severity": "Cờ TV7",
+            "anomaly_severity": "Cờ bất thường",
         }),
         hide_index=True,
         **_STRETCH_KW,
@@ -818,14 +1007,14 @@ def fair_value_tab() -> None:
 
 
 # ---------------------------------------------------------------------------
-# TAB 4: TV7 (Market Anomaly Detection & Catalog Hygiene Audit)
+# TAB 4: Market Anomaly Detection & Catalog Hygiene Audit
 # ---------------------------------------------------------------------------
 def anomaly_audit_tab() -> None:
-    st.subheader("Kiểm toán Bất thường Thị trường & Chất lượng Danh mục (TV7)")
+    st.subheader("Kiểm toán Bất thường Thị trường & Chất lượng Danh mục")
     flags = tv7_flags_for_demo()
     methods = load_tv7_method_summary()
     if flags.empty:
-        st.warning("Chưa tìm thấy bảng cờ kiểm toán TV7.")
+        st.warning("Chưa tìm thấy bảng cờ kiểm toán bất thường.")
         return
 
     total_rows = len(flags)
@@ -930,14 +1119,14 @@ def anomaly_audit_tab() -> None:
 
     show_image_path(
         TV7_OUT_DIR / "anomaly_price_vs_ram.png",
-        "Phân bố Log(Giá bán) theo RAM và mức độ bất thường trên 2 ngành hàng (TV7)",
+        "Phân bố Log(Giá bán) theo RAM và mức độ bất thường trên 2 ngành hàng",
     )
     render_insight_box(
         question="Vì sao trong Khoa học Dữ liệu không được xóa mù toàn bộ điểm ngoại lai (combined_flag) trước khi phân tích và mô hình hóa?",
         finding=(
             "Trong 715 bản ghi gắn cờ có 401 lỗi giá thấp/sai danh mục (như cáp sạc 189k, Galaxy Z Fold giá 390k hay 105 máy bàn iMac nằm trong mục laptop) "
             "nhưng đồng thời có 65 siêu phẩm hợp lệ (rare_valid_flagship như MacBook Pro 128GB/8TB, ROG Strix SCAR, MSI Titan). "
-            "Thực nghiệm S5b (TV8) chứng minh: xóa mù toàn bộ combined_flag làm mất 10/13 smartphone >=80M trong tập train và khiến MAE phân khúc cao tăng vọt gấp đôi từ 20,0M lên 40,4M."
+            "Thực nghiệm độ nhạy S5b chứng minh: xóa mù toàn bộ combined_flag làm mất 10/13 smartphone >=80M trong tập train và khiến MAE phân khúc cao tăng vọt gấp đôi từ 20,0M lên 40,4M."
         ),
         action=(
             "Áp dụng cơ chế xử lý phân tầng theo anomaly_type: chỉ loại bỏ nhóm lỗi danh mục/giá dưới sàn (filter_before_modeling), "
@@ -947,7 +1136,7 @@ def anomaly_audit_tab() -> None:
 
 
 # ---------------------------------------------------------------------------
-# TAB 5: TV8 (3D Model Validation, S1-S5 Ablation, Sliced Errors & Global SHAP)
+# TAB 5: 3D Model Validation, S1-S5 Ablation, Sliced Errors & Global SHAP
 # ---------------------------------------------------------------------------
 def _render_benchmark_and_ablation() -> None:
     st.markdown("#### So sánh 3 chiều: Độ chính xác – Tốc độ suy luận – Độ bền vững khi khuyết cấu hình")
@@ -968,50 +1157,47 @@ def _render_benchmark_and_ablation() -> None:
     with st.expander("Xem bảng chỉ số đầy đủ (Bảng 10.1)"):
         st.dataframe(benchmark.drop(columns=["model", "category"], errors="ignore"), hide_index=True, **_STRETCH_KW)
 
-    st.markdown("#### Thí nghiệm Ablation (S1 → S2A → S3 → S4): Đo giá trị đóng góp của từng thành viên")
+    st.markdown("#### Thí nghiệm Ablation (S1 → S2A → S3 → S4): Đo giá trị đóng góp của từng giai đoạn tích hợp")
     stage_data = table(2).query("category == @category")
     no_charger = table("s2_charger_comparison.csv").query("category == @category and test_subset == 'all'")
     stock = no_charger[["model", "without_charger_mae_vnd"]].rename(columns={"without_charger_mae_vnd": "mae_vnd"}).assign(stage="S2A")
     stages = pd.concat([stage_data.loc[stage_data["stage"].isin(["S1", "S3", "S4"]), ["stage", "model", "mae_vnd"]], stock])
     stages["MAE"] = stages["mae_vnd"] / 1e6
     stages["Mô hình"] = stages["model"].map(MODELS)
-    st.altair_chart(
-        alt.Chart(stages).mark_line(point=True, strokeWidth=3).encode(
-            x=alt.X("stage:N", sort=["S1", "S2A", "S3", "S4"], title="Giai đoạn tích hợp tri thức liên nhóm"),
-            y=alt.Y("MAE:Q", scale=alt.Scale(zero=False), title="MAE (triệu đồng)"),
-            color=alt.Color("Mô hình:N", scale=alt.Scale(domain=MODEL_ORDER, range=MODEL_COLORS)),
-            tooltip=[alt.Tooltip("stage:N", title="Giai đoạn"), "Mô hình:N", alt.Tooltip("MAE:Q", format=".3f")],
-        ).properties(height=280),
-        **_STRETCH_KW,
-    )
-    st.caption("S1: Đặc trưng cơ sở · S2A: +Tồn kho & Chuẩn màn hình (TV3) · S3: +Benchmark & Độ phủ sàn (TV4) · S4: +Review cảm xúc (TV6).")
+    dark = is_dark_mode()
+    ablation_chart = alt.Chart(stages).mark_line(point=True, strokeWidth=3).encode(
+        x=alt.X("stage:N", sort=["S1", "S2A", "S3", "S4"], title="Giai đoạn tích hợp tri thức liên phân hệ"),
+        y=alt.Y("MAE:Q", scale=alt.Scale(zero=False), title="MAE (triệu đồng)"),
+        color=alt.Color("Mô hình:N", scale=alt.Scale(domain=MODEL_ORDER, range=MODEL_COLORS)),
+        tooltip=[alt.Tooltip("stage:N", title="Giai đoạn"), "Mô hình:N", alt.Tooltip("MAE:Q", format=".3f")],
+    ).properties(height=280)
+    st.altair_chart(style_altair_chart(ablation_chart, dark), **_STRETCH_KW)
+    st.caption("S1: Đặc trưng cơ sở · S2A: +Tồn kho & Chuẩn màn hình (EDA) · S3: +Benchmark & Độ phủ sàn (Đồ thị Thị trường) · S4: +Cảm xúc Review (NLP).")
 
-    st.markdown("#### Phân tích độ nhạy lọc ngoại lai TV7 (S5a vs S5b)")
+    st.markdown("#### Phân tích độ nhạy lọc ngoại lai (S5a vs S5b)")
     choice = st.radio(
         "Nguồn cờ kiểm định",
         ["delivered", "train_only"],
         horizontal=True,
-        format_func={"delivered": "Cờ TV7 bàn giao", "train_only": "Tính lại độc lập chỉ từ tập Train"}.get,
+        format_func={"delivered": "Cờ kiểm toán bàn giao", "train_only": "Tính lại độc lập chỉ từ tập Train"}.get,
         key="flag_source",
     )
     sensitivity = table("s5_tv7_sensitivity_details.csv").query(
         "category == @category and flag_source == @choice and test_price_tier == 'all'",
     ).copy()
     sensitivity["model"] = sensitivity["model"].map(MODELS)
-    st.altair_chart(
-        alt.Chart(sensitivity).mark_bar().encode(
-            x=alt.X("stage:N", sort=["S5a", "S5b"], title="Chiến lược lọc trên tập Train"),
-            xOffset=alt.XOffset("model:N", sort=MODEL_ORDER),
-            y=alt.Y("mae_change_vs_s4_pct:Q", title="Thay đổi MAE so với S4 (%)"),
-            color=alt.Color("model:N", title="Mô hình", scale=alt.Scale(domain=MODEL_ORDER, range=MODEL_COLORS)),
-            tooltip=[
-                alt.Tooltip("stage:N", title="Cách lọc"),
-                alt.Tooltip("model:N", title="Mô hình"),
-                alt.Tooltip("mae_change_vs_s4_pct:Q", title="MAE thay đổi (%)", format="+.2f"),
-            ],
-        ).properties(height=230),
-        **_STRETCH_KW,
-    )
+    sens_chart = alt.Chart(sensitivity).mark_bar().encode(
+        x=alt.X("stage:N", sort=["S5a", "S5b"], title="Chiến lược lọc trên tập Train"),
+        xOffset=alt.XOffset("model:N", sort=MODEL_ORDER),
+        y=alt.Y("mae_change_vs_s4_pct:Q", title="Thay đổi MAE so với S4 (%)"),
+        color=alt.Color("model:N", title="Mô hình", scale=alt.Scale(domain=MODEL_ORDER, range=MODEL_COLORS)),
+        tooltip=[
+            alt.Tooltip("stage:N", title="Cách lọc"),
+            alt.Tooltip("model:N", title="Mô hình"),
+            alt.Tooltip("mae_change_vs_s4_pct:Q", title="MAE thay đổi (%)", format="+.2f"),
+        ],
+    ).properties(height=230)
+    st.altair_chart(style_altair_chart(sens_chart, dark), **_STRETCH_KW)
     s5_names = {
         "stage": "Kịch bản",
         "model": "Mô hình",
@@ -1021,19 +1207,22 @@ def _render_benchmark_and_ablation() -> None:
         "mae_change_vs_s4_pct": "MAE đổi so với S4 (%)",
     }
     st.dataframe(sensitivity[list(s5_names)].rename(columns=s5_names).round(2), hide_index=True, **_STRETCH_KW)
-    with st.expander("Xem Hình 10.3 tổng hợp Ablation & Độ nhạy TV7"):
-        show_figure("fig_10_3_ablation_and_sensitivity_chart.png", "Hình 10.3 · Ablation S1–S4 và Độ nhạy lọc cờ TV7")
+    with st.expander("Xem Hình 10.3 tổng hợp Ablation & Độ nhạy lọc bất thường"):
+        show_figure("fig_10_3_ablation_and_sensitivity_chart.png", "Hình 10.3 · Ablation S1–S4 và Độ nhạy lọc cờ bất thường")
 
 
 def _render_error_diagnostics() -> None:
-    st.markdown("#### Chẩn đoán sai số đa lát cắt & Đối chiếu cờ TV7")
+    st.markdown("#### Chẩn đoán sai số đa lát cắt & Đối chiếu cờ kiểm toán bất thường")
     a, b = st.columns(2)
     category = a.selectbox("Loại thiết bị", list(CATEGORIES), format_func=CATEGORIES.get, key="error_category")
-    key = b.selectbox("Mô hình TV5", list(MODELS), format_func=MODELS.get, key="error_model")
+    key = b.selectbox("Mô hình định giá", list(MODELS), format_func=MODELS.get, key="error_model")
     points = table("test_predictions.csv").query("category == @category and model == @key").copy()
     points["Giá ghi nhận"] = points["recorded_price_vnd"] / 1e6
     points["Sai số"] = points["signed_error_vnd"] / 1e6
-    residual = alt.Chart(points).mark_circle(size=28, opacity=0.52, color="#196A9F").encode(
+    dark = is_dark_mode()
+    point_color = "#38BDF8" if dark else "#196A9F"
+    rule_color = "#94A3B8" if dark else "#536778"
+    residual = alt.Chart(points).mark_circle(size=28, opacity=0.55, color=point_color).encode(
         x=alt.X("Giá ghi nhận:Q", title="Giá ghi nhận thực tế (triệu đồng)"),
         y=alt.Y("Sai số:Q", title="Giá hợp lý dự đoán − Giá ghi nhận (triệu đồng)"),
         tooltip=[
@@ -1042,8 +1231,8 @@ def _render_error_diagnostics() -> None:
             alt.Tooltip("Sai số:Q", format="+.2f"),
         ],
     )
-    zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="#536778", strokeDash=[4, 3]).encode(y="y:Q")
-    st.altair_chart((residual + zero).properties(height=290), **_STRETCH_KW)
+    zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color=rule_color, strokeDash=[4, 3]).encode(y="y:Q")
+    st.altair_chart(style_altair_chart((residual + zero).properties(height=290), dark), **_STRETCH_KW)
 
     cuts = pd.concat([table(n) for n in (3, 4, 5, 6)], ignore_index=True).query("category == @category and model == @key")
     dims = cuts["dimension"].unique().tolist()
@@ -1071,7 +1260,7 @@ def _render_error_diagnostics() -> None:
         "recorded_price_vnd": "Giá ghi nhận (đ)",
         "predicted_price_vnd": "Giá hợp lý dự đoán (đ)",
         "absolute_error_vnd": "Độ lệch tuyệt đối (đ)",
-        "anomaly_severity": "Cờ TV7",
+        "anomaly_severity": "Cờ kiểm toán",
         "anomaly_reasons": "Lý do gắn cờ",
     }
     st.dataframe(cases[list(case_names)].rename(columns=case_names).round(0), hide_index=True, **_STRETCH_KW)
@@ -1096,12 +1285,12 @@ def _render_global_xai() -> None:
 
 
 def validation_xai_tab() -> None:
-    st.subheader("Kiểm định Độ tin cậy Công cụ Định giá & Giải thích Mô hình (TV8)")
+    st.subheader("Kiểm định Độ tin cậy Công cụ Định giá & Giải thích Mô hình (XAI)")
     section = st.radio(
         "Chọn nội dung thẩm định kỹ thuật",
         ["benchmark_ablation", "error_slices", "global_shap"],
         format_func={
-            "benchmark_ablation": "1. Benchmark 3 chiều, Ablation (S1–S4) & Độ nhạy TV7 (S5)",
+            "benchmark_ablation": "1. Benchmark 3 chiều, Ablation (S1–S4) & Độ nhạy lọc ngoại lai (S5)",
             "error_slices": "2. Phân tích sai số đa lát cắt & Kiểm toán Top-20 lệch giá",
             "global_shap": "3. Giải thích TreeSHAP toàn cục & Kiểm thử đơn điệu cấu hình",
         }.get,
@@ -1121,29 +1310,28 @@ def main() -> None:
         page_title="IT4930 · Phân tích Thị trường & Thẩm định Giá Công nghệ Đa sàn",
         layout="wide",
     )
-    st.markdown(
+    if "dark_mode_toggle" not in st.session_state:
+        st.session_state["dark_mode_toggle"] = _is_native_dark()
+
+    top_left, top_right = st.columns([5.2, 1.3], vertical_alignment="center")
+    with top_left:
+        st.caption("IT4930 · Nhóm 12 · Hệ thống Trí tuệ Dữ liệu Thị trường & Thẩm định Giá Hợp lý Đa sàn")
+    with top_right:
+        dark = st.toggle(
+            ":material/dark_mode: Chế độ tối",
+            key="dark_mode_toggle",
+            help="Chuyển đổi nhanh giữa giao diện Sáng (Light Mode) và Tối (Dark Mode).",
+        )
+
+    render_theme_css(dark)
+    st.html(
         """
-        <style>
-          :root { --ds-ink:#152C47; --ds-blue:#1E40AF; --ds-line:#DBEAFE; }
-          .block-container { max-width: 1320px; padding-top: 2.2rem; padding-bottom: 3rem; }
-          .ds-banner { padding: clamp(1.1rem,2.6vw,1.85rem) clamp(1.15rem,2.8vw,2.2rem); margin-bottom: .9rem;
-            border: 1px solid var(--ds-line); border-radius: 1rem; color: var(--ds-ink);
-            background: linear-gradient(112deg,#EFF6FF,#F8FAFC 60%,#EDF8F7); }
-          .ds-banner h1 { font-size: clamp(1.6rem,3.6vw,2.55rem); margin: .25rem 0; padding: 0; color: inherit; }
-          .ds-banner p { color: #3B5269; font-size: .98rem; margin: .4rem 0 0; line-height: 1.5; }
-          .ds-tag { color: var(--ds-blue); font-size: .78rem; font-weight: 750; letter-spacing: .09em; }
-          [role='tab'] { min-height: 44px; padding-inline: .65rem; }
-          .stButton button, .stFormSubmitButton button { min-height: 44px; }
-          button:focus-visible, [role='tab']:focus-visible { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
-          @media (max-width:640px) { .block-container { padding: 1.2rem 1rem 2rem; } }
-        </style>
         <section class="ds-banner" aria-label="Nền tảng Khoa học Dữ liệu Thị trường Công nghệ Đa sàn">
           <span class="ds-tag">IT4930 · NHÓM 12 · DATA SCIENCE PLATFORM</span>
-          <h1>Phân tích Thị trường & Thẩm định Giá Công nghệ Đa sàn</h1>
-          <p>Tích hợp dữ liệu từ 5 hệ thống bán lẻ Việt Nam: Khám phá quy luật định giá (TV3), Đồ thị cạnh tranh &amp; Điểm mù (TV4), Tiếng nói khách hàng NLP (TV6), Kiểm toán bất thường (TV7) và Định giá hợp lý + XAI (TV5 &amp; TV8).</p>
+          <h1>Phân tích Thị trường &amp; Thẩm định Giá Công nghệ Đa sàn</h1>
+          <p>Tích hợp dữ liệu từ 5 hệ thống bán lẻ Việt Nam: Khám phá quy luật định giá (EDA), Đồ thị cạnh tranh &amp; Điểm mù thị trường, Tiếng nói khách hàng (NLP), Kiểm toán bất thường danh mục và Thẩm định giá hợp lý giải thích được (XAI).</p>
         </section>
         """,
-        unsafe_allow_html=True,
     )
     renderers = (
         overview_eda_tab,

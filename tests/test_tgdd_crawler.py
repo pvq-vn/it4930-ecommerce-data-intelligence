@@ -364,8 +364,8 @@ class TestTgddCrawler(unittest.TestCase):
         batch_id = generate_batch_id(fixed_time)
         self.assertEqual(batch_id, "20261013_081500")
 
-        path1 = get_snapshot_path("laptop", "20261013_081500")
-        path2 = get_snapshot_path("laptop", "20261013_081900")
+        path1 = get_snapshot_path("laptop", "20261013_081500", source="tgdd")
+        path2 = get_snapshot_path("laptop", "20261013_081900", source="tgdd")
         self.assertNotEqual(path1, path2, "Các batch khác nhau phải có output path khác nhau")
         self.assertTrue(str(path1).endswith("20261013_081500.jsonl"))
 
@@ -1518,10 +1518,10 @@ class TestTgddCrawler(unittest.TestCase):
 
     def test_get_review_snapshot_path_convention(self):
         """Kiểm tra naming convention và tính độc lập của file review snapshot."""
-        path_phone = get_review_snapshot_path("smartphone", "20261013_120000")
+        path_phone = get_review_snapshot_path("smartphone", "20261013_120000", source="tgdd")
         self.assertTrue(str(path_phone).endswith("smartphone_reviews\\20261013_120000.jsonl") or str(path_phone).endswith("smartphone_reviews/20261013_120000.jsonl"))
 
-        path_laptop = get_review_snapshot_path("laptop", "20261013_120000")
+        path_laptop = get_review_snapshot_path("laptop", "20261013_120000", source="tgdd")
         self.assertTrue(str(path_laptop).endswith("laptop_reviews\\20261013_120000.jsonl") or str(path_laptop).endswith("laptop_reviews/20261013_120000.jsonl"))
 
 

@@ -1,9 +1,9 @@
 # PHẦN 5: PHÂN TÍCH KHÁM PHÁ DỮ LIỆU (EXPLORATORY DATA ANALYSIS - EDA)
 
-**Tác giả phụ trách**: Thành viên 3 (TV3 - Phân tích Khám phá Dữ liệu)  
+**Tác giả phụ trách**: Thành viên 3 (Phân tích khám phá (EDA) - Phân tích Khám phá Dữ liệu)  
 **Mã học phần**: IT4930 - Khoa học Dữ liệu & Trí tuệ Kinh doanh  
 **Tập dữ liệu chuẩn hóa**: `data/processed/products_processed.jsonl` ($N = 10.316$ listings, 32 thuộc tính chuẩn hóa; đồng thời lớp Silver v2/Gold bổ sung cờ `is_non_laptop_desktop` nhận diện 167 máy bàn Apple iMac/Mac Desktop)  
-**Căn cứ tài liệu quy chuẩn**: [tv3.md](tv3.md) & [docs/feature_contracts_tv3_tv8.md](../feature_contracts_tv3_tv8.md)
+**Căn cứ tài liệu quy chuẩn**: [tv3.md](tv3.md) & [docs/feature_contracts_tv3_tv8.md](../data_engineering/feature_contracts_tv3_tv8.md)
 
 ---
 
@@ -162,7 +162,7 @@ Phân tích mức độ thiếu dữ liệu giúp xác định cơ chế thiếu
 ### 5.5.2. Đo lường Hiện tượng Đa cộng tuyến & Cảnh báo VIF (Task 3.2)
 *Căn cứ Bảng 3.2A, 3.2B, 3.2C:*
 - Tại ngành hàng Smartphone, **Dung lượng RAM** và **Bộ nhớ ROM** có tương quan chéo Pearson ở mức trung bình khá ($r = \mathbf{+0.558}$), chỉ số $VIF$ của `installed_ram_gb` đạt **$2.68$** và `charger_watt` đạt **$2.98$** (mức Trung bình, dưới ngưỡng cảnh báo cao $VIF > 5.0$); trong khi ở Laptop mọi biến đều an toàn với $VIF \le 1.58$.
-- *Khuyến nghị TV5*: TV5 vẫn nên áp dụng **Ridge Regression ($L_2$ Regularization)** khi thử nghiệm mô hình tuyến tính hoặc ưu tiên sử dụng **GBDT (LightGBM/XGBoost/CatBoost)** để miễn nhiễm đa cộng tuyến.
+- *Khuyến nghị Định giá Hợp lý*: Định giá Hợp lý vẫn nên áp dụng **Ridge Regression ($L_2$ Regularization)** khi thử nghiệm mô hình tuyến tính hoặc ưu tiên sử dụng **GBDT (LightGBM/XGBoost/CatBoost)** để miễn nhiễm đa cộng tuyến.
 
 ### 5.5.3. Phòng chống Rò rỉ Dữ liệu (Task 3.3)
 *Căn cứ Bảng 3.3:*
@@ -173,11 +173,11 @@ Phân tích mức độ thiếu dữ liệu giúp xác định cơ chế thiếu
 - Kiểm định phi tham số Mann-Whitney U test khẳng định sự khác biệt giá cực kỳ sâu sắc giữa hàng còn tồn kho (`in_stock`) và hàng hết (`out_of_stock`):
   * **Laptop**: Hàng `in_stock` đắt hơn `out_of_stock` tới **+9.50 Triệu (+39.6%)**, $U = 1.036.180, p = 3.98 \times 10^{-37}$.
   * **Smartphone**: Hàng `in_stock` đắt hơn `out_of_stock` tới **+3.30 Triệu (+50.9%)**, $U = 1.982.360, p = 1.02 \times 10^{-17}$.
-- *Bản chất*: Hàng hết tồn kho là các sản phẩm đời cũ đã ngừng kinh doanh (EOL) được lưu trữ mức giá cũ. TV5 bắt buộc bổ sung cờ nhị phân `is_out_of_stock` để mô hình bù trừ độ lệch giá này.
+- *Bản chất*: Hàng hết tồn kho là các sản phẩm đời cũ đã ngừng kinh doanh (EOL) được lưu trữ mức giá cũ. Định giá Hợp lý bắt buộc bổ sung cờ nhị phân `is_out_of_stock` để mô hình bù trừ độ lệch giá này.
 
 ---
 
-## 5.6. Gói Khuyến nghị Kỹ thuật Đặc trưng và Bàn giao cho TV5
+## 5.6. Gói Khuyến nghị Kỹ thuật Đặc trưng và Bàn giao cho Định giá Hợp lý
 
 1. **Huấn luyện 2 pipeline mô hình độc lập**: 1 cho Laptop, 1 cho Smartphone.
 2. **Target Transform**: Áp dụng $\log(1 + y)$ qua `TransformedTargetRegressor(func=np.log1p, inverse_func=np.expm1)`.

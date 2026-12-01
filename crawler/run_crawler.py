@@ -84,12 +84,14 @@ def generate_batch_id(dt: Optional[datetime] = None) -> str:
     return dt.strftime("%Y%m%d_%H%M%S")
 
 
-def get_snapshot_path(category: str, batch_id: str, base_dir: Optional[Path] = None, source: str = "tgdd") -> Path:
+def get_snapshot_path(category: str, batch_id: str, base_dir: Optional[Path] = None, source: Optional[str] = None) -> Path:
     """
     Tạo đường dẫn snapshot bất biến (immutable raw snapshot) cho sản phẩm/biến thể.
     Bảo toàn snapshot cũ, không thực hiện overwrite.
     """
     if base_dir is None:
+        if not source:
+            raise ValueError("Tham số 'source' là bắt buộc khi không truyền 'base_dir'.")
         src_key = source.lower()
         if src_key in SOURCE_REGISTRY:
             source_folder = SOURCE_REGISTRY[src_key]["raw_folder"]
@@ -99,12 +101,14 @@ def get_snapshot_path(category: str, batch_id: str, base_dir: Optional[Path] = N
     return base_dir / category / f"{batch_id}.jsonl"
 
 
-def get_review_snapshot_path(category: str, batch_id: str, base_dir: Optional[Path] = None, source: str = "tgdd") -> Path:
+def get_review_snapshot_path(category: str, batch_id: str, base_dir: Optional[Path] = None, source: Optional[str] = None) -> Path:
     """
     Tạo đường dẫn snapshot bất biến (immutable raw snapshot) cho review/comment.
     Bảo toàn snapshot cũ, không thực hiện overwrite.
     """
     if base_dir is None:
+        if not source:
+            raise ValueError("Tham số 'source' là bắt buộc khi không truyền 'base_dir'.")
         src_key = source.lower()
         if src_key in SOURCE_REGISTRY:
             source_folder = SOURCE_REGISTRY[src_key]["raw_folder"]

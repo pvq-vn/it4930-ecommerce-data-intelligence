@@ -1,6 +1,6 @@
-# EDA - Exploratory Data Analysis (TV3)
+# EDA - Exploratory Data Analysis
 
-Thư mục làm việc của Thành viên 3 (TV3) phục vụ phân tích khám phá dữ liệu sản phẩm thương mại điện tử (Laptop & Smartphone).
+Thư mục làm việc của Thành viên 3 phục vụ phân tích khám phá dữ liệu sản phẩm thương mại điện tử (Laptop & Smartphone).
 
 ## Cấu trúc thư mục
 
@@ -35,5 +35,5 @@ src/eda/
 
 ## Quy chuẩn & Hướng dẫn chi tiết
 
-Xem toàn văn hướng dẫn nhiệm vụ, data contracts và gói bàn giao TV5 tại:
+Xem toàn văn hướng dẫn nhiệm vụ, data contracts và gói bàn giao Định giá Hợp lý tại:
 👉 **[docs/EDA/tv3.md](../../docs/EDA/tv3.md)**

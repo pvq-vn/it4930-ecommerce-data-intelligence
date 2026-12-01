@@ -1,7 +1,7 @@
 """Configuration module for TV6 (Review NLP Sentiment Analysis).
 
 Defines canonical field lists, directory paths, file names, and pipeline parameters
-compliant with the TV2-TV8 feature contract (docs/feature_contracts_tv3_tv8.md).
+compliant with the TV2-TV8 feature contract (docs/data_engineering/feature_contracts_tv3_tv8.md).
 """
 
 from pathlib import Path

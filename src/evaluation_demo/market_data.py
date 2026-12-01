@@ -1,4 +1,4 @@
-"""Data loaders and structured business annotations for TV1-TV7 artifacts."""
+"""Data loaders and structured business annotations for the IT4930 analytics platform."""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         "action": (
             "CellphoneS giữ lưu trữ dài các biến thể màu sắc và hàng ngừng kinh doanh (long-tail catalog), "
             "trong khi các sàn khác tinh gọn danh mục đang bán. Do đó khi so sánh mặt bằng giá liên sàn bắt buộc phải "
-            "đối sánh thực thể sản phẩm chuẩn (TV4) và kiểm soát trạng thái tồn kho."
+            "đối sánh thực thể sản phẩm chuẩn và kiểm soát trạng thái tồn kho."
         ),
     },
     {
@@ -79,7 +79,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         ),
         "action": (
             "Nếu tính trung bình toàn cục không phân tầng, kết quả sẽ bị chi phối bởi cấu trúc danh mục của CellphoneS. "
-            "Vì vậy mọi phân tích cạnh tranh (TV4), kiểm toán bất thường (TV7) và đánh giá sai số (TV8) đều phải báo cáo kèm cỡ mẫu theo từng sàn."
+            "Vì vậy mọi phân tích cạnh tranh, kiểm toán bất thường và đánh giá sai số đều phải báo cáo kèm cỡ mẫu theo từng sàn."
         ),
     },
     {
@@ -95,23 +95,24 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         ),
         "action": (
             "Báo cáo nghiệp vụ phải dùng Trung vị (Median) và IQR thay vì Trung bình cộng để phản ánh đúng mức giá điển hình. "
-            "Đồng thời, cả kiểm toán ngoại lai IQR (TV7) lẫn mô hình định giá hợp lý (TV5) bắt buộc hoạt động trên thang log(giá)."
+            "Đồng thời, cả kiểm toán ngoại lai IQR lẫn mô hình định giá hợp lý bắt buộc hoạt động trên thang log(giá)."
         ),
     },
     {
         "theme": "market_price_discount",
         "figure": "fig_1_2_discount_rate_by_source.png",
         "table": "table_1_2_discount_rate_by_source.csv",
-        "title": "Hình 1.2B · Chiến lược chiết khấu niêm yết (Discount Rate) giữa 5 nhà bán lẻ",
-        "question": "Các chuỗi bán lẻ tại Việt Nam sử dụng chiến lược giảm giá niêm yết khác nhau ra sao?",
+        "title": "Hình 1.2B · Mức chiết khấu so với giá gốc gạch ngang (MSRP) giữa 5 nhà bán lẻ",
+        "question": "Mức giảm giá hiển thị so với giá gốc gạch ngang giữa 5 chuỗi bán lẻ phản ánh điều gì?",
         "finding": (
-            "75,0% listing trên thị trường có gắn giá gạch (chiết khấu trung bình 11,50%, trung vị 8,34%). "
-            "Hoàng Hà Mobile (TB 20,81%) và Viettel Store (TB 14,53%) niêm yết biên độ giảm sâu nhất; CellphoneS ở mức 11,70%; "
-            "TGDĐ (9,05%) và FPT Shop (7,95%) giữ mức chiết khấu niêm yết thận trọng hơn."
+            "75,0% listing trên thị trường hiển thị giảm so với giá gốc gạch ngang (trung bình 11,50%, trung vị 8,34%: "
+            "Hoàng Hà Mobile 20,81%, Viettel Store 14,53%, CellphoneS 11,70%, TGDĐ 9,05%, FPT Shop 7,95%). "
+            "Kiểm định trên 383 sản phẩm chuẩn bán trùng giữa >=2 sàn cho thấy 65,3% khớp giá bán lẻ đề xuất của hãng (MSRP, chênh <=2%, "
+            "riêng Smartphone 81,2%, trung vị chênh 0,0%), nhưng vẫn có 24,5% trường hợp mốc giá gạch lệch >5% giữa các sàn do độ trễ cập nhật."
         ),
         "action": (
-            "Tỷ lệ giảm giá cao chưa hẳn là giá bán thực tế rẻ nhất (do phụ thuộc giá gốc niêm yết ban đầu). "
-            "Người mua cần đối chiếu giá thực với Giá trị Hợp lý theo cấu hình (Tab 3), và tuyệt đối cấm đưa discount_rate/original_price_vnd vào mô hình để tránh rò rỉ nhãn mục tiêu."
+            "Vì giá gốc gạch ngang chủ yếu là mốc MSRP lúc ra mắt của hãng (và 24,5% cập nhật không đồng bộ giữa các sàn), "
+            "người mua cần đối chiếu giá thực với Giá trị Hợp lý theo cấu hình (Tab 3); tuyệt đối cấm đưa discount_rate/original_price_vnd vào mô hình để tránh rò rỉ nhãn."
         ),
     },
     {
@@ -126,7 +127,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
             "battery_wh (80,62%) có tỷ lệ thiếu toàn cục trên 80%."
         ),
         "action": (
-            "Áp dụng nguyên tắc 'gắn cờ thay vì xóa dòng' (flag-don't-drop) ở tầng dữ liệu TV2: giữ nguyên bản ghi và tạo cờ nhị phân "
+            "Áp dụng nguyên tắc 'gắn cờ thay vì xóa dòng' (flag-don't-drop) ở tầng dữ liệu nền: giữ nguyên bản ghi và tạo cờ nhị phân "
             "(is_ram_missing, is_battery_missing, is_charger_missing) kết hợp điền trung vị theo từng hãng chỉ trên tập huấn luyện."
         ),
     },
@@ -142,7 +143,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         ),
         "action": (
             "Không được xóa bỏ các bản ghi thiếu thông số phụ vì sẽ làm biến mất hoàn toàn dữ liệu của một số nhà bán lẻ nhỏ. "
-            "Thay vào đó cần khôi phục thông số từ tiêu đề sản phẩm (Regex/LLM ở TV4 & TV5) và kiểm tra độ bền vững mô hình khi che 20% RAM/Storage (TV8)."
+            "Thay vào đó cần khôi phục thông số từ tiêu đề sản phẩm (Regex/LLM) và kiểm tra độ bền vững mô hình khi che 20% RAM/Storage."
         ),
     },
     {
@@ -156,7 +157,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
             "ngược lại battery_mah có ở 75,93% Smartphone nhưng khuyết 99,45% ở Laptop; gpu_norm chỉ khuyết 4,80% ở Laptop nhưng khuyết 69,96% ở Smartphone."
         ),
         "action": (
-            "Đây là bằng chứng thống kê trực tiếp buộc toàn bộ hệ thống (TV4 đồ thị, TV7 phát hiện bất thường và TV5 mô hình định giá) "
+            "Đây là bằng chứng thống kê trực tiếp buộc toàn bộ hệ thống (đồ thị thị trường, phát hiện bất thường và mô hình định giá) "
             "phải tách thành 2 pipeline độc lập cho Laptop và Smartphone."
         ),
     },
@@ -221,7 +222,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         ),
         "action": (
             "Giúp người tiêu dùng tránh mua hớ vì 'thông số hào nhoáng nhưng không quyết định giá trị thực', đồng thời giải thích vì sao "
-            "cần bổ sung điểm chuẩn hiệu năng SoC/CPU/GPU thực tế từ Notebookcheck (TV4) thay vì chỉ đọc thông số thô."
+            "cần bổ sung điểm chuẩn hiệu năng SoC/CPU/GPU thực tế từ Notebookcheck thay vì chỉ đọc thông số thô."
         ),
     },
     {
@@ -236,7 +237,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         ),
         "action": (
             "Thiết lập ngưỡng sàn nghiệp vụ thống nhất toàn dự án (Laptop >= 3 triệu, Smartphone >= 1 triệu), nhưng tuyệt đối giữ lại các flagship giá cao "
-            "với phép biến đổi log(1+y) — tiền đề trực tiếp cho hệ thống phân loại 4 nhóm anomaly_type của TV7."
+            "với phép biến đổi log(1+y) — tiền đề trực tiếp cho hệ thống phân loại 4 nhóm anomaly_type ở phân hệ kiểm toán bất thường."
         ),
     },
     {
@@ -265,7 +266,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
             "tới +9,50 triệu VNĐ (+39,6%, p = 3,98e-37) ở Laptop và +3,30 triệu VNĐ (+50,9%, p = 1,02e-17) ở Smartphone."
         ),
         "action": (
-            "Các mặt hàng hết kho thường là thế hệ cũ cuối vòng đời (EOL) giữ mức giá xả kho cũ. Bắt buộc đưa cờ is_out_of_stock vào mô hình định giá (TV5) "
+            "Các mặt hàng hết kho thường là thế hệ cũ cuối vòng đời (EOL) giữ mức giá xả kho cũ. Bắt buộc đưa cờ is_out_of_stock vào mô hình định giá "
             "để không kéo tụt mức định giá hợp lý của các sản phẩm đời mới đang mở bán."
         ),
     },
@@ -292,8 +293,8 @@ TV6_CHART_GUIDE: list[dict[str, str]] = [
         "question": "Khía cạnh kỹ thuật nào khiến khách hàng hài lòng nhất và phàn nàn gay gắt nhất?",
         "finding": (
             "Dịch vụ & Giao vận đạt tỷ lệ tích cực cao nhất (90,96% tích cực, chỉ 6,20% tiêu cực), kế đến là Màn hình & Thiết kế (87,26% tích cực). "
-            "Ngược lại, Hiệu năng & Tản nhiệt là 'điểm nóng' phàn nàn số 1 thị trường với 21,34%–21,70% nhận xét tiêu cực (nóng máy, tụt xung, giật lag, quạt ồn), "
-            "tiếp theo là Camera & Âm thanh (17,90% tiêu cực) và Pin & Nguồn điện (18,12% tiêu cực)."
+            "Ngược lại, Hiệu năng & Tản nhiệt là 'điểm nóng' phàn nàn số 1 thị trường với 21,70% nhận xét tiêu cực (nóng máy, tụt xung, giật lag, quạt ồn), "
+            "tiếp theo là Camera & Âm thanh (17,90% tiêu cực) và Pin & Sạc (15,00% tiêu cực)."
         ),
         "action": (
             "Nhà bán lẻ và bộ phận thu mua cần theo dõi sát tỷ lệ phàn nàn nhiệt độ/hiệu năng để cảnh báo sớm rủi ro đổi trả bảo hành; "
@@ -376,7 +377,7 @@ def load_platform_kpis(catalog: pd.DataFrame | None = None) -> dict[str, Any]:
     clean_listings = int(len(catalog)) if catalog is not None else 8_132
     canonical_count = int(len(canonical)) if not canonical.empty else 4_414
     flagged_count = int(flags["combined_flag"].astype(str).str.lower().eq("true").sum()) if not flags.empty else 715
-    blind_spots = int(holes["gap_type"].eq("retailer_blind_spot").sum()) if not holes.empty else 68
+    blind_spots = int(holes["gap_type"].eq("retailer_blind_spot").sum()) if not holes.empty else 72
     underserved = int(holes["gap_type"].eq("underserved_high_demand").sum()) if not holes.empty else 22
 
     return {

@@ -1,4 +1,4 @@
-# Gold v2 — Hướng dẫn sử dụng cho TV3–TV8
+# Gold v2 — Hướng dẫn sử dụng cho các phân hệ phân tích và ứng dụng
 
 Thư mục này chứa các bảng Gold được tạo từ Silver v2. Các file đều ở định dạng JSONL: mỗi dòng là một bản ghi JSON độc lập. Gold v2 giữ số dòng theo dữ liệu đầu vào, không tự động điền missing và không hợp nhất cùng một sản phẩm giữa các cửa hàng.
 
@@ -42,11 +42,11 @@ File này có các trường về ID, nguồn, danh mục, brand, giá, rating, 
 
 Dùng cho:
 
-- TV3: EDA.
-- TV4: graph listing/seller/category.
-- TV5: price prediction.
-- TV7: anomaly detection.
-- TV8: phân tích và giải thích feature.
+- Phân tích khám phá (EDA): EDA.
+- Đồ thị Thị trường: graph listing/seller/category.
+- Định giá Hợp lý: price prediction.
+- Kiểm toán Bất thường: anomaly detection.
+- Thẩm định & Ứng dụng: phân tích và giải thích feature.
 
 Khóa chính: `listing_record_id`.
 
@@ -58,7 +58,7 @@ File này giữ thông tin review đầy đủ hơn, gồm text, rating, thời 
 
 Dùng chủ yếu cho:
 
-- TV6: NLP, sentiment và topic mining.
+- Khai phá Đánh giá (NLP): NLP, sentiment và topic mining.
 - Kiểm tra quan hệ review–sản phẩm.
 - Phân tích metadata review theo source.
 
@@ -70,7 +70,7 @@ Khóa chính: `review_record_id`.
 
 File này dùng khi cần phân tích phản hồi của cửa hàng hoặc quan hệ review–reply. Không gộp phản hồi con vào review gốc.
 
-Dùng chủ yếu cho TV6.
+Dùng chủ yếu cho Khai phá Đánh giá (NLP).
 
 Khóa phản hồi: `reply_record_id`; liên kết tới review gốc qua `parent_review_record_id`.
 
@@ -92,4 +92,4 @@ Khóa phản hồi: `reply_record_id`; liên kết tới review gốc qua `paren
 | NLP review | `fact_reviews.jsonl` |
 | Phân tích phản hồi cửa hàng | `fact_review_replies.jsonl` |
 
-Các giá trị `null` được giữ lại theo dữ liệu và policy của TV2. Không tự động coi `null` là 0 và không tự động xóa bản ghi chỉ vì thiếu một trường.
+Các giá trị `null` được giữ lại theo dữ liệu và policy của Quản trị & Chuẩn hóa dữ liệu. Không tự động coi `null` là 0 và không tự động xóa bản ghi chỉ vì thiếu một trường.
