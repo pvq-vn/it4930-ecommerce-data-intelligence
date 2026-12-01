@@ -140,6 +140,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     pa.add_argument("--work-dir", type=Path, default=DEFAULT_WORK_DIR)
 
+    po = sub.add_parser("opportunities", help="Analyze snapshot interest, audience gaps and explainable model fit (schema 2).")
+    po.add_argument("--audience", choices=["retailer", "individual"], required=True)
+    po.add_argument("--target-retailer", default=None)
+    po.add_argument("--category", choices=["laptop", "smartphone"], default=None)
+    po.add_argument("--price-min", type=float, default=None)
+    po.add_argument("--price-max", type=float, default=None)
+    po.add_argument("--top-k", type=int, default=5)
+    po.add_argument("--work-dir", type=Path, default=DEFAULT_WORK_DIR)
+    po.add_argument("--processed-dir", type=Path, default=DEFAULT_WORK_DIR.parent / "processed")
+    po.add_argument("--output-dir", type=Path, default=None)
+    po.add_argument("--config", type=Path, default=None, help="JSON overrides for analysis thresholds and weights.")
+
     pall = sub.add_parser("run-all", help="Run Steps 1 -> 4 end-to-end.")
     pall.add_argument("--input", type=Path, default=DEFAULT_INPUT)
     pall.add_argument("--work-dir", type=Path, default=DEFAULT_WORK_DIR)
@@ -189,6 +201,18 @@ def main(argv: list[str] | None = None) -> None:
         export_price_free_handoff(work_dir=args.work_dir, observed_input_path=args.input)
     elif args.command == "audit":
         audit_review_claims(work_dir=args.work_dir)
+    elif args.command == "opportunities":
+        from src.market_graph.market_exports import export_market_analysis
+
+        try:
+            manifest = export_market_analysis(
+                args.work_dir, args.processed_dir, audience=args.audience,
+                target_retailer=args.target_retailer, category=args.category,
+                price_min=args.price_min, price_max=args.price_max, top_k=args.top_k,
+                config_path=args.config, output_dir=args.output_dir)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(f"[Opportunities V2] {manifest['counts']}; snapshot={manifest['snapshot_id']}")
     elif args.command == "run-all":
         cleaned_path = run_step1(
             input_path=args.input,

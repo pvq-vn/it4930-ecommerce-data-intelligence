@@ -356,25 +356,29 @@ def export_pyvis_bipartite(
     max_products: int = 180,
 ) -> Path:
     """Export an interactive PyVis HTML of the Bipartite Market Graph (top competitive + sample exclusive)."""
+    if type(max_products) is not int or max_products < 0:
+        raise ValueError("max_products must be a nonnegative integer.")
     reports_dir.mkdir(parents=True, exist_ok=True)
     G = nx.read_gexf(gexf_path)
 
     retailer_nodes = [n for n, d in G.nodes(data=True) if d.get("node_type") == "retailer"]
     product_nodes = [n for n, d in G.nodes(data=True) if d.get("node_type") == "product"]
 
-    # Prioritize competitive products (degree > 1) plus top-priced/representative exclusive nodes
+    # Keep the legacy competitive-first policy, with a stable tie-break and hard cap.
     competitive = sorted(
         [n for n in product_nodes if G.degree(n) > 1],
-        key=lambda n: G.degree(n),
-        reverse=True,
+        key=lambda n: (-G.degree(n), n),
     )
     selected = set(competitive[:max_products])
-    if len(selected) < max_products:
-        remaining = max_products - len(selected)
-        per_ret = max(1, remaining // max(1, len(retailer_nodes)))
-        for ret in retailer_nodes:
-            excl = [n for n in G.neighbors(ret) if G.degree(n) == 1 and n not in selected]
-            selected.update(excl[:per_ret])
+    exclusive = {ret: iter(sorted(n for n in G.neighbors(ret) if G.degree(n) == 1))
+                 for ret in sorted(retailer_nodes)}
+    while len(selected) < max_products and exclusive:
+        for ret in list(exclusive):
+            node = next(exclusive[ret], None)
+            if node is None:
+                del exclusive[ret]
+            elif len(selected) < max_products:
+                selected.add(node)
 
     subG = G.subgraph(set(retailer_nodes) | selected).copy()
 
@@ -413,7 +417,7 @@ def export_pyvis_bipartite(
                 title=(
                     f"{safe_label}<br/>"
                     f"CPU: {safe_cpu}<br/>"
-                    f"Giá TB: {price_m:.1f}M VNĐ<br/>"
+                    f"Giá trung vị: {price_m:.1f}M VNĐ<br/>"
                     f"Số sàn bán (Degree): {deg}"
                 ),
             )
@@ -577,6 +581,14 @@ def run_step4(work_dir: Path = DEFAULT_WORK_DIR) -> None:
         )
 
     md_path = write_gaps_markdown(ct, holes_df, jaccard_by_cat, stats_by_cat, reports_dir)
+
+    # Older/minimal Step 4 inputs can still produce the original reports. Full
+    # snapshots additionally publish traceable configurations for the demo.
+    if (work_dir / "canonical_listings.jsonl").exists():
+        from src.market_graph.market_exports import export_opportunities
+
+        manifest = export_opportunities(work_dir)
+        print(f"[Step 4] Retailer opportunities: {manifest['counts']}")
 
     print(f"[Step 4] Detected {len(holes_df)} structural hole entries -> {work_dir / 'structural_holes.csv'}")
     print(f"[Step 4] Exported Jaccard Heatmap -> {jaccard_png}")
