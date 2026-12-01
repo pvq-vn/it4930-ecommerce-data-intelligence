@@ -58,3 +58,5 @@ Các log `.txt` trong Git giữ nguyên nội dung kiểm chứng, chỉ bỏ kh
 ## Điều chỉnh phạm vi bàn giao — 02/12/2026
 
 Theo yêu cầu người dùng, `tasks/` chỉ lưu local và bị bỏ khỏi Git. Tài liệu/bằng chứng kiểm chứng chia sẻ chuyển sang `docs/evaluation_demo/update_graph_validation*`; công cụ dựng ứng viên đọc `tests/fixtures/market_demo_candidate_files.json`. Không có kế hoạch, todo hoặc bản nháp PR trong cây file bàn giao. Không đổi UI, scoring, dữ liệu hoặc model.
+
+Kiểm chứng sau điều chỉnh: đã dựng ứng viên bằng default manifest mới từ commit `3b1cb13`; đủ 120 file trong manifest, mọi hash khớp bản nguồn, không symlink source và **không có thư mục tasks** trong ứng viên. Link Markdown và diff check đạt. Không chạy lại UI/full suite vì chỉ đổi vị trí tài liệu/manifest và quy tắc ignore; logic ứng dụng, model và dữ liệu không đổi.
