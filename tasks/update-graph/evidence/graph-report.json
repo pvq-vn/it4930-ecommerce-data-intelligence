@@ -1,0 +1,285 @@
+{
+  "started": "2026-12-01T18:18:01.672Z",
+  "checks": [
+    "Lazy: no iframe while disabled",
+    "Priority focus with real proposals",
+    "Plain Vietnamese product/source panel without gap severity or peer median",
+    "Search ID, no result, Escape and zoom/reset",
+    "Hotspot uses V2 hot flags; Gap retains non-actionable audit rows",
+    "Overview 100/180 display caps without changing scoring",
+    "Priority fallback keeps selected non-ready community",
+    "Target/category context changes discard old evidence",
+    "320/390/768/1024/1440: canvas and controls stay inside iframe",
+    "20 toggle transitions: one live iframe, no stale context"
+  ],
+  "errors": [],
+  "console": [
+    {
+      "type": "warning",
+      "text": "Unrecognized feature: 'ambient-light-sensor'."
+    },
+    {
+      "type": "warning",
+      "text": "Unrecognized feature: 'battery'."
+    },
+    {
+      "type": "warning",
+      "text": "Unrecognized feature: 'document-domain'."
+    },
+    {
+      "type": "warning",
+      "text": "Unrecognized feature: 'layout-animations'."
+    },
+    {
+      "type": "warning",
+      "text": "Unrecognized feature: 'legacy-image-formats'."
+    },
+    {
+      "type": "warning",
+      "text": "Unrecognized feature: 'oversized-images'."
+    },
+    {
+      "type": "warning",
+      "text": "Unrecognized feature: 'vr'."
+    },
+    {
+      "type": "warning",
+      "text": "Unrecognized feature: 'wake-lock'."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    },
+    {
+      "type": "warning",
+      "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+    }
+  ],
+  "requests": [],
+  "timings": [
+    {
+      "name": "first-open-app-rerun",
+      "ms": 2089
+    },
+    {
+      "name": "iframe-layout",
+      "started": 99.40000000223517,
+      "readyMs": 130,
+      "timedOut": false
+    },
+    {
+      "name": "warm-reopen-app-rerun",
+      "iteration": 0,
+      "ms": 1496
+    },
+    {
+      "name": "warm-reopen-app-rerun",
+      "iteration": 1,
+      "ms": 1475
+    },
+    {
+      "name": "warm-reopen-app-rerun",
+      "iteration": 2,
+      "ms": 2125
+    },
+    {
+      "name": "warm-reopen-app-rerun",
+      "iteration": 3,
+      "ms": 1926
+    },
+    {
+      "name": "warm-reopen-app-rerun",
+      "iteration": 4,
+      "ms": 1704
+    },
+    {
+      "name": "warm-reopen-app-rerun",
+      "iteration": 5,
+      "ms": 1737
+    },
+    {
+      "name": "warm-reopen-app-rerun",
+      "iteration": 6,
+      "ms": 2094
+    },
+    {
+      "name": "warm-reopen-app-rerun",
+      "iteration": 7,
+      "ms": 1746
+    },
+    {
+      "name": "warm-reopen-app-rerun",
+      "iteration": 8,
+      "ms": 1735
+    },
+    {
+      "name": "warm-reopen-app-rerun",
+      "iteration": 9,
+      "ms": 1775
+    }
+  ],
+  "layouts": [
+    {
+      "width": 320,
+      "bodyWidth": 257,
+      "viewport": 257,
+      "height": 800,
+      "viewportHeight": 800,
+      "canvas": {
+        "x": 1,
+        "y": 150,
+        "width": 255,
+        "height": 267,
+        "bottom": 417
+      }
+    },
+    {
+      "width": 390,
+      "bodyWidth": 327,
+      "viewport": 327,
+      "height": 800,
+      "viewportHeight": 800,
+      "canvas": {
+        "x": 1,
+        "y": 104,
+        "width": 325,
+        "height": 305.40625,
+        "bottom": 409.40625
+      }
+    },
+    {
+      "width": 768,
+      "bodyWidth": 702,
+      "viewport": 702,
+      "height": 800,
+      "viewportHeight": 800,
+      "canvas": {
+        "x": 1,
+        "y": 66,
+        "width": 440,
+        "height": 658,
+        "bottom": 724
+      }
+    },
+    {
+      "width": 1024,
+      "bodyWidth": 830,
+      "viewport": 830,
+      "height": 800,
+      "viewportHeight": 800,
+      "canvas": {
+        "x": 1,
+        "y": 66,
+        "width": 556.5,
+        "height": 658,
+        "bottom": 724
+      }
+    },
+    {
+      "width": 1440,
+      "bodyWidth": 1126,
+      "viewport": 1126,
+      "height": 800,
+      "viewportHeight": 800,
+      "canvas": {
+        "x": 1,
+        "y": 66,
+        "width": 763.703125,
+        "height": 658,
+        "bottom": 724
+      }
+    }
+  ],
+  "browser": "158.0.8127.88",
+  "snapshot": "f51707f9cb1c0101485f",
+  "warmContext": {
+    "mode": "Market Gap",
+    "target": "FPT",
+    "category": "smartphone",
+    "focus": false,
+    "cap": 75,
+    "products": 75
+  },
+  "passed": true,
+  "finished": "2026-12-01T18:19:48.208Z"
+}

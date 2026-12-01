@@ -92,17 +92,18 @@ Biểu đồ giải thích từng máy phân bổ chênh lệch giá từ mức 
 
 Thử tăng RAM 8, 16, 32, 64 GB và bộ nhớ 128, 256, 512, 1.024 GB, mỗi lần thay một thông số của ASUS Vivobook 15 OLED hoặc OPPO Find N3. Các đầu vào còn lại lấy từ dòng tham chiếu. Các đặc trưng dẫn xuất của thông số đang thay tiếp tục được tính theo pipeline. Trong 12 đường thử, dự đoán giữ nguyên hoặc tăng giữa các mốc. Tuy nhiên, tập train điện thoại thiếu mức RAM 32 và 64 GB. Ridge lên tới **1,81 tỷ đồng** ở 64 GB trên cấu hình điện thoại giả lập. Đây là ví dụ về ngoại suy ngoài dữ liệu và là lý do demo giới hạn RAM điện thoại ở 24 GB, đồng thời cảnh báo mức cấu hình chưa thấy trong train. [Hình 10.7 — Phép thử dung lượng](../../src/evaluation_demo/outputs/figures/fig_10_7_monotonicity_sanity_check.png) · [Bảng dự đoán RAM/bộ nhớ](../../src/evaluation_demo/outputs/tables/monotonicity_sweeps.csv)
 
-## 10.7. Hệ thống Hỗ trợ Quyết định Đa tầng (5-Tab Data Science Platform) và Bàn giao
+## 10.7. Hệ thống Hỗ trợ Quyết định Đa tầng (6-Tab Data Science Platform) và Bàn giao
 
-Ứng dụng Streamlit tại `src/evaluation_demo/app.py` (kết hợp tầng dữ liệu `demo_data.py` và `market_data.py`) được nâng cấp thành **Hệ thống Trí tuệ Dữ liệu Thị trường & Thẩm định Giá Hợp lý Đa sàn** gồm **5 tab nghiệp vụ**, tích hợp xuyên suốt kết quả của toàn bộ 8 thành viên:
+Ứng dụng Streamlit tại `src/evaluation_demo/app.py` (kết hợp tầng dữ liệu `demo_data.py` và `market_data.py`) được nâng cấp thành **Hệ thống Trí tuệ Dữ liệu Thị trường & Thẩm định Giá Hợp lý Đa sàn** gồm **6 tab nghiệp vụ**, hỗ trợ chuyển đổi Sáng / Tối, tích hợp xuyên suốt kết quả của toàn bộ 8 thành viên (TV1–TV8):
 
 1. **Tab 1 — Tổng quan & Quy luật giá**: Hiển thị các chỉ số toàn cảnh thị trường (`10.316` niêm yết, `15.805` đánh giá, `4.414` sản phẩm chuẩn, `8.132` mẫu sạch) và toàn bộ **15 biểu đồ EDA** kèm hộp phân tích 3 bước (*Câu hỏi nghiệp vụ → Phát hiện định lượng → Ý nghĩa kinh doanh & Quyết định hạ nguồn*).
-2. **Tab 2 — Cạnh tranh đa sàn & Review**: Trình bày thống kê cạnh tranh của 5 chuỗi bán lẻ, ma trận trùng lặp danh mục Jaccard, phân khúc thị trường Louvain, bộ lọc tương tác **90 khoảng trống danh mục** (`68` điểm mù theo sàn + `22` phân khúc cầu cao ít sàn bán), đồ thị hai phía tương tác PyVis và phân tích tiếng nói khách hàng tiếng Việt (PhoBERT Sentiment, 5 chủ đề LDA, 5 khía cạnh ABSA).
-3. **Tab 3 — Thẩm định giá hợp lý**: Gồm 2 chế độ phục vụ đúng nhu cầu thực tế:
-   - **Chế độ 1 (Mặc định — B2C & B2B): Thẩm định SKU đang niêm yết thực tế** trên 5 sàn (không bắt người dùng tự gõ tay cấu hình), đối chiếu *Giá niêm yết thực tế* với *Giá hợp lý theo cấu hình (Hedonic Fair Value)*, kết luận mức hời/đắt theo ngưỡng `±MdAPE`, giải thích đóng góp SHAP bằng VNĐ, hiển thị hồ sơ cờ kiểm toán Kiểm toán Bất thường (`anomaly_type`, `recommended_action`), tóm tắt review Khai phá Đánh giá (NLP) và bảng 5 cấu hình tương đương liên sàn.
+2. **Tab 2 — Cơ hội kinh doanh**: Bộ lọc nhà bán lẻ/ngành hàng/giá/loại cơ hội/số mẫu đề xuất, bảng cơ hội ưu tiên và sản phẩm có **giá tại nguồn**, nơi bán, cấu hình và mức phù hợp /100. Tab này không gọi mô hình định giá. Bản đồ thể hiện số dòng máy, mức quan tâm từ review và số nhà bán lẻ; màu cơ hội bổ sung phụ thuộc danh mục nhà bán lẻ đang chọn. Graph có bốn chế độ, phân biệt nơi đang bán và đề xuất bổ sung; Jaccard, nguồn và phương pháp nằm trong phần mở thêm. Review không phải doanh số, giá ghi nhận không phải giá nhập; snapshot không có thời điểm khảo sát thống nhất. [Hướng dẫn và đơn vị KPI](../../src/evaluation_demo/README.md#cơ-hội-kinh-doanh-tv4).
+3. **Tab 3 — Tiếng nói khách hàng**: Phân tích tiếng nói khách hàng tiếng Việt (PhoBERT Sentiment, 5 chủ đề LDA, 5 khía cạnh ABSA).
+4. **Tab 4 — Thẩm định giá hợp lý**: Gồm 2 chế độ phục vụ đúng nhu cầu thực tế:
+   - **Chế độ 1 (Mặc định — B2C & B2B): Thẩm định SKU đang niêm yết thực tế** trên 5 sàn (không bắt người dùng tự gõ tay cấu hình), đối chiếu *Giá niêm yết thực tế* với *Giá hợp lý theo cấu hình (Hedonic Fair Value)*, kết luận mức hời/đắt theo ngưỡng `±MdAPE`, giải thích đóng góp SHAP bằng VNĐ, hiển thị hồ sơ cờ kiểm toán TV7 (`anomaly_type`, `recommended_action`), tóm tắt review TV6 và bảng 5 cấu hình tương đương liên sàn.
    - **Chế độ 2 (Dành cho Quản trị ngành hàng B2B): Mô phỏng định giá SKU mới trong miền phần cứng tương thích** (`build_compatibility_options()`), khóa chặt tổ hợp linh kiện theo Hãng → Dòng máy → CPU → GPU/RAM/ROM, ngăn chặn triệt để các cấu hình phi vật lý (như chọn Apple kèm GPU RTX hoặc chip Snapdragon). Luồng tham chiếu cơ bản với iPhone 15 Pro Max 8 GB/256 GB tại FPT dự đoán **22.642.018 đồng** bằng LightGBM (và **25.862.396 đồng** bằng Random Forest với ca kiểm thử chuẩn hóa nhãn `apple` / `fpt shop`).
-4. **Tab 4 — Kiểm toán bất thường**: Đối chiếu 3 phương pháp phát hiện (Rule-based, Log-price IQR, Isolation Forest), phân rã `715` bản ghi gắn cờ thành 4 nhóm `anomaly_type` với khuyến nghị xử lý riêng biệt, kèm bộ lọc tra cứu từng dòng và minh chứng vì sao xóa mù quáng mọi cờ bất thường sẽ làm suy giảm nghiêm trọng khả năng định giá phân khúc cao cấp.
-5. **Tab 5 — Đánh giá mô hình & XAI**: Hợp nhất 3 chế độ chuyên sâu gồm *Benchmark 3 chiều & Ablation S1–S5*, *Phân tích sai số đa lát cắt & Top-20 ca lệch lớn nhất*, và *Giải thích mô hình toàn cục TreeSHAP & Kiểm định tính đơn điệu (Monotonicity Check)*.
+5. **Tab 5 — Kiểm toán bất thường**: Đối chiếu 3 phương pháp phát hiện (Rule-based, Log-price IQR, Isolation Forest), phân rã `715` bản ghi gắn cờ thành 4 nhóm `anomaly_type` với khuyến nghị xử lý riêng biệt, kèm bộ lọc tra cứu từng dòng và minh chứng vì sao xóa mù quáng mọi cờ bất thường sẽ làm suy giảm nghiêm trọng khả năng định giá phân khúc cao cấp.
+6. **Tab 6 — Đánh giá mô hình & XAI**: Hợp nhất 3 chế độ chuyên sâu gồm *Benchmark 3 chiều & Ablation S1–S5*, *Phân tích sai số đa lát cắt & Top-20 ca lệch lớn nhất*, và *Giải thích mô hình toàn cục TreeSHAP & Kiểm định tính đơn điệu (Monotonicity Check)*.
 
 | Minh họa hiện vật đánh giá cốt lõi | Nội dung | Ảnh chụp tham chiếu |
 |---|---|---|
@@ -113,11 +114,11 @@ Thử tăng RAM 8, 16, 32, 64 GB và bộ nhớ 128, 256, 512, 1.024 GB, mỗi l
 
 ![Giao diện dự đoán và giải thích đóng góp giá với iPhone 15 Pro Max](../../src/evaluation_demo/outputs/demo_screenshots/01_du_doan_gia.jpg)
 
-[Hướng dẫn chạy và tái tạo hiện vật](../../src/evaluation_demo/README.md) · [Mã ứng dụng 5 tab](../../src/evaluation_demo/app.py) · [Thư viện](../../requirements.txt) · [Bộ kiểm thử Thẩm định & Ứng dụng](../../tests/test_tv8_evaluation_demo.py)
+[Hướng dẫn chạy và tái tạo hiện vật](../../src/evaluation_demo/README.md) · [Mã ứng dụng 6 tab](../../src/evaluation_demo/app.py) · [Thư viện](../../requirements.txt) · [Bộ kiểm thử TV8](../../tests/test_tv8_evaluation_demo.py)
 
 ```powershell
 python -m pytest tests/test_tv8_evaluation_demo.py -q
 python -m streamlit run src/evaluation_demo/app.py --server.address 127.0.0.1
 ```
 
-Bộ kiểm thử tự động kiểm tra tính toàn vẹn của phép chia dữ liệu không rò rỉ, tái lập chính xác 6 mô hình Định giá Hợp lý, chuẩn hóa bí danh Apple/FPT, bảo toàn tổng cộng tính SHAP VNĐ, làm giàu danh mục với Khai phá Đánh giá (NLP) & Kiểm toán Bất thường, khóa tương thích phần cứng vật lý, chế độ thẩm định giá hợp lý SKU thực tế, 7 bảng CSV, 7 hình 300 DPI, 4 ảnh chụp tham chiếu và khả năng vận hành trọn vẹn 5 tab trên Streamlit `AppTest`.
+Bộ kiểm thử tự động kiểm tra tính toàn vẹn của phép chia dữ liệu không rò rỉ, tái lập chính xác 6 mô hình Định giá Hợp lý, chuẩn hóa bí danh Apple/FPT, bảo toàn tổng cộng tính SHAP VNĐ, làm giàu danh mục với Khai phá Đánh giá (NLP) & Kiểm toán Bất thường, khóa tương thích phần cứng vật lý, chế độ thẩm định giá hợp lý SKU thực tế, 7 bảng CSV, 7 hình 300 DPI, 4 ảnh chụp tham chiếu và khả năng vận hành trọn vẹn 6 tab trên Streamlit `AppTest`.

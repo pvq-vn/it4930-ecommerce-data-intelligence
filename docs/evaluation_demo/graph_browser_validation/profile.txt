@@ -1,0 +1,31 @@
+         732926 function calls (677899 primitive calls) in 0.692 seconds
+
+   Ordered by: cumulative time
+   List reduced from 493 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.008    0.008    0.692    0.692 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/src/evaluation_demo/market_graph_data.py:201(build_graph_payload)
+        1    0.005    0.005    0.425    0.425 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/src/evaluation_demo/market_graph_data.py:139(prepare_graph_context)
+      749    0.004    0.000    0.303    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/indexing.py:1327(__getitem__)
+        1    0.004    0.004    0.223    0.223 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/src/evaluation_demo/market_graph_data.py:42(validate_analysis)
+      261    0.002    0.000    0.214    0.001 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/indexing.py:1900(_getitem_axis)
+        8    0.000    0.000    0.161    0.020 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/frame.py:1945(to_dict)
+        8    0.025    0.003    0.161    0.020 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/methods/to_dict.py:101(to_dict)
+       87    0.000    0.000    0.132    0.002 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/indexing.py:1356(_getbool_axis)
+       87    0.001    0.000    0.121    0.001 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/generic.py:4048(take)
+      776    0.004    0.000    0.121    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/frame.py:4239(_ixs)
+       62    0.000    0.000    0.118    0.002 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/internals/managers.py:1069(take)
+51240/1590    0.078    0.000    0.115    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/src/evaluation_demo/market_graph_data.py:21(json_safe)
+       62    0.005    0.000    0.113    0.002 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/internals/managers.py:817(reindex_indexer)
+     1545    0.006    0.000    0.104    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/internals/blocks.py:1054(take_nd)
+     1553    0.005    0.000    0.090    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/array_algos/take.py:60(take_nd)
+      200    0.018    0.000    0.079    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/internals/managers.py:1166(fast_xs)
+        9    0.000    0.000    0.076    0.008 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/frame.py:1376(itertuples)
+      178    0.001    0.000    0.075    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/generic.py:4148(xs)
+      174    0.000    0.000    0.075    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/indexing.py:1882(_get_label)
+        9    0.000    0.000    0.072    0.008 {method 'extend' of 'list' objects}
+      465    0.001    0.000    0.072    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/frame.py:1450(<genexpr>)
+261233/260686    0.056    0.000    0.066    0.000 {built-in method builtins.isinstance}
+      961    0.010    0.000    0.063    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/arrays/arrow/array.py:2239(take)
+    37512    0.062    0.000    0.062    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/arrays/arrow/array.py:1148(__iter__)
+      456    0.002    0.000    0.060    0.000 /home/kh0ngm1nh/Documents/HUST/20261/Introduction to Data Science - IT4930/Project/it4930-ecommerce-data-intelligence/.venv/lib/python3.12/site-packages/pandas/core/indexing.py:2369(_getitem_tuple)

@@ -1,0 +1,42 @@
+{
+  "source_sha": "03b39ca4b187c5b941c72b552496c4a0957712f2",
+  "snapshot_id": "f51707f9cb1c0101485f",
+  "files": [
+    {
+      "file": "viettel-laptop.csv",
+      "rows": 3,
+      "schema_equal": true,
+      "business_data_equal": true,
+      "byte_equal": true,
+      "sha256": "f6242ac48d5aa1b53fb04a4155b7160947da7c304ad9c543684b1f7d770008dd",
+      "baseline_path": "docs/evaluation_demo/main_integration_validation/market/viettel-laptop.csv"
+    },
+    {
+      "file": "fpt-laptop.csv",
+      "rows": 3,
+      "schema_equal": true,
+      "business_data_equal": true,
+      "byte_equal": true,
+      "sha256": "7c5778cd442756e8a3609df971528a93e66c4e776afae524b25753a41d9079cb",
+      "baseline_path": "docs/evaluation_demo/main_integration_validation/market/fpt-laptop.csv"
+    },
+    {
+      "file": "fpt-smartphone.csv",
+      "rows": 3,
+      "schema_equal": true,
+      "business_data_equal": true,
+      "byte_equal": true,
+      "sha256": "0330debf8f028bdbb8d774f7b2f77b3bd36aca537c05998f46177552b716cd1a",
+      "baseline_path": "docs/evaluation_demo/main_integration_validation/market/fpt-smartphone.csv"
+    },
+    {
+      "file": "fpt-smartphone-hot.csv",
+      "rows": 3,
+      "schema_equal": true,
+      "business_data_equal": true,
+      "byte_equal": true,
+      "sha256": "0330debf8f028bdbb8d774f7b2f77b3bd36aca537c05998f46177552b716cd1a",
+      "baseline_path": "docs/evaluation_demo/main_integration_validation/market/fpt-smartphone-hot.csv"
+    }
+  ]
+}

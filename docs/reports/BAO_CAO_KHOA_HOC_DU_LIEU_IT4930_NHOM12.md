@@ -22,7 +22,7 @@
 | 5 | Đào Duy Anh | 20235000 | Mô hình định giá hưởng lạc Hedonic Fair-Value không rò rỉ | 12,5% |
 | 6 | Nguyễn Trịnh Minh Hiếu | 20235078 | Khai phá văn bản đánh giá tiếng Việt — PhoBERT, LDA & ABSA | 12,5% |
 | 7 | Nguyễn Tùng Dương | 20230024 | Kiểm toán bất thường danh mục & giá bán đa phương pháp | 12,5% |
-| 8 | Lê Trần Anh | 202416112 | Thẩm định 3 chiều, giải thích XAI (SHAP) & Ứng dụng 5 Tab | 12,5% |
+| 8 | Lê Trần Anh | 202416112 | Thẩm định 3 chiều, giải thích XAI (SHAP) & Ứng dụng 6 Tab | 12,5% |
 
 **Hà Nội, tháng 12 năm 2026**
 
@@ -50,7 +50,7 @@ Dự án không thu hẹp phạm vi thành một bài toán dự đoán giá đ�
 
 ## 1.3. Đối tượng sử dụng, Đầu vào – Đầu ra và Kịch bản ứng dụng
 
-Hệ thống đầu cuối (*src/evaluation_demo/app.py*) được thiết kế gồm **5 Tab nghiệp vụ** (hỗ trợ nút chuyển đổi chế độ Sáng/Tối) phục vụ đồng thời hai nhóm đối tượng:
+Hệ thống đầu cuối (*src/evaluation_demo/app.py*) được thiết kế gồm **6 Tab nghiệp vụ** (hỗ trợ nút chuyển đổi chế độ Sáng/Tối) phục vụ đồng thời hai nhóm đối tượng:
 
 - **Kịch bản 1 — Người tiêu dùng cá nhân & Đơn vị thu mua thiết bị cũ (B2C):**
   - *Đầu vào:* Chọn trực tiếp một trong **8.132 SKU thực tế** đang niêm yết trên 5 sàn theo bộ lọc ngành hàng, nhà bán lẻ, thương hiệu hoặc dòng máy.
@@ -93,7 +93,7 @@ Các bộ dữ liệu công khai phổ biến như *Kaggle Laptop Price Dataset*
 | 5. Khai phá Văn bản (NLP) | Tiền xử lý tiếng Việt 7 bước (79 quy tắc teencode + 26 cụm đa nghĩa), *TF-IDF* đối sánh *PhoBERT*, *LDA*, *ABSA* | Giải mã điểm đau kỹ thuật sau 84,79% đánh giá 5 sao và xử lý an toàn 73,10% sản phẩm Cold-Start. |
 | 6. Kiểm toán Bất thường | Tổ hợp 3 tầng: Rule-based miền vật lý + *Log-IQR* theo hãng + *Isolation Forest* (300 cây), tách 4 *anomaly_type* | Phân tách rạch ròi lỗi dữ liệu/phụ kiện khỏi 65 siêu phẩm flagship hợp lệ để không xóa nhầm dữ liệu quý. |
 | 7. Mô hình Định giá Hợp lý | *HardwareFeatureEngineer* không rò rỉ, biến đổi mục tiêu *ln(1 + Giá)*, *GroupShuffleSplit*, *Ridge/RF/LightGBM* | Xây dựng thước đo Fair-Value độc lập cho Laptop và Smartphone với 4 chốt chặn chống rò rỉ dữ liệu. |
-| 8. Thẩm định, XAI & Ứng dụng | Đánh giá 3 chiều (Accuracy–Efficiency–Robustness), Ablation S1–S5, *TreeSHAP* VNĐ, *Streamlit* 5 Tab (Sáng/Tối), *pytest* | Hợp nhất trọn vẹn tri thức 7 phân hệ thượng nguồn thành công cụ quyết định trực quan cho B2C/B2B, kiểm chứng bằng 317 test tự động. |
+| 8. Thẩm định, XAI & Ứng dụng | Đánh giá 3 chiều (Accuracy–Efficiency–Robustness), Ablation S1–S5, *TreeSHAP* VNĐ, *Streamlit* 6 Tab (Sáng/Tối), *pytest* | Hợp nhất trọn vẹn tri thức 7 phân hệ thượng nguồn thành công cụ quyết định trực quan cho B2C/B2B, có baseline 317 test tự động trên main trước tích hợp. |
 
 # 3. THU THẬP DỮ LIỆU ĐA NGUỒN BẤT BIẾN (Phạm Văn Quyết — 202416331)
 
@@ -400,25 +400,28 @@ Sử dụng *TreeExplainer* (*explainability.py*) biểu diễn đóng góp đ�
 
 *Hình 10.3: Biểu đồ TreeSHAP toàn cục xác định các nhân tố chi phối giá bán Smartphone.*
 
-## 10.5. Kiến trúc Ứng dụng Hỗ trợ Quyết định 5 Tab (Streamlit) và Kiểm thử Tự động
+## 10.5. Kiến trúc Ứng dụng Hỗ trợ Quyết định 6 Tab (Streamlit) và Kiểm thử Tự động
 
-Ứng dụng web tương tác (*src/evaluation_demo/app.py*, hỗ trợ bởi *market_data.py*, *demo_data.py* và trình vẽ đa nền tảng *plot_figures.py*) hợp nhất trọn vẹn tri thức của cả 8 phân hệ thành **5 Tab nghiệp vụ**, tích hợp **nút chuyển đổi nhanh Sáng / Tối (Light / Dark Mode)** ngay trên thanh tiêu đề cùng chủ đề kép trong *.streamlit/config.toml*:
+Ứng dụng web tương tác (*src/evaluation_demo/app.py*, hỗ trợ bởi *market_data.py*, *demo_data.py* và trình vẽ đa nền tảng *plot_figures.py*) hợp nhất trọn vẹn tri thức của cả 8 phân hệ thành **6 Tab nghiệp vụ**, tích hợp **nút chuyển đổi nhanh Sáng / Tối (Light / Dark Mode)** ngay trên thanh tiêu đề cùng chủ đề kép trong *.streamlit/config.toml*:
 
 1. **Tab 1 — Tổng quan & Quy luật giá:** 4 nhóm chỉ số KPI kiểm toán toàn thị trường và đầy đủ **15 biểu đồ EDA 300 DPI** kèm khung kể chuyện 3 bước (*Câu hỏi nghiệp vụ → Phát hiện định lượng → Quyết định hành động*).
-2. **Tab 2 — Cạnh tranh đa sàn & Review:** Bảng vị thế giá 5 sàn, ma trận Jaccard, 63 phân khúc Louvain, bộ lọc tương tác **94 khoảng trống thị trường**, đồ thị hai phía tương tác **PyVis HTML** và bảng đối chiếu PhoBERT / LDA / ABSA.
-3. **Tab 3 — Thẩm định giá hợp lý:** Gồm **Chế độ 1 (Mặc định — B2C & B2B)** chọn trực tiếp 1 trong 8.132 SKU thực tế trên 5 sàn để thẩm định Giá bán vs. Giá hợp lý kèm SHAP VNĐ, cờ kiểm toán bất thường, cảm xúc review và 5 máy tương đương; cùng **Chế độ 2 (B2B)** mô phỏng định giá SKU mới tích hợp **khóa tương thích phần cứng theo tầng** (*build_compatibility_options*).
-4. **Tab 4 — Kiểm toán bất thường:** Phân rã 4 nhóm *anomaly_type*, biểu đồ *ln(giá)* theo RAM và bảng tra cứu toàn bộ 10.316 bản ghi.
-5. **Tab 5 — Đánh giá mô hình & XAI:** Benchmark 3 chiều, Ablation S1–S5, phân tích sai số lát cắt, Top-20 ca lệch lớn nhất, biểu đồ TreeSHAP toàn cục và kiểm định tính đơn điệu.
+2. **Tab 2 — Cơ hội kinh doanh:** Bộ lọc nhà bán lẻ/ngành hàng/giá, bảng cơ hội bổ sung danh mục, sản phẩm đề xuất với giá tại nguồn và mức phù hợp cấu hình; bản đồ và Graph tương tác đối chiếu nơi đang bán với đề xuất bổ sung. Mức quan tâm dựa trên review, không phải doanh số.
+3. **Tab 3 — Tiếng nói khách hàng:** Bảng đối chiếu PhoBERT, chủ đề LDA, cảm xúc theo khía cạnh ABSA và bộ chọn biểu đồ NLP.
+4. **Tab 4 — Thẩm định giá hợp lý:** Gồm **Chế độ 1 (Mặc định — B2C & B2B)** chọn trực tiếp 1 trong 8.132 SKU thực tế trên 5 sàn để thẩm định Giá bán vs. Giá hợp lý kèm SHAP VNĐ, cờ kiểm toán bất thường, cảm xúc review và 5 máy tương đương; cùng **Chế độ 2 (B2B)** mô phỏng định giá SKU mới tích hợp **khóa tương thích phần cứng theo tầng** (*build_compatibility_options*).
+5. **Tab 5 — Kiểm toán bất thường:** Phân rã 4 nhóm *anomaly_type*, biểu đồ *ln(giá)* theo RAM và bảng tra cứu toàn bộ 10.316 bản ghi.
+6. **Tab 6 — Đánh giá mô hình & XAI:** Benchmark 3 chiều, Ablation S1–S5, phân tích sai số lát cắt, Top-20 ca lệch lớn nhất, biểu đồ TreeSHAP toàn cục và kiểm định tính đơn điệu.
 
-Toàn bộ kho mã nguồn đạt **317/317 kiểm thử tự động (*pytest*) PASS**, bao phủ đầy đủ cả 8 phân hệ (kiểm tra hợp đồng dữ liệu, chuẩn hóa Silver/Gold, chống rò rỉ dữ liệu, đối sánh chip Apple, cộng tính SHAP VNĐ, khóa tương thích phần cứng, chuyển đổi Sáng/Tối và kết xuất không lỗi cả 5 tab trên *AppTest*).
+Bản main trước tích hợp ghi nhận **317/317 kiểm thử tự động (*pytest*) PASS**, bao phủ đầy đủ cả 8 phân hệ (kiểm tra hợp đồng dữ liệu, chuẩn hóa Silver/Gold, chống rò rỉ dữ liệu, đối sánh chip Apple, cộng tính SHAP VNĐ, khóa tương thích phần cứng, chuyển đổi Sáng/Tối và kết xuất không lỗi cả 5 tab của phiên bản baseline trên *AppTest*).
 
-*Hình 10.4: Phân rã TreeSHAP cục bộ quy đổi sang triệu VNĐ cho 3 phân khúc tiêu biểu (Phổ thông, Trung cấp, Cao cấp), minh họa trực tiếp cơ chế giải thích cộng tính trên ứng dụng 5 Tab.*
+Kết quả kiểm thử của demo sáu tab sau tích hợp được lưu riêng tại [biên bản tích hợp main](../evaluation_demo/main_integration_validation.md); số 317 ở trên là baseline lịch sử.
+
+*Hình 10.4: Phân rã TreeSHAP cục bộ quy đổi sang triệu VNĐ cho 3 phân khúc tiêu biểu (Phổ thông, Trung cấp, Cao cấp), minh họa trực tiếp cơ chế giải thích cộng tính trên ứng dụng 6 Tab.*
 
 # 11. KẾT LUẬN, HẠN CHẾ VÀ HƯỚNG PHÁT TRIỂN
 
 ## 11.1. Tổng kết thành quả Khoa học Dữ liệu
 
-Dự án của Nhóm 12 đã hoàn thành trọn vẹn một chu trình Khoa học Dữ liệu đầu–cuối trên dữ liệu thương mại điện tử thực tế tại Việt Nam (**10.316 sản phẩm** và **15.805 đánh giá** từ 5 chuỗi bán lẻ lớn nhất). Thay vì dừng lại ở một bài toán học máy thuần túy, dự án đã chuyển hóa dữ liệu thô phân mảnh thành 4 nhóm tri thức hành động rõ nét: (i) phát hiện đối lập cấu trúc định giá Laptop vs. Smartphone, kiểm định bản chất MSRP của giá gạch ngang trên 383 sản phẩm trùng khớp (65,3% khớp hãng ≤ 2%, 24,5% lệch cập nhật > 5%), 3 nghịch lý thông số quảng cáo và hiệu ứng trôi giá tồn kho +39,6% / +50,9%; (ii) dựng bản đồ cạnh tranh trên 4.414 sản phẩm chuẩn và chỉ ra **94 khoảng trống thị trường** kèm cấu hình nhập hàng mục tiêu; (iii) giải mã điểm đau **Hiệu năng & Tản nhiệt (21,7% tiêu cực)** sau lớp vỏ 84,79% đánh giá 5 sao bằng PhoBERT & ABSA; (iv) kiểm toán phân loại 4 nhóm bất thường bảo toàn 65 siêu phẩm hợp lệ và xây dựng công cụ **Thẩm định Giá Hợp lý (LightGBM R² = 0,9125 / 0,9587)** minh bạch bằng SHAP VNĐ trên ứng dụng 5 Tab hỗ trợ cả Light Mode và Dark Mode.
+Dự án của Nhóm 12 đã hoàn thành trọn vẹn một chu trình Khoa học Dữ liệu đầu–cuối trên dữ liệu thương mại điện tử thực tế tại Việt Nam (**10.316 sản phẩm** và **15.805 đánh giá** từ 5 chuỗi bán lẻ lớn nhất). Thay vì dừng lại ở một bài toán học máy thuần túy, dự án đã chuyển hóa dữ liệu thô phân mảnh thành 4 nhóm tri thức hành động rõ nét: (i) phát hiện đối lập cấu trúc định giá Laptop vs. Smartphone, kiểm định bản chất MSRP của giá gạch ngang trên 383 sản phẩm trùng khớp (65,3% khớp hãng ≤ 2%, 24,5% lệch cập nhật > 5%), 3 nghịch lý thông số quảng cáo và hiệu ứng trôi giá tồn kho +39,6% / +50,9%; (ii) dựng bản đồ cạnh tranh trên 4.414 sản phẩm chuẩn và chỉ ra **94 khoảng trống thị trường** kèm cấu hình nhập hàng mục tiêu; (iii) giải mã điểm đau **Hiệu năng & Tản nhiệt (21,7% tiêu cực)** sau lớp vỏ 84,79% đánh giá 5 sao bằng PhoBERT & ABSA; (iv) kiểm toán phân loại 4 nhóm bất thường bảo toàn 65 siêu phẩm hợp lệ và xây dựng công cụ **Thẩm định Giá Hợp lý (LightGBM R² = 0,9125 / 0,9587)** minh bạch bằng SHAP VNĐ trên ứng dụng 6 Tab hỗ trợ cả Light Mode và Dark Mode.
 
 ## 11.2. Hạn chế hiện tại
 
@@ -431,7 +434,7 @@ Dự án của Nhóm 12 đã hoàn thành trọn vẹn một chu trình Khoa h�
 
 - Mở rộng từ ảnh chụp tĩnh sang thu thập định kỳ theo tuần (*Longitudinal Price Tracking*) để theo dõi quỹ đạo trượt giá theo vòng đời sản phẩm và nhịp điều chỉnh MSRP của từng hãng.
 - Mở rộng bài toán đồng nhất thực thể và kiểm toán bất thường sang các sàn mô hình chợ mở (*Marketplace* như Shopee Mall, Lazada Mall) nơi rủi ro nhiễu danh mục và chênh lệch người bán còn phức tạp hơn nhiều lần.
-- Triển khai đóng gói hệ thống ứng dụng Streamlit 5 Tab lên nền tảng đám mây phục vụ tra cứu trực tuyến.
+- Triển khai đóng gói hệ thống ứng dụng Streamlit 6 Tab lên nền tảng đám mây phục vụ tra cứu trực tuyến.
 
 # TÀI LIỆU THAM KHẢO
 

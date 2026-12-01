@@ -1,0 +1,22 @@
+[
+  {
+    "file": "fpt-laptop.csv",
+    "byte_identical": true,
+    "sha256": "317c5dc47be5112db983ac9deded65092598b0fb13f749c0661f4b3914d66852"
+  },
+  {
+    "file": "fpt-smartphone-hot.csv",
+    "byte_identical": true,
+    "sha256": "2ba21de30f4eb7da0907cc9328af5fdf79b166cd3901b473ca1709cd01ca9335"
+  },
+  {
+    "file": "fpt-smartphone.csv",
+    "byte_identical": true,
+    "sha256": "2ba21de30f4eb7da0907cc9328af5fdf79b166cd3901b473ca1709cd01ca9335"
+  },
+  {
+    "file": "viettel-laptop.csv",
+    "byte_identical": true,
+    "sha256": "ae741caced79e033dfac12ee5872f98f60dcd861f80a60825f0dc8c9695b45d8"
+  }
+]

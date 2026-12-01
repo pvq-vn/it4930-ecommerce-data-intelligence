@@ -1,0 +1,22 @@
+[
+  {
+    "cap": 30,
+    "equal": true,
+    "payload_sha256": "89cd3773172efcf5cd74b81cc97dd9c7879f5ce84fb149546454302e2eb623d1"
+  },
+  {
+    "cap": 75,
+    "equal": true,
+    "payload_sha256": "68fd911b50bb2b4e77241bb6057c2f27a3e0a1f30af263301c1ad56fe6164053"
+  },
+  {
+    "cap": 100,
+    "equal": true,
+    "payload_sha256": "ed80da2e5506a9e4251785907011fb92699519343b1987219dcba7d58a5ee520"
+  },
+  {
+    "cap": 180,
+    "equal": true,
+    "payload_sha256": "bec5a7263cba9d9a8f430139a0d326ab2288f372b2d9505ba9f3f9d2f7fc214b"
+  }
+]

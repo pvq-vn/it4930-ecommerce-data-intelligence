@@ -1,0 +1,16 @@
+{
+  "legacy_counts": {
+    "opportunities": 94,
+    "candidates": 9568,
+    "recommendations": 358
+  },
+  "v2_counts": {
+    "markets": 27,
+    "opportunities": 24,
+    "candidates": 1744,
+    "recommendations": 36
+  },
+  "snapshot_id": "f51707f9cb1c0101485f",
+  "hashes_verified": true,
+  "module_root": "/tmp/it4930-update-graph/src"
+}

@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "TV6 chart selector rerun",
+    "fair value audited listing mode",
+    "compatible SKU simulation prediction and SHAP result"
+  ],
+  "errors": [],
+  "passed": true
+}

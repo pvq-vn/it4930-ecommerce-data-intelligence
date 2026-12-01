@@ -1,0 +1,27 @@
+{
+  "base": "7c89d4c",
+  "main_command": "pytest tests/test_tv6_analytical_view.py tests/test_tv6_preprocessing.py tests/test_tv6_quality_eda.py -q",
+  "main_summary": "4 passed, 14 errors",
+  "merged_summary": "418 passed, 12 skipped, 23 warnings, 14 errors, 37 subtests passed",
+  "same_error_test_ids": [
+    "tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_file_existence",
+    "tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_manifest_integrity",
+    "tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_record_counts_conservation",
+    "tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_schema_conformance",
+    "tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_unusable_reviews_isolation",
+    "tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_usable_reviews_data_validity",
+    "tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_contextual_disambiguation",
+    "tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_emoji_mapping",
+    "tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_negation_preservation",
+    "tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_output_file_existence",
+    "tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_record_count_preservation",
+    "tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_schema_and_token_count_validity",
+    "tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_tables_and_figures_generated",
+    "tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_teencode_expansion"
+  ],
+  "missing_inputs": [
+    "data/gold_v2/fact_reviews.jsonl",
+    "data/tv6/reviews_tv6_usable.jsonl"
+  ],
+  "baseline_source": "git archive origin/main: NLP source, tests and tracked data/tv6 + docs/review_nlp fixtures"
+}

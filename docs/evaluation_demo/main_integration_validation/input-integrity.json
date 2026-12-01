@@ -1,0 +1,43 @@
+{
+  "base": "7c89d4c",
+  "checkpoint": "9e9af6f",
+  "legacy_counts": {
+    "opportunities": 94,
+    "candidates": 9568,
+    "recommendations": 358
+  },
+  "legacy_inputs": {
+    "market/canonical_products_segmented.csv": "0665bfa63bccca75b0c377fa8e346ce49f5e82b08cafa278bbe3b73a99bb890d",
+    "market/louvain_segments.csv": "d846422466201738ecf1f8f0aad2c99b93a5e844610ee48388b1533687da8e37",
+    "market/structural_holes.csv": "d77285b634bad6699f69ef24006359d7ec1b9cad8c9eacf038acce28a34acb33",
+    "market/canonical_listings.jsonl": "063fbcf9c7f21db5bcb1d90ec6f14f200a74e8086835a39276959d7984c8f8ee",
+    "processed/products_cleaned.jsonl": "2cd52dcd0897167f82bee09421ed495ef5943bfc54691addf87a4179faf835a7",
+    "processed/products_processed.jsonl": "df919e14648889b203d7921bc667e3169d76baed27b72ff0ffdf4d03e1532cd9",
+    "processed/listing_id_crosswalk.csv": "d0011b144e4745e0fca4fb4a2db680e52663c91ab04e048118d12bf2cae7221f",
+    "market/canonical_products.csv": "6f1c0f6c6158bd5e92b56cdd1c5417ddc464ec46d53ea072c87d1127f2614eb7"
+  },
+  "legacy_outputs": {
+    "market_opportunities.csv": "94a477015cc2cfc34e6a34ea1bbeb8cb78eee52f8ff90b2fe603413c8525c88a",
+    "product_candidates.csv": "07710f0b24f5e1073c10d0f784366d13f66483e25ba27d454020e032908a195e",
+    "product_recommendations.csv": "143c4efdf7720559ef44f4a3c295fe6e75df4067334f421581ec63eafbe59f79"
+  },
+  "v2_snapshot_id": "f51707f9cb1c0101485f",
+  "v2_counts": {
+    "markets": 27,
+    "opportunities": 24,
+    "candidates": 1744,
+    "recommendations": 36
+  },
+  "v2_inputs": {
+    "market/canonical_products_segmented.csv": "0665bfa63bccca75b0c377fa8e346ce49f5e82b08cafa278bbe3b73a99bb890d",
+    "market/canonical_listings.jsonl": "063fbcf9c7f21db5bcb1d90ec6f14f200a74e8086835a39276959d7984c8f8ee",
+    "market/laptop_benchmarks.jsonl": "076a2d70799404e8036046bcfd8778aa6c02aacda0aaff06bf94d48b7b682818",
+    "market/smartphone_benchmarks.jsonl": "e4198e5b949ca4ebfc6b364ffc514e29e3b200a83eaddbf21f9fcf8481880b8c",
+    "processed/products_cleaned.jsonl": "2cd52dcd0897167f82bee09421ed495ef5943bfc54691addf87a4179faf835a7",
+    "processed/products_processed.jsonl": "df919e14648889b203d7921bc667e3169d76baed27b72ff0ffdf4d03e1532cd9",
+    "processed/listing_id_crosswalk.csv": "d0011b144e4745e0fca4fb4a2db680e52663c91ab04e048118d12bf2cae7221f"
+  },
+  "all_legacy_hashes_verified": true,
+  "v2_matches_ui_inputs": true,
+  "all_seven_ui_inputs_tracked": true
+}

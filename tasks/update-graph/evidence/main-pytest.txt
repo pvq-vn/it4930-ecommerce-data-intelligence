@@ -1,0 +1,601 @@
+........................................................................ [ 21%]
+..................................................s........................s............................... [ 54%]
+...................................................EEEEEEss.ssEEEEEEEE.. [ 76%]
+..ss.s.sss.s............................................................ [ 98%]
+.....                                                                    [100%]
+==================================== ERRORS ====================================
+_________ ERROR at setup of TestTV6AnalyticalView.test_file_existence __________
+
+cls = <class 'test_tv6_analytical_view.TestTV6AnalyticalView'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 0 output files exist before running tests."""
+        cls.all_file = REVIEWS_TV6_ALL_FILE
+        cls.usable_file = REVIEWS_TV6_USABLE_FILE
+        cls.unusable_file = REVIEWS_TV6_UNUSABLE_FILE
+        cls.manifest_file = STEP0_MANIFEST_FILE
+        cls.docs_manifest_file = DOCS_STEP0_MANIFEST_FILE
+
+        if not cls.all_file.exists() or not cls.usable_file.exists():
+            from src.review_nlp.build_view import run_build_analytical_view
+
+>           run_build_analytical_view()
+
+tests/test_tv6_analytical_view.py:34:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fact_reviews_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl')
+dim_parents_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/dim_source_parents.jsonl')
+output_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6')
+
+    def run_build_analytical_view(
+        fact_reviews_path: Path = FACT_REVIEWS_FILE,
+        dim_parents_path: Path = DIM_SOURCE_PARENTS_FILE,
+        output_dir: Path = DATA_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 0 end-to-end: Load, validate, transform, split, and generate manifest."""
+        logger.info("=== STARTING STEP 0: TV6 REVIEW ANALYTICAL VIEW CREATION ===")
+        start_time = datetime.now()
+
+        # 1. Validation & Input Integrity Check
+        if not fact_reviews_path.exists():
+>           raise FileNotFoundError(f"Input fact_reviews file does not exist: {fact_reviews_path}")
+E           FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl
+
+src/review_nlp/build_view.py:344: FileNotFoundError
+_______ ERROR at setup of TestTV6AnalyticalView.test_manifest_integrity ________
+
+cls = <class 'test_tv6_analytical_view.TestTV6AnalyticalView'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 0 output files exist before running tests."""
+        cls.all_file = REVIEWS_TV6_ALL_FILE
+        cls.usable_file = REVIEWS_TV6_USABLE_FILE
+        cls.unusable_file = REVIEWS_TV6_UNUSABLE_FILE
+        cls.manifest_file = STEP0_MANIFEST_FILE
+        cls.docs_manifest_file = DOCS_STEP0_MANIFEST_FILE
+
+        if not cls.all_file.exists() or not cls.usable_file.exists():
+            from src.review_nlp.build_view import run_build_analytical_view
+
+>           run_build_analytical_view()
+
+tests/test_tv6_analytical_view.py:34:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fact_reviews_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl')
+dim_parents_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/dim_source_parents.jsonl')
+output_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6')
+
+    def run_build_analytical_view(
+        fact_reviews_path: Path = FACT_REVIEWS_FILE,
+        dim_parents_path: Path = DIM_SOURCE_PARENTS_FILE,
+        output_dir: Path = DATA_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 0 end-to-end: Load, validate, transform, split, and generate manifest."""
+        logger.info("=== STARTING STEP 0: TV6 REVIEW ANALYTICAL VIEW CREATION ===")
+        start_time = datetime.now()
+
+        # 1. Validation & Input Integrity Check
+        if not fact_reviews_path.exists():
+>           raise FileNotFoundError(f"Input fact_reviews file does not exist: {fact_reviews_path}")
+E           FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl
+
+src/review_nlp/build_view.py:344: FileNotFoundError
+___ ERROR at setup of TestTV6AnalyticalView.test_record_counts_conservation ____
+
+cls = <class 'test_tv6_analytical_view.TestTV6AnalyticalView'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 0 output files exist before running tests."""
+        cls.all_file = REVIEWS_TV6_ALL_FILE
+        cls.usable_file = REVIEWS_TV6_USABLE_FILE
+        cls.unusable_file = REVIEWS_TV6_UNUSABLE_FILE
+        cls.manifest_file = STEP0_MANIFEST_FILE
+        cls.docs_manifest_file = DOCS_STEP0_MANIFEST_FILE
+
+        if not cls.all_file.exists() or not cls.usable_file.exists():
+            from src.review_nlp.build_view import run_build_analytical_view
+
+>           run_build_analytical_view()
+
+tests/test_tv6_analytical_view.py:34:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fact_reviews_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl')
+dim_parents_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/dim_source_parents.jsonl')
+output_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6')
+
+    def run_build_analytical_view(
+        fact_reviews_path: Path = FACT_REVIEWS_FILE,
+        dim_parents_path: Path = DIM_SOURCE_PARENTS_FILE,
+        output_dir: Path = DATA_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 0 end-to-end: Load, validate, transform, split, and generate manifest."""
+        logger.info("=== STARTING STEP 0: TV6 REVIEW ANALYTICAL VIEW CREATION ===")
+        start_time = datetime.now()
+
+        # 1. Validation & Input Integrity Check
+        if not fact_reviews_path.exists():
+>           raise FileNotFoundError(f"Input fact_reviews file does not exist: {fact_reviews_path}")
+E           FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl
+
+src/review_nlp/build_view.py:344: FileNotFoundError
+_______ ERROR at setup of TestTV6AnalyticalView.test_schema_conformance ________
+
+cls = <class 'test_tv6_analytical_view.TestTV6AnalyticalView'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 0 output files exist before running tests."""
+        cls.all_file = REVIEWS_TV6_ALL_FILE
+        cls.usable_file = REVIEWS_TV6_USABLE_FILE
+        cls.unusable_file = REVIEWS_TV6_UNUSABLE_FILE
+        cls.manifest_file = STEP0_MANIFEST_FILE
+        cls.docs_manifest_file = DOCS_STEP0_MANIFEST_FILE
+
+        if not cls.all_file.exists() or not cls.usable_file.exists():
+            from src.review_nlp.build_view import run_build_analytical_view
+
+>           run_build_analytical_view()
+
+tests/test_tv6_analytical_view.py:34:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fact_reviews_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl')
+dim_parents_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/dim_source_parents.jsonl')
+output_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6')
+
+    def run_build_analytical_view(
+        fact_reviews_path: Path = FACT_REVIEWS_FILE,
+        dim_parents_path: Path = DIM_SOURCE_PARENTS_FILE,
+        output_dir: Path = DATA_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 0 end-to-end: Load, validate, transform, split, and generate manifest."""
+        logger.info("=== STARTING STEP 0: TV6 REVIEW ANALYTICAL VIEW CREATION ===")
+        start_time = datetime.now()
+
+        # 1. Validation & Input Integrity Check
+        if not fact_reviews_path.exists():
+>           raise FileNotFoundError(f"Input fact_reviews file does not exist: {fact_reviews_path}")
+E           FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl
+
+src/review_nlp/build_view.py:344: FileNotFoundError
+___ ERROR at setup of TestTV6AnalyticalView.test_unusable_reviews_isolation ____
+
+cls = <class 'test_tv6_analytical_view.TestTV6AnalyticalView'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 0 output files exist before running tests."""
+        cls.all_file = REVIEWS_TV6_ALL_FILE
+        cls.usable_file = REVIEWS_TV6_USABLE_FILE
+        cls.unusable_file = REVIEWS_TV6_UNUSABLE_FILE
+        cls.manifest_file = STEP0_MANIFEST_FILE
+        cls.docs_manifest_file = DOCS_STEP0_MANIFEST_FILE
+
+        if not cls.all_file.exists() or not cls.usable_file.exists():
+            from src.review_nlp.build_view import run_build_analytical_view
+
+>           run_build_analytical_view()
+
+tests/test_tv6_analytical_view.py:34:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fact_reviews_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl')
+dim_parents_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/dim_source_parents.jsonl')
+output_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6')
+
+    def run_build_analytical_view(
+        fact_reviews_path: Path = FACT_REVIEWS_FILE,
+        dim_parents_path: Path = DIM_SOURCE_PARENTS_FILE,
+        output_dir: Path = DATA_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 0 end-to-end: Load, validate, transform, split, and generate manifest."""
+        logger.info("=== STARTING STEP 0: TV6 REVIEW ANALYTICAL VIEW CREATION ===")
+        start_time = datetime.now()
+
+        # 1. Validation & Input Integrity Check
+        if not fact_reviews_path.exists():
+>           raise FileNotFoundError(f"Input fact_reviews file does not exist: {fact_reviews_path}")
+E           FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl
+
+src/review_nlp/build_view.py:344: FileNotFoundError
+__ ERROR at setup of TestTV6AnalyticalView.test_usable_reviews_data_validity ___
+
+cls = <class 'test_tv6_analytical_view.TestTV6AnalyticalView'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 0 output files exist before running tests."""
+        cls.all_file = REVIEWS_TV6_ALL_FILE
+        cls.usable_file = REVIEWS_TV6_USABLE_FILE
+        cls.unusable_file = REVIEWS_TV6_UNUSABLE_FILE
+        cls.manifest_file = STEP0_MANIFEST_FILE
+        cls.docs_manifest_file = DOCS_STEP0_MANIFEST_FILE
+
+        if not cls.all_file.exists() or not cls.usable_file.exists():
+            from src.review_nlp.build_view import run_build_analytical_view
+
+>           run_build_analytical_view()
+
+tests/test_tv6_analytical_view.py:34:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fact_reviews_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl')
+dim_parents_path = PosixPath('/tmp/update-graph-validation/main/data/gold_v2/dim_source_parents.jsonl')
+output_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6')
+
+    def run_build_analytical_view(
+        fact_reviews_path: Path = FACT_REVIEWS_FILE,
+        dim_parents_path: Path = DIM_SOURCE_PARENTS_FILE,
+        output_dir: Path = DATA_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 0 end-to-end: Load, validate, transform, split, and generate manifest."""
+        logger.info("=== STARTING STEP 0: TV6 REVIEW ANALYTICAL VIEW CREATION ===")
+        start_time = datetime.now()
+
+        # 1. Validation & Input Integrity Check
+        if not fact_reviews_path.exists():
+>           raise FileNotFoundError(f"Input fact_reviews file does not exist: {fact_reviews_path}")
+E           FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl
+
+src/review_nlp/build_view.py:344: FileNotFoundError
+____ ERROR at setup of TestTV6Preprocessing.test_contextual_disambiguation _____
+
+cls = <class 'test_tv6_preprocessing.TestTV6Preprocessing'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 2 output artifacts exist."""
+        cls.preprocessed_file = REVIEWS_TV6_PREPROCESSED_FILE
+        cls.report_file = PREPROCESSING_REPORT_FILE
+        cls.docs_report_file = DOCS_PREPROCESSING_REPORT_FILE
+        cls.tables_dir = TABLES_TV6_DIR
+        cls.figures_dir = FIGURES_TV6_DIR
+
+        if not cls.preprocessed_file.exists():
+            from src.review_nlp.preprocess import run_text_preprocessing
+
+>           run_text_preprocessing()
+
+tests/test_tv6_preprocessing.py:33:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl')
+output_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_preprocessed.jsonl')
+tables_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/tables')
+figures_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/figures')
+
+    def run_text_preprocessing(
+        input_file: Path = REVIEWS_TV6_USABLE_FILE,
+        output_file: Path = REVIEWS_TV6_PREPROCESSED_FILE,
+        tables_dir: Path = TABLES_TV6_DIR,
+        figures_dir: Path = FIGURES_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 2 text preprocessing end-to-end."""
+        logger.info("=== STARTING STEP 2: VIETNAMESE NLP PREPROCESSING & TOKENIZATION ===")
+        start_time = datetime.now()
+
+        if not input_file.exists():
+>           raise FileNotFoundError(f"Input usable reviews file not found: {input_file}")
+E           FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl
+
+src/review_nlp/preprocess.py:83: FileNotFoundError
+__________ ERROR at setup of TestTV6Preprocessing.test_emoji_mapping ___________
+
+cls = <class 'test_tv6_preprocessing.TestTV6Preprocessing'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 2 output artifacts exist."""
+        cls.preprocessed_file = REVIEWS_TV6_PREPROCESSED_FILE
+        cls.report_file = PREPROCESSING_REPORT_FILE
+        cls.docs_report_file = DOCS_PREPROCESSING_REPORT_FILE
+        cls.tables_dir = TABLES_TV6_DIR
+        cls.figures_dir = FIGURES_TV6_DIR
+
+        if not cls.preprocessed_file.exists():
+            from src.review_nlp.preprocess import run_text_preprocessing
+
+>           run_text_preprocessing()
+
+tests/test_tv6_preprocessing.py:33:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl')
+output_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_preprocessed.jsonl')
+tables_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/tables')
+figures_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/figures')
+
+    def run_text_preprocessing(
+        input_file: Path = REVIEWS_TV6_USABLE_FILE,
+        output_file: Path = REVIEWS_TV6_PREPROCESSED_FILE,
+        tables_dir: Path = TABLES_TV6_DIR,
+        figures_dir: Path = FIGURES_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 2 text preprocessing end-to-end."""
+        logger.info("=== STARTING STEP 2: VIETNAMESE NLP PREPROCESSING & TOKENIZATION ===")
+        start_time = datetime.now()
+
+        if not input_file.exists():
+>           raise FileNotFoundError(f"Input usable reviews file not found: {input_file}")
+E           FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl
+
+src/review_nlp/preprocess.py:83: FileNotFoundError
+______ ERROR at setup of TestTV6Preprocessing.test_negation_preservation _______
+
+cls = <class 'test_tv6_preprocessing.TestTV6Preprocessing'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 2 output artifacts exist."""
+        cls.preprocessed_file = REVIEWS_TV6_PREPROCESSED_FILE
+        cls.report_file = PREPROCESSING_REPORT_FILE
+        cls.docs_report_file = DOCS_PREPROCESSING_REPORT_FILE
+        cls.tables_dir = TABLES_TV6_DIR
+        cls.figures_dir = FIGURES_TV6_DIR
+
+        if not cls.preprocessed_file.exists():
+            from src.review_nlp.preprocess import run_text_preprocessing
+
+>           run_text_preprocessing()
+
+tests/test_tv6_preprocessing.py:33:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl')
+output_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_preprocessed.jsonl')
+tables_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/tables')
+figures_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/figures')
+
+    def run_text_preprocessing(
+        input_file: Path = REVIEWS_TV6_USABLE_FILE,
+        output_file: Path = REVIEWS_TV6_PREPROCESSED_FILE,
+        tables_dir: Path = TABLES_TV6_DIR,
+        figures_dir: Path = FIGURES_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 2 text preprocessing end-to-end."""
+        logger.info("=== STARTING STEP 2: VIETNAMESE NLP PREPROCESSING & TOKENIZATION ===")
+        start_time = datetime.now()
+
+        if not input_file.exists():
+>           raise FileNotFoundError(f"Input usable reviews file not found: {input_file}")
+E           FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl
+
+src/review_nlp/preprocess.py:83: FileNotFoundError
+______ ERROR at setup of TestTV6Preprocessing.test_output_file_existence _______
+
+cls = <class 'test_tv6_preprocessing.TestTV6Preprocessing'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 2 output artifacts exist."""
+        cls.preprocessed_file = REVIEWS_TV6_PREPROCESSED_FILE
+        cls.report_file = PREPROCESSING_REPORT_FILE
+        cls.docs_report_file = DOCS_PREPROCESSING_REPORT_FILE
+        cls.tables_dir = TABLES_TV6_DIR
+        cls.figures_dir = FIGURES_TV6_DIR
+
+        if not cls.preprocessed_file.exists():
+            from src.review_nlp.preprocess import run_text_preprocessing
+
+>           run_text_preprocessing()
+
+tests/test_tv6_preprocessing.py:33:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl')
+output_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_preprocessed.jsonl')
+tables_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/tables')
+figures_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/figures')
+
+    def run_text_preprocessing(
+        input_file: Path = REVIEWS_TV6_USABLE_FILE,
+        output_file: Path = REVIEWS_TV6_PREPROCESSED_FILE,
+        tables_dir: Path = TABLES_TV6_DIR,
+        figures_dir: Path = FIGURES_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 2 text preprocessing end-to-end."""
+        logger.info("=== STARTING STEP 2: VIETNAMESE NLP PREPROCESSING & TOKENIZATION ===")
+        start_time = datetime.now()
+
+        if not input_file.exists():
+>           raise FileNotFoundError(f"Input usable reviews file not found: {input_file}")
+E           FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl
+
+src/review_nlp/preprocess.py:83: FileNotFoundError
+____ ERROR at setup of TestTV6Preprocessing.test_record_count_preservation _____
+
+cls = <class 'test_tv6_preprocessing.TestTV6Preprocessing'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 2 output artifacts exist."""
+        cls.preprocessed_file = REVIEWS_TV6_PREPROCESSED_FILE
+        cls.report_file = PREPROCESSING_REPORT_FILE
+        cls.docs_report_file = DOCS_PREPROCESSING_REPORT_FILE
+        cls.tables_dir = TABLES_TV6_DIR
+        cls.figures_dir = FIGURES_TV6_DIR
+
+        if not cls.preprocessed_file.exists():
+            from src.review_nlp.preprocess import run_text_preprocessing
+
+>           run_text_preprocessing()
+
+tests/test_tv6_preprocessing.py:33:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl')
+output_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_preprocessed.jsonl')
+tables_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/tables')
+figures_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/figures')
+
+    def run_text_preprocessing(
+        input_file: Path = REVIEWS_TV6_USABLE_FILE,
+        output_file: Path = REVIEWS_TV6_PREPROCESSED_FILE,
+        tables_dir: Path = TABLES_TV6_DIR,
+        figures_dir: Path = FIGURES_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 2 text preprocessing end-to-end."""
+        logger.info("=== STARTING STEP 2: VIETNAMESE NLP PREPROCESSING & TOKENIZATION ===")
+        start_time = datetime.now()
+
+        if not input_file.exists():
+>           raise FileNotFoundError(f"Input usable reviews file not found: {input_file}")
+E           FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl
+
+src/review_nlp/preprocess.py:83: FileNotFoundError
+_ ERROR at setup of TestTV6Preprocessing.test_schema_and_token_count_validity __
+
+cls = <class 'test_tv6_preprocessing.TestTV6Preprocessing'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 2 output artifacts exist."""
+        cls.preprocessed_file = REVIEWS_TV6_PREPROCESSED_FILE
+        cls.report_file = PREPROCESSING_REPORT_FILE
+        cls.docs_report_file = DOCS_PREPROCESSING_REPORT_FILE
+        cls.tables_dir = TABLES_TV6_DIR
+        cls.figures_dir = FIGURES_TV6_DIR
+
+        if not cls.preprocessed_file.exists():
+            from src.review_nlp.preprocess import run_text_preprocessing
+
+>           run_text_preprocessing()
+
+tests/test_tv6_preprocessing.py:33:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl')
+output_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_preprocessed.jsonl')
+tables_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/tables')
+figures_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/figures')
+
+    def run_text_preprocessing(
+        input_file: Path = REVIEWS_TV6_USABLE_FILE,
+        output_file: Path = REVIEWS_TV6_PREPROCESSED_FILE,
+        tables_dir: Path = TABLES_TV6_DIR,
+        figures_dir: Path = FIGURES_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 2 text preprocessing end-to-end."""
+        logger.info("=== STARTING STEP 2: VIETNAMESE NLP PREPROCESSING & TOKENIZATION ===")
+        start_time = datetime.now()
+
+        if not input_file.exists():
+>           raise FileNotFoundError(f"Input usable reviews file not found: {input_file}")
+E           FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl
+
+src/review_nlp/preprocess.py:83: FileNotFoundError
+___ ERROR at setup of TestTV6Preprocessing.test_tables_and_figures_generated ___
+
+cls = <class 'test_tv6_preprocessing.TestTV6Preprocessing'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 2 output artifacts exist."""
+        cls.preprocessed_file = REVIEWS_TV6_PREPROCESSED_FILE
+        cls.report_file = PREPROCESSING_REPORT_FILE
+        cls.docs_report_file = DOCS_PREPROCESSING_REPORT_FILE
+        cls.tables_dir = TABLES_TV6_DIR
+        cls.figures_dir = FIGURES_TV6_DIR
+
+        if not cls.preprocessed_file.exists():
+            from src.review_nlp.preprocess import run_text_preprocessing
+
+>           run_text_preprocessing()
+
+tests/test_tv6_preprocessing.py:33:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl')
+output_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_preprocessed.jsonl')
+tables_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/tables')
+figures_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/figures')
+
+    def run_text_preprocessing(
+        input_file: Path = REVIEWS_TV6_USABLE_FILE,
+        output_file: Path = REVIEWS_TV6_PREPROCESSED_FILE,
+        tables_dir: Path = TABLES_TV6_DIR,
+        figures_dir: Path = FIGURES_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 2 text preprocessing end-to-end."""
+        logger.info("=== STARTING STEP 2: VIETNAMESE NLP PREPROCESSING & TOKENIZATION ===")
+        start_time = datetime.now()
+
+        if not input_file.exists():
+>           raise FileNotFoundError(f"Input usable reviews file not found: {input_file}")
+E           FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl
+
+src/review_nlp/preprocess.py:83: FileNotFoundError
+________ ERROR at setup of TestTV6Preprocessing.test_teencode_expansion ________
+
+cls = <class 'test_tv6_preprocessing.TestTV6Preprocessing'>
+
+    @classmethod
+    def setUpClass(cls):
+        """Ensure Step 2 output artifacts exist."""
+        cls.preprocessed_file = REVIEWS_TV6_PREPROCESSED_FILE
+        cls.report_file = PREPROCESSING_REPORT_FILE
+        cls.docs_report_file = DOCS_PREPROCESSING_REPORT_FILE
+        cls.tables_dir = TABLES_TV6_DIR
+        cls.figures_dir = FIGURES_TV6_DIR
+
+        if not cls.preprocessed_file.exists():
+            from src.review_nlp.preprocess import run_text_preprocessing
+
+>           run_text_preprocessing()
+
+tests/test_tv6_preprocessing.py:33:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl')
+output_file = PosixPath('/tmp/update-graph-validation/main/data/tv6/reviews_tv6_preprocessed.jsonl')
+tables_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/tables')
+figures_dir = PosixPath('/tmp/update-graph-validation/main/data/tv6/figures')
+
+    def run_text_preprocessing(
+        input_file: Path = REVIEWS_TV6_USABLE_FILE,
+        output_file: Path = REVIEWS_TV6_PREPROCESSED_FILE,
+        tables_dir: Path = TABLES_TV6_DIR,
+        figures_dir: Path = FIGURES_TV6_DIR,
+    ) -> Dict[str, Any]:
+        """Execute Step 2 text preprocessing end-to-end."""
+        logger.info("=== STARTING STEP 2: VIETNAMESE NLP PREPROCESSING & TOKENIZATION ===")
+        start_time = datetime.now()
+
+        if not input_file.exists():
+>           raise FileNotFoundError(f"Input usable reviews file not found: {input_file}")
+E           FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl
+
+src/review_nlp/preprocess.py:83: FileNotFoundError
+=============================== warnings summary ===============================
+tests/test_tv5_price_prediction.py: 2 warnings
+tests/test_tv8_evaluation_demo.py: 20 warnings
+  /tmp/update-graph-validation/main/src/price_prediction/models/features.py:350: Pandas4Warning: 'str' is not supported as a fill value for float64 dtype. In a future version, calling fillna with an incompatible value will raise. Explicitly cast to a common dtype before filling.
+    df_out[col] = df_out[col].fillna('unknown').astype(str).str.lower().str.strip()
+
+tests/test_tv7_anomaly_detection.py::test_detect_classifies_semantic_anomaly_types_without_dropping_rows
+  /tmp/update-graph-validation/main/src/anomaly_detection/detect_price_anomalies.py:86: Pandas4Warning: 'str' is not supported as a fill value for float64 dtype. In a future version, calling fillna with an incompatible value will raise. Explicitly cast to a common dtype before filling.
+    ).fillna("unknown").astype(str).str.strip().replace("", "unknown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_file_existence
+ERROR tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_manifest_integrity
+ERROR tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_record_counts_conservation
+ERROR tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_schema_conformance
+ERROR tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_unusable_reviews_isolation
+ERROR tests/test_tv6_analytical_view.py::TestTV6AnalyticalView::test_usable_reviews_data_validity
+ERROR tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_contextual_disambiguation
+ERROR tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_emoji_mapping
+ERROR tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_negation_preservation
+ERROR tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_output_file_existence
+ERROR tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_record_count_preservation
+ERROR tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_schema_and_token_count_validity
+ERROR tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_tables_and_figures_generated
+ERROR tests/test_tv6_preprocessing.py::TestTV6Preprocessing::test_teencode_expansion
+301 passed, 13 skipped, 23 warnings, 14 errors, 37 subtests passed in 48.22s

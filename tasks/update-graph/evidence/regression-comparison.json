@@ -1,0 +1,97 @@
+{
+  "main": {
+    "suite": {
+      "name": "pytest",
+      "errors": "14",
+      "failures": "0",
+      "skipped": "13",
+      "tests": "365",
+      "time": "48.220",
+      "timestamp": "2026-12-02T01:13:26.291147+07:00",
+      "hostname": "kh0ngm1nhThinkPad"
+    },
+    "error_ids": [
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_file_existence",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_manifest_integrity",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_record_counts_conservation",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_schema_conformance",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_unusable_reviews_isolation",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_usable_reviews_data_validity",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_contextual_disambiguation",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_emoji_mapping",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_negation_preservation",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_output_file_existence",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_record_count_preservation",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_schema_and_token_count_validity",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_tables_and_figures_generated",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_teencode_expansion"
+    ],
+    "error_messages": {
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_file_existence": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_manifest_integrity": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_record_counts_conservation": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_schema_conformance": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_unusable_reviews_isolation": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_usable_reviews_data_validity": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/update-graph-validation/main/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_contextual_disambiguation": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_emoji_mapping": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_negation_preservation": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_output_file_existence": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_record_count_preservation": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_schema_and_token_count_validity": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_tables_and_figures_generated": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_teencode_expansion": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/update-graph-validation/main/data/tv6/reviews_tv6_usable.jsonl\""
+    },
+    "failure_ids": []
+  },
+  "target": {
+    "suite": {
+      "name": "pytest",
+      "errors": "14",
+      "failures": "0",
+      "skipped": "12",
+      "tests": "481",
+      "time": "256.539",
+      "timestamp": "2026-12-02T01:19:30.336499+07:00",
+      "hostname": "kh0ngm1nhThinkPad"
+    },
+    "error_ids": [
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_file_existence",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_manifest_integrity",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_record_counts_conservation",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_schema_conformance",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_unusable_reviews_isolation",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_usable_reviews_data_validity",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_contextual_disambiguation",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_emoji_mapping",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_negation_preservation",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_output_file_existence",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_record_count_preservation",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_schema_and_token_count_validity",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_tables_and_figures_generated",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_teencode_expansion"
+    ],
+    "error_messages": {
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_file_existence": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/it4930-update-graph/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_manifest_integrity": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/it4930-update-graph/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_record_counts_conservation": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/it4930-update-graph/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_schema_conformance": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/it4930-update-graph/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_unusable_reviews_isolation": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/it4930-update-graph/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_analytical_view.TestTV6AnalyticalView::test_usable_reviews_data_validity": "failed on setup with \"FileNotFoundError: Input fact_reviews file does not exist: /tmp/it4930-update-graph/data/gold_v2/fact_reviews.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_contextual_disambiguation": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/it4930-update-graph/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_emoji_mapping": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/it4930-update-graph/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_negation_preservation": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/it4930-update-graph/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_output_file_existence": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/it4930-update-graph/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_record_count_preservation": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/it4930-update-graph/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_schema_and_token_count_validity": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/it4930-update-graph/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_tables_and_figures_generated": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/it4930-update-graph/data/tv6/reviews_tv6_usable.jsonl\"",
+      "tests.test_tv6_preprocessing.TestTV6Preprocessing::test_teencode_expansion": "failed on setup with \"FileNotFoundError: Input usable reviews file not found: /tmp/it4930-update-graph/data/tv6/reviews_tv6_usable.jsonl\""
+    },
+    "failure_ids": []
+  },
+  "same_error_ids": true,
+  "new_error_ids": [],
+  "resolved_error_ids": [],
+  "target_assertion_failures": [],
+  "cause": "Missing data/gold_v2/fact_reviews.jsonl and data/tv6/reviews_tv6_usable.jsonl in both independent checkouts"
+}

@@ -589,3 +589,176 @@ Chỉ bàn giao đúng file `data/market_graph/handoff/tv5_tv8_price_free_featur
 - **Thẩm định & Ứng dụng**: giữ `listing_record_id` + `pipeline_run_id` trong output để truy nguyên; không dùng `segment_label` làm biến giải thích cho dự đoán giá.
 
 > Kết quả Louvain và các phân khúc ở Phần 6 vẫn hợp lệ cho **phân tích cấu trúc thị trường** — chỉ không được dùng làm đặc trưng dự đoán.
+
+---
+
+## 8. Module cơ hội thị trường và đề xuất mẫu máy (V2, 29/11/2026)
+
+Module V2 bổ sung phân tích **mức quan tâm cao trong snapshot**, khoảng trống danh mục theo nhà bán lẻ và cơ hội cho cá nhân tìm hướng kinh doanh. Code ở `market_opportunities.py`, I/O ở `market_exports.py`, chạy bằng subcommand `opportunities`. Step 1–4, ER/Louvain, handoff price-free và bundle schema 1 giữ nguyên. Demo đã nối API V2 trong bộ nhớ, xem §8.8.
+
+### 8.1. Chạy module
+
+Chạy từ thư mục repository bằng môi trường có các dependency trong `requirements.txt`:
+
+```bash
+# Nhà bán lẻ: dùng tên thực trong catalog (Viettel, FPT, TGDĐ, Hoàng Hà, CellphoneS).
+.venv/bin/python -m src.market_graph.cli opportunities \
+  --audience retailer --target-retailer Viettel --category laptop \
+  --output-dir /tmp/tv4-opportunities-retailer-laptop
+
+# Cá nhân tìm cơ hội kinh doanh, không gán nhà bán lẻ mục tiêu.
+.venv/bin/python -m src.market_graph.cli opportunities \
+  --audience individual --category smartphone \
+  --price-min 5000000 --price-max 15000000 \
+  --output-dir /tmp/tv4-opportunities-individual-smartphone
+```
+
+Có thể truyền `--work-dir`, `--processed-dir`, `--output-dir`, `--top-k` và `--config path/to/config.json`. Bỏ category để phân tích cả hai ngành hàng. Target chưa có trong catalog báo lỗi và liệt kê tên hợp lệ; target không có dữ liệu ngành hàng trả `unknown_coverage`.
+
+Mặc định xuất vào `data/market_graph/reports/opportunity_analysis/`. Module từ chối ghi đè thư mục `reports/` legacy hoặc đường output trỏ vào input/artifact schema 1. Cần đủ hai file benchmark JSONL; trường hợp không có dữ liệu benchmark của một ngành có thể dùng file rỗng, ứng viên ngành đó sẽ chưa đủ bằng chứng CPU.
+
+Đầu vào gồm `canonical_products_segmented.csv`, `canonical_listings.jsonl`, `laptop_benchmarks.jsonl`, `smartphone_benchmarks.jsonl` trong work-dir; `products_cleaned.jsonl`, `products_processed.jsonl`, `listing_id_crosswalk.csv` trong processed-dir. Segmented phải có giá hợp lệ đạt sàn 3M laptop/1M smartphone và một nhãn nhất quán cho mỗi category/community.
+
+### 8.2. API Python
+
+```python
+from src.market_graph.market_opportunities import evidence_profiles, analyze_markets
+
+# Các đối số records là list[dict]; crosswalk và segmented là pandas.DataFrame.
+profiles = evidence_profiles(
+    graph_records, cleaned_records, processed_records, crosswalk,
+    laptop_benchmark_records + smartphone_benchmark_records,
+)
+analysis = analyze_markets(
+    segmented, profiles, audience="retailer", target_retailer="Viettel",
+    category="laptop", top_k=5, snapshot_id="my-snapshot-id",
+)
+# analysis.markets / opportunities / candidates / recommendations
+```
+
+`evidence_profiles()` giữ cấu hình gốc trước ER/imputation, bổ sung review từ processed và benchmark từ đúng phần cứng quan sát của listing. Benchmark low/none, CPU/GPU không khớp hoặc listing mơ hồ không thành bằng chứng trực tiếp. Review thiếu giữ NA; khác số review giữa cleaned/processed lưu `source_disagreement`, dùng processed cho tín hiệu thay vì tự chọn số lớn hơn. API không sửa DataFrame đầu vào và không import demo/model định giá.
+
+`analyze_markets()` nhận profile đã enrich, không nhận một đối số benchmark riêng. Nó trả `MarketAnalysis` chứa bốn DataFrame, config hiệu lực và snapshot ID. Context, threshold, schema hoặc budget sai gây `ValueError`; ít bằng chứng trả trạng thái hoặc bảng rỗng có schema. Bộ lọc category/ngân sách được áp sau khi tính cohort và độ phủ toàn catalog. ID xác định trong cùng snapshot/context; không bảo đảm community ID giữ nguyên nếu chạy Louvain lại.
+
+### 8.3. Chỉ số thị trường và khoảng trống
+
+| Chỉ số | Định nghĩa |
+|---|---|
+| `interest_index` | Review lấy max mỗi seller/category/model, percentile trong từng nguồn, rồi trung bình qua nguồn và qua model trong thị trường; không cộng nhiều biến thể |
+| `review_coverage` | Tỷ lệ model có tín hiệu review hợp lệ từ nguồn đủ cohort; thiếu dữ liệu khác với 0 review thật |
+| `source_cohorts` | Số model có review quan sát và trạng thái đủ/thiếu cohort của từng sàn; tối thiểu mặc định 5 model/nguồn/ngành |
+| `hot_score` | Percentile interest giữa các thị trường đủ bằng chứng cùng ngành; thang 0–100 |
+| `target_share`, `peer_median_share` | Tỷ trọng model của một phân khúc trong toàn catalog ngành hàng của target và median tỷ trọng tương ứng của đối thủ |
+| `gap_severity` | 1 cho blind spot; `1-target_share/peer_median_share` cho underrepresented, chặn trong [0,1] |
+| `supply_scarcity` | Trung bình `1-model_count/max_model_count` và `1-retailer_count/số_sàn_ngành_hàng`, trên cohort đủ bằng chứng |
+
+Mặc định hot cần ít nhất 5 model/thị trường, 3 model có review dương, coverage ≥ 0.5, cohort ≥ 4 thị trường, interest dương và hot score ≥ 75. Cohort có interest đồng nhất trả `undifferentiated`, không ép chọn hot. Cohort nhỏ trả `insufficient_market_cohort`; bằng chứng thiếu trả `insufficient_evidence`.
+
+Với retailer, blind spot là chưa thấy model của target trong thị trường ít nhất 5 model; underrepresented là tỷ trọng dương nhưng thấp hơn 0.5 lần median đối thủ. Median đối thủ bằng 0 không kết luận underrepresented. Giữ gap chưa hot để audit, chỉ coi actionable khi hot. Điểm gap bằng hot score × severity.
+
+Với cá nhân, gap cần hot và (số model ≤ median cùng ngành **hoặc** số sàn hiện diện ≤ 2). Điểm gap bằng hot score × scarcity. Hot và gap là hai loại cơ hội riêng; cùng thị trường có thể có cả hai. Các bảng không khẳng định catalog khảo sát là toàn thị trường thực tế hoặc listing là tồn kho có thể nhập.
+
+### 8.4. Chỉ số giải thích mẫu máy
+
+Mỗi cấu hình có giá và thông số từ **cùng một listing gốc**. Kiểm tra model/cấu hình đã có tại target dùng toàn catalog, kể cả ngoài community hoặc ngân sách. Cá nhân dùng `representative`, novelty `not_applicable`; retailer phân biệt model mới, cấu hình mới, đã có và cần xác minh.
+
+Với giá, CPU/GPU benchmark, RAM và storage, `component_fit = min(value, reference)/max(value, reference)`. Giá tham chiếu là median canonical trong cộng đồng; RAM/storage dùng cấu hình quan sát khử trùng. CPU/GPU tham chiếu median cùng metric có độ phủ cấu hình cao nhất; tie theo tên metric. GPU tách nhóm tích hợp/rời, chỉ áp dụng laptop. Native GB5 và GB4 quy đổi không trộn trong một component. Không lấy điểm tier-imputed làm benchmark quan sát.
+
+| Ngành hàng | Giá | CPU | GPU | RAM | Storage |
+|---|---:|---:|---:|---:|---:|
+| Laptop | 0.30 | 0.30 | 0.15 | 0.15 | 0.10 |
+| Smartphone | 0.35 | 0.35 | — | 0.15 | 0.15 |
+
+`fit_score = 100 × sum(weight × component_fit)/sum(weight có bằng chứng)`. `evidence_coverage` là tổng trọng số có bằng chứng, không phải xác suất đúng. Thiếu component giữ NA. Muốn vào đề xuất phải qua hard gate cấu hình/lineage/giá, có CPU benchmark dùng được, coverage ≥ 0.70 và fit ≥ 70. Không ép đủ K khi thiếu bằng chứng.
+
+Xếp theo fit → coverage → model interest giảm dần; retailer ưu tiên model mới khi ba chỉ số bằng nhau; cuối cùng theo ID. Lọc ngân sách trước khi chọn biến thể tốt nhất/model, tối đa K model/cơ hội. CSV có từng giá trị, tham chiếu, metric, component fit, trọng số, thành phần thiếu, nguồn review/benchmark và lời giải thích; báo cáo diễn giải những bằng chứng này.
+
+Có thể ghi đè ngưỡng bằng JSON, ví dụ `{"hot_percentile": 80, "review_coverage": 0.6}`. Khi ghi đè weights phải cung cấp đủ component đúng ngành với trọng số không âm, tổng bằng 1. Các giá trị mặc định là heuristic chưa được hiệu chỉnh theo lợi nhuận/doanh số.
+
+### 8.5. Bộ kết quả và tính tái lập
+
+| Tệp | Nội dung |
+|---|---|
+| `market_segments.csv` | Tất cả thị trường và trạng thái bằng chứng, hot, cung/cầu proxy, cohort |
+| `market_opportunities.csv` | Hot/gap theo audience/target, lý do, score và số ứng viên/gợi ý |
+| `product_candidates.csv` | Pool listing gồm đủ điều kiện, đã có, bị loại hoặc chờ xác minh |
+| `product_recommendations.csv` | Tập con đủ điều kiện, tối đa K model/cơ hội |
+| `market_opportunities_manifest.json` | Schema 2, snapshot ID, filter/config hiệu lực, hash input/output/config, counts và review/lineage status |
+| `market_opportunities_report.md` | Tổng hợp thị trường và giải thích từng model/cấu hình |
+
+Các bảng được staging trước khi công bố; manifest ghi cuối, kiểm tra input/config không đổi trong lúc tính. Người đọc phải xác nhận hash trong manifest trước khi dùng bundle; đây không phải giao dịch nguyên tử cho cả thư mục. CSV có escape chống công thức cho text; API giữ nguyên text gốc. Không đưa các chỉ số V2 vào ma trận feature TV5/TV8.
+
+Phần percentile/tie theo [pandas rank](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.rank.html); join kiểm tra quan hệ nhiều listing–một canonical bằng [pandas merge validate](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html). Runtime kiểm chứng: Python 3.12.3, pandas 3.1.1.
+
+### 8.6. Kiểm chứng snapshot ngày 29/11/2026
+
+Snapshot ID từ hash input: `7780642f363c2f4ece15`. Bảng kiểm chứng dùng toàn dải giá, không bật bộ lọc ngân sách. Các số là kết quả chạy module trên artifact của nhánh nền, không phải điều kiện hard-code hoặc dự báo thị trường hiện tại.
+
+| Góc nhìn | Ngành | Thị trường | Hot | Gap actionable | Gợi ý theo cơ hội |
+|---|---|---:|---:|---:|---:|
+| Cá nhân | Laptop | 27 | 5 | 3 | 36 |
+| Cá nhân | Smartphone | 36 | 7 | 3 | 42 |
+| Viettel | Laptop | 27 | 5 | 3 | 36 |
+| Viettel | Smartphone | 36 | 7 | 1 | 32 |
+
+146 dòng gợi ý trên được đối chiếu về listing gốc và tính lại component/coverage/score. Một model có thể xuất hiện ở nhiều cơ hội, vì vậy đây không phải 146 model duy nhất. 209 file dữ liệu, handoff, mô hình và demo được theo dõi giữ nguyên hash.
+
+Một số case thực tế từ các bộ CSV:
+
+| Góc nhìn | Model | Nguồn | Fit /100 | Bằng chứng | Diễn giải |
+|---|---|---|---:|---:|---|
+| Cá nhân laptop | Dell Latitude 3450 | CellphoneS | 99.62 | 100% | Model đại diện; novelty không áp dụng |
+| Cá nhân smartphone | Xiaomi 13 | CellphoneS | 100.00 | 100% | Model đại diện, giá/cấu hình gần tham chiếu |
+| Viettel laptop | Apple MacBook Pro 14 M5 | CellphoneS | 99.85 | 85% | Chưa thấy model ở target; thiếu component GPU |
+| Viettel smartphone | Samsung Galaxy Z Fold 7 | CellphoneS | 98.44 | 100% | Chưa thấy model ở target |
+
+8 thị trường laptop và 12 smartphone thiếu bằng chứng hot; không được ép gắn nhãn. Tất cả vẫn xuất trong `market_segments.csv`. Case benchmark/lineage thiếu giữ trong candidate pool và chưa thành đề xuất.
+
+Sensitivity: với percentile hot 70/75/80, số hot laptop là 6/5/4, smartphone 8/7/5; đổi coverage 0.4/0.5/0.6 không đổi các số này trong snapshot. Với pool cá nhân và fit threshold 65/70/75, số dòng listing đủ fit là 2.653/2.573/2.424, số gợi ý sau top 5 là 78/78/76; coverage 0.65–0.75 không đổi các số này. Khi giảm/tăng trọng số giá 0.05 và tăng/giảm CPU tương ứng, số gợi ý là 78/76 so với mặc định 78. Đây là độ nhạy heuristic, chưa phải bằng chứng tối ưu kinh doanh.
+
+Lệnh kiểm chứng tập trung:
+
+```bash
+.venv/bin/python -m pytest tests/test_market_graph.py tests/test_market_graph_benchmarks.py \
+  tests/test_market_graph_segmentation.py tests/test_market_graph_opportunities.py \
+  tests/test_tv8_market_demo.py -q
+.venv/bin/python -m compileall -q src/market_graph
+```
+
+Kết quả cuối: **119 test liên quan đạt**. Toàn suite **349 passed, 12 skipped, 14 lỗi setup TV6 do thiếu dữ liệu, 37 subtests passed**; có 20 cảnh báo Pandas TV5 đã tồn tại. Không thêm skip hoặc sửa test TV6. Chi tiết/log ở `tasks/market-opportunities/todo.md`. Test mutation đảo dấu điều kiện hot bị bắt; source không bị thay khi chạy mutation. Dữ liệu review tích lũy không chứng minh bán chạy, tăng trưởng hoặc lợi nhuận, và chưa có ngày khảo sát chung để gọi kết quả là “hot hôm nay”.
+
+### 8.7. Tích hợp vào nhánh update-graph-demo (29/11/2026)
+
+Nhánh đích đã có giao diện TV1–TV8 mới hơn nhánh nguồn. Khi merge, giữ các renderer và dữ liệu TV3/TV4/TV6/TV7 hiện tại, đặt giao diện khảo sát ứng viên sau đồ thị trong phần TV4. Module `src/evaluation_demo/market_opportunity_data.py` giữ loader/adapter định giá schema 1; `market_data.py` giữ các loader và diễn giải của demo tích hợp, tránh ghi đè hai module trùng tên nhưng khác chức năng. Ở lần tích hợp nền này, schema 2 chỉ qua API/CLI như §8.1. Giao diện sau đó được cập nhật sang API V2 ở §8.8, giữ loader schema 1 legacy riêng.
+
+Biên bản demo nền chuyển từ `docs/tv8/` sang `docs/evaluation_demo/`; kế hoạch của demo nền lưu riêng ở `tasks/market-analysis-demo/`, để giữ kế hoạch tách Graph/Review tại `tasks/plan.md` và `tasks/todo.md`. Các kết quả ngày 24/11 trong biên bản nền mô tả phiên bản trước tích hợp.
+
+Test tích hợp mở ứng dụng đầy đủ, định giá ứng viên ở phần TV4, đổi nhà bán lẻ để kiểm tra xóa giá cũ và kiểm tra chức năng thẩm định giá hiện tại vẫn hiển thị. Mutation thử đảo ngưỡng hot bị 8 test phát hiện; mã gốc đã được khôi phục. Không có browser trong inventory; xác minh UI dùng Streamlit AppTest, chưa kiểm tra trực quan/responsive bằng trình duyệt.
+
+Kiểm chứng trước merge: TV4/TV8 **157 passed**, toàn suite trên bản kết hợp với thay đổi tách Graph/Review **355 passed, 12 skipped, 14 errors, 37 subtests passed**. 14 lỗi setup đều thuộc TV6 do thiếu `data/gold_v2/fact_reviews.jsonl` và `data/tv6/reviews_tv6_usable.jsonl`, cùng giới hạn của baseline; không có assertion thất bại, không thêm skip. Source compileall và diff check đạt. CLI individual/smartphone xuất 36 thị trường, 32 cơ hội, 2.087 ứng viên và 42 gợi ý; hash output, duy nhất dòng máy và điểm fit/coverage tính lại đều đạt. Log tại `/tmp/tv4-merge-focused.log`, `/tmp/tv4-merge-full-suite.log`, `/tmp/tv4-merge-mutation.log`, `/tmp/tv4-merge-cli.log`.
+
+
+### 8.8. Demo Market Opportunities và giá đề xuất (29/11/2026 — phiên bản lịch sử)
+
+Tab TV4 trình bày kết quả trước: bộ lọc chung → KPI → cơ hội → mẫu máy có cột Giá đề xuất → biểu đồ giải thích → kỹ thuật/phương pháp thu gọn. Tỷ trọng nội dung và kịch bản demo là 70%/20%/10%; vẫn giữ 6 tab của ứng dụng.
+
+`src/evaluation_demo/market_decision_data.py` đọc đúng bảy input của exporter V2, kiểm tra hash trước/sau đọc, dựng `evidence_profiles()` và gọi `analyze_markets(audience="retailer")` trong bộ nhớ. Snapshot ID cùng cách băm input với CLI. Cache theo nội dung input/context/config, không xuất lại CSV trong render. Metadata runtime không phải manifest bundle offline; `load_market_bundle()` schema 1 và đường xuất legacy vẫn giữ nguyên hợp đồng.
+
+Tỷ trọng cho tất cả phân khúc dùng số model duy nhất/whole-category catalog của mỗi seller, giống V2, không dùng canonical count của matrix legacy. Adapter chỉ gộp phần hiển thị: nếu cùng market có hot và gap actionable, lấy dòng gap; còn lại lấy hot. KPI Recommendations vì vậy đếm các lượt của những opportunity được chọn sau Top K. Viettel/Laptop toàn giá/Top 5: 27 market, 5 hot, 3 actionable, 23 lượt gợi ý trong UI; 36 lượt của export gốc bao gồm cả hot/gap. Bốn bảng phân tích thô vẫn giữ đúng kết quả API/CLI.
+
+Cột Giá đề xuất tự dùng LightGBM TV5 đã huấn luyện cho ngành hàng và retailer đang chọn. Chỉ dự đoán các cấu hình đang xem; cache gồm cấu hình/target/snapshot/fingerprint model và bảng MdAPE. Adapter whitelist ngăn giá nguồn, community, hot/fit/review đối thủ thành feature. CSV giữ giá hợp lệ và lý do chưa định giá được. Giá đề xuất không tham gia lọc ngân sách hoặc chấm Fit, không phải giá nhập/lợi nhuận.
+
+Opportunity map giữ NA/median peer bằng 0 trong danh sách riêng, không gán Hot Score thiếu bằng 0. Heatmap dùng share model; scatter chỉ dùng CPU benchmark cùng metric; PyVis mô tả toàn ngành và không giả là graph đã lọc target/segment. [Hướng dẫn UI](../../src/evaluation_demo/README.md#cơ-hội-kinh-doanh-tv4), [kiểm chứng và giới hạn](../evaluation_demo/market_demo_validation.md).
+
+Cache và chart theo tài liệu chính thức [Streamlit cache_data](https://docs.streamlit.io/develop/api-reference/caching-and-state/st.cache_data), [Streamlit Altair chart](https://docs.streamlit.io/develop/api-reference/charts/st.altair_chart); runtime kiểm tra dùng Streamlit 1.67.0, Altair 6.3.0, không thêm dependency.
+
+Kiểm chứng browser bổ sung ngày 29/11 dùng Playwright riêng trong `/tmp` và Chrome có sẵn. Khi nhúng report PyVis bằng srcdoc, đường tương đối `lib/bindings/utils.js` từng nhận nội dung app thay vì JS; CDN không khả dụng cũng làm thiếu `vis`. Adapter `market_graph_embed.py` thay các asset đã biết bằng bản đi kèm PyVis 9.1.2, bỏ các tham chiếu Bootstrap không dùng trong report không có menu, giữ nguyên artifact đầu vào. API iframe hiện tại theo [Streamlit st.iframe](https://docs.streamlit.io/develop/api-reference/text/st.iframe); thao tác zoom/drag theo [vis-network interaction](https://visjs.github.io/vis-network/docs/network/interaction.html). Trục so sánh độ phủ có miền dương khi cả hai share bằng 0; heatmap giữ miền share [0,1], scatter có miền giá/CPU hữu hạn để tránh cảnh báo extent khi browser cập nhật biểu đồ.
+
+
+### 8.9. Demo sau tích hợp main (02/12/2026)
+
+Giao diện hiện tại thay thế luồng giá đề xuất ở §8.8: sáu tab tách Cơ hội kinh doanh và Tiếng nói khách hàng, giữ chuyển đổi Sáng / Tối từ main. Bảng sản phẩm dùng giá ghi nhận tại nguồn, nơi bán, cấu hình, mức phù hợp /100 và loại bổ sung; không gọi model định giá. Adapter định giá legacy vẫn phục vụ các bên gọi khác; CSV của màn hình giữ schema, để trống giá model và ghi `pricing_status=not_estimated`.
+
+Bản đồ dùng X = số dòng máy, Y = mức quan tâm /100 và kích thước = số nhà bán lẻ trên toàn thị trường. Khi giữ ngành hàng/khoảng giá, vị trí và kích thước điểm không đổi theo nhà bán lẻ; màu Cơ hội bổ sung phụ thuộc khoảng trống danh mục của nhà bán lẻ được chọn. Thiếu mức quan tâm được giữ riêng. Graph có bốn chế độ, đối chiếu nguồn trước sampling và phân biệt cạnh nơi đang bán với cạnh đề xuất bổ sung.
+
+Tài liệu chuyển sang `docs/market_graph/` theo main. Các số kiểm chứng ở §8.6–8.8 và báo cáo cũ thuộc snapshot/lượt chạy được ghi tại đó. Kết quả sau tích hợp được lưu riêng trong [biên bản tích hợp](../evaluation_demo/main_integration_validation.md), không dùng lại hash hoặc số đếm cũ để xác nhận dữ liệu mới. [Hướng dẫn demo](../../src/evaluation_demo/README.md#cơ-hội-kinh-doanh-tv4).

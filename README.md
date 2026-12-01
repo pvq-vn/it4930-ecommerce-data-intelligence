@@ -32,7 +32,7 @@ Khác với một đồ án Học máy thuần túy (chỉ tập trung huấn lu
 | **5** | Đào Duy Anh (`20235000`) | Mô hình định giá hưởng lạc không rò rỉ (*Hedonic Fair-Value Modeling*) | 6 pipeline tự đóng gói (`Ridge`, `RF`, `LightGBM`) trên `8.132` mẫu sạch; LightGBM đạt `R² = 0,9125` (Laptop) & `R² = 0,9587` (Smartphone) |
 | **6** | Nguyễn Trịnh Minh Hiếu (`20235078`) | Khai phá văn bản đánh giá tiếng Việt (*PhoBERT Sentiment, LDA & ABSA*) | `14.869` review hợp lệ, PhoBERT `Macro F1 = 0,6491`, 5 chủ đề LDA, 5 khía cạnh ABSA, 35 đặc trưng cấp `source_parent_id` (`data/tv6/`) |
 | **7** | Nguyễn Tùng Dương (`20230024`) | Kiểm toán bất thường đa phương pháp (*Catalog & Price Anomaly Audit*) | Tổ hợp Rule + Log-IQR + Isolation Forest phát hiện `715` bản ghi (`6,93%`), tách 4 `anomaly_type` & `recommended_action` (`src/anomaly_detection/`) |
-| **8** | Lê Trần Anh (`202416112`) | Thẩm định 3 chiều, Ablation/Sensitivity, XAI SHAP & Nền tảng 5 Tab (*Decision App*) | Chuỗi thực nghiệm `S1–S5`, 7 bảng + 7 hình 300 DPI, giải thích SHAP VNĐ & ứng dụng 5 tab `src/evaluation_demo/app.py` |
+| **8** | Lê Trần Anh (`202416112`) | Thẩm định 3 chiều, Ablation/Sensitivity, XAI SHAP & Nền tảng 6 Tab (*Decision App*) | Chuỗi thực nghiệm `S1–S5`, 7 bảng + 7 hình 300 DPI, giải thích SHAP VNĐ & ứng dụng 6 tab `src/evaluation_demo/app.py` |
 
 ---
 
@@ -50,32 +50,33 @@ Khác với một đồ án Học máy thuần túy (chỉ tập trung huấn lu
 
 ---
 
-## 4. Cài đặt Môi trường & Chạy Ứng dụng Demo 5 Tab
+## 4. Cài đặt Môi trường & Chạy Ứng dụng Demo 6 Tab
 
 ### 4.1. Cài đặt phụ thuộc (`requirements.txt` & `requirements-nlp.txt`)
 
 ```bash
-# Cài đặt toàn bộ phụ thuộc cốt lõi cho pipeline, kiểm thử và ứng dụng Streamlit 5 Tab:
+# Cài đặt toàn bộ phụ thuộc cốt lõi cho pipeline, kiểm thử và ứng dụng Streamlit 6 Tab:
 python -m pip install -r requirements.txt
 
 # (Tùy chọn) Chỉ cài thêm nếu muốn huấn luyện lại PhoBERT / tách từ tiếng Việt từ đầu:
 python -m pip install -r requirements-nlp.txt
 ```
 
-### 4.2. Khởi chạy Hệ thống Hỗ trợ Quyết định 5 Tab (`Streamlit`)
+### 4.2. Khởi chạy Hệ thống Hỗ trợ Quyết định 6 Tab (`Streamlit`)
 
 ```bash
 python -m streamlit run src/evaluation_demo/app.py --server.address 127.0.0.1
 ```
 
-Ứng dụng mở tại `http://127.0.0.1:8501`, hỗ trợ **nút chuyển đổi nhanh Sáng / Tối (Light / Dark Mode)** ngay góc trên bên phải (cùng cấu hình chủ đề kép trong `.streamlit/config.toml`), gồm **5 tab nghiệp vụ**:
+Ứng dụng mở tại `http://127.0.0.1:8501`, hỗ trợ **chuyển đổi Sáng / Tối (Light / Dark Mode)** ở góc trên bên phải, gồm **6 tab nghiệp vụ**:
 1. **Tổng quan & Quy luật giá**: KPI thị trường + 15 biểu đồ EDA kèm hộp diễn giải *Câu hỏi nghiệp vụ → Phát hiện định lượng → Ý nghĩa & Hành động*.
-2. **Cạnh tranh đa sàn & Review**: Vị thế giá 5 sàn, trùng lặp Jaccard, phân khúc Louvain, bộ lọc **94 khoảng trống danh mục**, đồ thị tương tác PyVis và phân tích PhoBERT / LDA / ABSA.
-3. **Thẩm định giá hợp lý**:
-   - *Chế độ 1 (Mặc định)*: **Thẩm định SKU thực tế đang niêm yết trên 5 sàn** — so sánh *Giá bán thực tế* với *Giá hợp lý theo cấu hình*, giải thích SHAP VNĐ, đối chiếu cờ kiểm toán bất thường, cảm xúc review và các máy tương đương liên sàn.
+2. **Cơ hội kinh doanh**: Chọn nhà bán lẻ, ngành hàng và khoảng giá để xem phân khúc có thể bổ sung vào danh mục, sản phẩm đề xuất với **giá tại nguồn** và mức phù hợp cấu hình. Bản đồ và Graph tương tác giúp đối chiếu cơ hội; thông tin nguồn, Jaccard và phương pháp nằm trong phần mở thêm. Xem [hướng dẫn cơ hội kinh doanh](src/evaluation_demo/README.md#cơ-hội-kinh-doanh-tv4).
+3. **Tiếng nói khách hàng**: Phân tích PhoBERT / LDA / ABSA.
+4. **Thẩm định giá hợp lý**:
+   - *Chế độ 1 (Mặc định)*: **Thẩm định SKU thực tế đang niêm yết trên 5 sàn** — so sánh *Giá bán thực tế* với *Giá hợp lý theo cấu hình*, giải thích SHAP VNĐ, đối chiếu cờ kiểm toán TV7, review TV6 và các máy tương đương liên sàn.
    - *Chế độ 2 (B2B)*: **Mô phỏng định giá SKU mới trong miền phần cứng tương thích** — khóa chặt tổ hợp linh kiện hợp lệ theo Hãng & Dòng máy.
-4. **Kiểm toán bất thường**: Phân tích 4 nhóm `anomaly_type`, khuyến nghị xử lý danh mục và tra cứu chi tiết từng bản ghi.
-5. **Đánh giá mô hình & XAI**: Benchmark 3 chiều, Ablation `S1–S4`, độ nhạy `S5a/S5b`, phân tích sai số lát cắt, Top-20 ca lệch lớn nhất và kiểm định tính đơn điệu TreeSHAP.
+5. **Kiểm toán bất thường**: Phân tích 4 nhóm `anomaly_type`, khuyến nghị xử lý danh mục và tra cứu chi tiết từng bản ghi.
+6. **Đánh giá mô hình & XAI**: Benchmark 3 chiều, Ablation `S1–S4`, độ nhạy `S5a/S5b`, phân tích sai số lát cắt, Top-20 ca lệch lớn nhất và kiểm định tính đơn điệu TreeSHAP.
 
 ### 4.3. Chạy Bộ Kiểm thử Tự động
 
@@ -83,7 +84,7 @@ python -m streamlit run src/evaluation_demo/app.py --server.address 127.0.0.1
 # Chạy toàn bộ kiểm thử tích hợp của dự án bằng pytest:
 python -m pytest -q
 
-# Hoặc chạy riêng bộ kiểm thử hồi quy mô hình, dữ liệu & giao diện 5 tab:
+# Hoặc chạy riêng bộ kiểm thử hồi quy mô hình, dữ liệu & giao diện 6 tab:
 python -m pytest tests/test_tv8_evaluation_demo.py -q
 ```
 
@@ -95,7 +96,7 @@ python -m pytest tests/test_tv8_evaluation_demo.py -q
 
 Hệ thống crawler thu thập dữ liệu gốc bất biến (*Immutable Raw Data*) cho 2 danh mục **Laptop** và **Smartphone** trên đủ **5/5 sàn** (`tgdd`, `fptshop`, `cellphones`, `viettelstore`, `hoanghamobile`), tuân thủ nghiêm ngặt `robots.txt`, `AutoThrottle`, `RunnerLock` chống chạy đồng thời và hợp đồng dữ liệu thô (**Product = 25 trường**, **Review = 19 trường**).
 
-> **Lưu trữ Dữ liệu Thô (Google Drive)**:  
+> **Lưu trữ Dữ liệu Thô (Google Drive)**:
 > [Kho Dữ liệu Thô trên Google Drive](https://drive.google.com/drive/folders/1wQbWDOmYZFz2Ut3AShMu2o1wkMTJESuJ?usp=drive_link) (`data/raw/<source>/<category>.jsonl` & `<category>_reviews.jsonl`)
 
 ```bash
@@ -117,7 +118,7 @@ Biến đổi dữ liệu thô qua 5 tầng tuần tự `data/raw/ → data/stag
 - `data/processed/products_processed.jsonl` (`10.316` dòng × `32` trường) & `data/processed/listing_id_crosswalk.csv`
 - `data/processed/reviews_processed.jsonl` (`15.805` dòng × `14` trường)
 
-> **Lưu trữ Dữ liệu Gold v2 & Processed (Google Drive)**:  
+> **Lưu trữ Dữ liệu Gold v2 & Processed (Google Drive)**:
 > [Kho Dữ liệu Gold v2 & Processed trên Google Drive](https://drive.google.com/drive/folders/1QiIvoEL_Lo2MWF3qoRpHypQvxLDvvELE?usp=drive_link)
 
 ```bash

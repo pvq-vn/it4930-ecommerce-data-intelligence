@@ -1,0 +1,13 @@
+{
+  "baseline_files": 360,
+  "changed": [
+    "docs/evaluation_demo/graph_visualization_validation.md",
+    "src/evaluation_demo/market_tab.py",
+    "src/evaluation_demo/market_graph_view.py",
+    "src/evaluation_demo/README.md",
+    "tasks/todo.md",
+    "src/evaluation_demo/market_charts.py",
+    "tasks/plan.md"
+  ],
+  "all_changed_in_allowlist": true
+}
