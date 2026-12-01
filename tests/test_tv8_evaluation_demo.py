@@ -16,7 +16,8 @@ CATEGORIES = {"laptop": (3227, 819), "smartphone": (3276, 810)}
 MODELS = ("ridge", "rf", "lgbm")
 EXPECTED_TABS = [
     "Tổng quan & Quy luật giá",
-    "Cạnh tranh đa sàn & Review",
+    "Cơ hội kinh doanh",
+    "Tiếng nói khách hàng",
     "Thẩm định giá hợp lý",
     "Kiểm toán bất thường",
     "Đánh giá mô hình & XAI",
@@ -255,12 +256,30 @@ def test_demo_screenshots_are_valid_jpeg(filename):
         image.verify()
 
 
-def test_app_renders_five_tabs_and_supports_both_fair_value_modes():
+def test_app_renders_six_tabs_and_supports_both_fair_value_modes():
     import re
     from streamlit.testing.v1 import AppTest
 
     app = AppTest.from_file(str(DEMO / "app.py"), default_timeout=90).run()
     assert [tab.label for tab in app.tabs] == EXPECTED_TABS
+    assert not app.exception and not app.error
+    assert app.tabs[1].selectbox(key="market_target").value == "Viettel"
+
+    graph_tab, review_tab = app.tabs[1], app.tabs[2]
+    assert not graph_tab.radio
+    assert not review_tab.radio
+    assert any(select.label == "Chọn biểu đồ phân tích NLP chuyên sâu" for select in review_tab.selectbox)
+    assert not any(select.label == "Chọn biểu đồ phân tích NLP chuyên sâu" for select in graph_tab.selectbox)
+    assert any("Nhà bán lẻ – Sản phẩm chuẩn" in expander.label for expander in graph_tab.expander)
+    assert all(not expander.proto.expanded for expander in graph_tab.expander)
+    sections = [item.value for item in graph_tab.markdown if item.value.startswith('### ')]
+    assert sections[:3] == ['### 01 — Cơ hội kinh doanh ưu tiên', '### 02 — Sản phẩm đề xuất',
+                            '### 03 — Bản đồ cơ hội thị trường']
+
+    app.selectbox(key="market_category").set_value("smartphone").run()
+    assert not app.exception and not app.error
+    assert any("Điện thoại" in expander.label and "Nhà bán lẻ – Sản phẩm chuẩn" in expander.label for expander in app.tabs[1].expander)
+    app.selectbox(key="market_kind").set_value("Blind Spot").run()
     assert not app.exception and not app.error
 
     # Verify zero TV1-TV8 tags leak into rendered UI labels, metrics, or subheaders

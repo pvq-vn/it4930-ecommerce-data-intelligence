@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js"></script>
+<style>
+:root{--ink:#152c47;--muted:#475569;--line:#cbd5e1;--blue:#196a9f;--teal:#00796b;--orange:#a6471d}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;color:var(--ink);background:#fff}
+#graph-app{height:100vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:8px}
+header{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,button,select{font:inherit;color:var(--ink);background:white;border:1px solid #94a3b8;border-radius:4px;padding:8px;min-height:40px}
+button{cursor:pointer}button:hover{background:#e9eef6}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#search{width:clamp(140px,35vw,360px);flex:1}#result-count{color:var(--muted)}
+main{display:flex;flex:1;min-height:0;position:relative}#canvas-wrap{flex:7;min-width:0;position:relative;background:#f8fafc}#mynetwork{height:100%;width:100%}
+#loading{position:absolute;inset:40% 15% auto;background:white;border:1px solid var(--line);padding:12px;text-align:center;pointer-events:none}
+[hidden]{display:none!important}aside{flex:3;min-width:260px;max-width:380px;overflow:auto;overflow-wrap:anywhere;padding:16px;border-left:1px solid var(--line)}
+h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:16px 0 6px}p{margin:6px 0}dl{margin:8px 0}dt{color:var(--muted);font-size:12px}dd{margin:0 0 8px;overflow-wrap:anywhere}
+.badge{display:inline-block;border:1px solid var(--line);padding:2px 6px;border-radius:4px;font-size:12px;margin:2px 4px 2px 0}
+footer{border-top:1px solid var(--line);padding:8px 12px;color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px}
+#legend{width:100%}.solid{display:inline-block;width:28px;border-top:2px solid #64748b;vertical-align:middle}.dashed{display:inline-block;width:28px;border-top:2px dashed var(--teal);vertical-align:middle}
+label{display:flex;align-items:center;gap:6px}#show-proposals{min-height:20px}table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}td button{min-height:32px;padding:4px;text-align:left}
+summary{cursor:pointer;margin:12px 0 6px}#node-list{width:100%;margin-top:8px}#error{color:#8b2b16}small{color:var(--muted)}
+@media(max-width:700px){main{flex-direction:column}#canvas-wrap{flex:3;min-height:180px}aside{flex:2;min-width:0;max-width:none;border-left:0;border-top:1px solid var(--line);padding:12px}header{padding:8px;gap:6px}#search{width:100%;flex-basis:100%}button{padding:6px}footer{padding:6px 8px}}
+</style></head><body>
+<div id="graph-app">
+<header aria-label="Điều khiển đồ thị">
+<input id="search" type="search" aria-label="Tìm sản phẩm, mã hoặc cấu hình" placeholder="Tìm tên, mã hoặc cấu hình…">
+<button id="zoom-in" aria-label="Phóng to">+</button><button id="zoom-out" aria-label="Thu nhỏ">−</button>
+<button id="fit">Vừa khung</button><button id="reset">Đặt lại góc nhìn</button>
+<span id="result-count" role="status"></span>
+</header>
+<main><section id="canvas-wrap" aria-label="Vùng đồ thị tương tác"><div id="mynetwork" tabindex="0" aria-label="Đồ thị sản phẩm và nhà bán lẻ. Dùng danh sách bên cạnh để chọn bằng bàn phím."></div><div id="loading" role="status">Đang bố trí đồ thị…</div></section>
+<aside aria-label="Thông tin sản phẩm và nơi bán"><div id="detail" aria-live="polite"></div>
+<p id="error" role="alert" hidden></p><button id="retry-layout" hidden>Thử bố trí lại</button>
+<label><input type="checkbox" id="show-proposals">Hiện đường đề xuất bổ sung</label>
+<label for="node-list">Chọn sản phẩm hoặc nhà bán lẻ</label><select id="node-list"><option value="">Chọn sản phẩm hoặc nhà bán lẻ…</option></select>
+<details id="relations"><summary>Niêm yết và đề xuất trong mẫu (bảng)</summary><table><thead><tr><th scope="col">Quan hệ</th><th scope="col">Bằng chứng</th></tr></thead><tbody id="relation-rows"></tbody></table></details>
+</aside></main>
+<footer><div id="legend">◇ Nhà bán lẻ · ● Sản phẩm · Viền đậm: nhà bán lẻ mục tiêu / đang chọn · Chấm lớn hơn: có mặt ở nhiều nơi bán hơn<br><span class="solid"></span> Đã ghi nhận nơi bán · <span class="dashed"></span> → Đề xuất bổ sung · Màu phân khúc: cam — cơ hội bổ sung; xanh — được quan tâm</div><span id="sample"></span></footer>
+</div>
+<script id="graph-data" type="application/json">__GRAPH_PAYLOAD__</script>
+<script>
+'use strict';
+const payload = JSON.parse(document.getElementById('graph-data').textContent);
+const proposals=payload.available_opportunity_edges||payload.opportunity_edges;
+const graphTiming={started:performance.now(),readyMs:null,timedOut:false};
+const byId = new Map(payload.nodes.map(n=>[n.id,n]));
+const detail=document.getElementById('detail'), list=document.getElementById('node-list');
+let network, nodes, edges, selectedId=null, settled=false, layoutTimer, initialPositions;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(v,percent=false)=>v==null?'Chưa đủ dữ liệu':percent?`${(v*100).toFixed(1)}%`:Number(v).toLocaleString('vi-VN',{maximumFractionDigits:2});
+function el(tag,text,parent=detail){const e=document.createElement(tag);if(text!=null)e.textContent=String(text);parent.append(e);return e;}
+function field(name,value,parent=detail){const dl=el('dl',null,parent);el('dt',name,dl);el('dd',value??'Chưa có thông tin',dl);}
+const segmentTitle=value=>String(value).replaceAll('Smartphone','Điện thoại').replaceAll(' Niche ',' nhóm khác ').replace(/<(?=\d)/g,'dưới ').replace(/>(?=\d)/g,'trên ').replace(/(\d)M\b/g,'$1 triệu');
+const statusText=value=>({ready:'Đủ dữ liệu',low_interest:'Chưa được quan tâm nhiều',insufficient_evidence:'Chưa đủ dữ liệu đánh giá',insufficient_market_cohort:'Chưa đủ phân khúc để so sánh',undifferentiated:'Chưa có khác biệt rõ về mức quan tâm',unknown_coverage:'Chưa đủ dữ liệu danh mục của nhà bán lẻ',already_present:'Nhà bán lẻ đã có lựa chọn này',needs_verification:'Cần kiểm tra thêm cấu hình',excluded:'Chưa đáp ứng tiêu chí đề xuất'})[value]||'Chưa có đủ cơ sở đề xuất';
+const noveltyText=value=>value==='eligible_new_model'?'Dòng máy mới':'Cấu hình bổ sung';
+function sourceDetails(r){
+ const box=el('details');el('summary','Nguồn dữ liệu',box);
+ for(const [name,key] of [['Mã bản ghi','listing_record_id'],['Mã sản phẩm','canonical_product_id'],['Mã đề xuất','candidate_id'],['Mã cơ hội','opportunity_id'],['Tệp nguồn','source_path']])if(r[key])field(name,r[key],box);
+}
+function marketDetail(m){
+ if(!m){el('h2','Phạm vi đang xem');el('p',payload.context.notice||'Chọn sản phẩm để xem cấu hình và nơi đang bán.');return;}
+ el('h2',segmentTitle(m.segment_label));
+ const message=m.status==='unknown_coverage'?statusText(m.status):m.is_actionable_gap?'Phân khúc được quan tâm và danh mục của bạn còn thiếu lựa chọn.':(m.is_blind_spot||m.is_underrepresented)?`Danh mục của bạn còn thiếu lựa chọn. ${statusText(m.status||m.hot_status)}.`:m.is_hot?'Phân khúc được quan tâm; cần đối chiếu các sản phẩm phù hợp.':statusText(m.status||m.hot_status);
+ el('p',message);field('Mức quan tâm (/100)',fmt(m.hot_score));
+ field('Thứ tự ưu tiên',m.display_rank?`#${m.display_rank}`:'Chưa nằm trong danh sách ưu tiên');
+ field('Quy mô phân khúc',`${m.model_count} dòng máy · ${m.retailer_count} nhà bán lẻ`);
+ el('small','Mức quan tâm dựa trên đánh giá đã thu thập, không phải số lượng bán ra.');
+}
+function candidateDetail(r,showName=true){
+ el('h3',`Đề xuất #${r.rank}${showName?`: ${r.brand} ${r.model_clean}`:''}`);
+ field('Bổ sung gì?',noveltyText(r.novelty_status));
+ field('Cấu hình',`${r.cpu_model||'Chưa rõ CPU'} · RAM ${r.ram_gb??'?'} GB · Bộ nhớ ${r.storage_gb??'?'} GB${r.gpu_model?` · ${r.gpu_model}`:''}`);
+ field('Giá ghi nhận tại nguồn',`${fmt(r.price_vnd)} đ`);field('Nơi đang bán',r.seller_name);
+ field('Mức phù hợp (/100)',fmt(r.fit_score));
+ el('small','Đây là đề xuất bổ sung, chưa phải sản phẩm đang bán tại nhà bán lẻ mục tiêu.');sourceDetails(r);
+}
+function showNode(id){
+ selectedId=id;detail.replaceChildren();const n=byId.get(id);if(!n){marketDetail(payload.summary);return;}
+ el('span',n.node_type==='retailer'?'Nhà bán lẻ':'Sản phẩm',detail).className='badge';el('h2',n.label);
+ if(n.node_type==='retailer'){
+  field('Số sản phẩm trong dữ liệu ngành hàng',n.degree);
+  if(n.target)el('p','Đây là nhà bán lẻ bạn đang phân tích.');
+ }else{
+  field('Số nơi bán ghi nhận trong dữ liệu',n.degree);
+  if(n.recommendations.length){for(const r of n.recommendations)candidateDetail(r,false);}
+  else{
+   el('p','Sản phẩm để đối chiếu, chưa được đề xuất bổ sung.');
+   for(const state of new Set((n.candidate_audit||[]).map(c=>c.status)))field('Tình trạng đề xuất',statusText(state));
+   const source=n.sources[0];if(source){field('Nơi bán tham khảo',source.seller_name);field('Cấu hình và giá ghi nhận',`${source.cpu_model||'Chưa rõ CPU'} · RAM ${source.ram_gb??'?'} GB · Bộ nhớ ${source.storage_gb??'?'} GB · ${fmt(source.price_vnd)} đ`);sourceDetails(source);}
+  }
+  el('h3','Phân khúc liên quan');marketDetail(n.market);
+ }
+ list.value=id;highlight(id);
+}
+function showEdge(e){
+ detail.replaceChildren();selectedId=null;list.value='';
+ el('h2',e.relation_type==='observed'?'Đã ghi nhận nơi bán':'Đề xuất bổ sung');
+ if(e.relation_type==='observed'){
+  el('p',`${byId.get(e.from)?.label} — ${byId.get(e.to)?.label}`);field('Giá thấp nhất ghi nhận',`${fmt(e.price_min)} đ`);field('Số bản ghi tại nơi bán',e.listing_count);
+  el('small','Giá theo dữ liệu khảo sát; cấu hình và tình trạng còn hàng cần kiểm tra lại tại nơi bán.');
+ }else candidateDetail(e.candidate);
+ if(network){nodes.update(payload.nodes.map(n=>nodeStyle(n,n.id===e.from||n.id===e.to)));network.selectEdges([e.id]);}
+}
+function nodeStyle(n,active=true){
+ const retailer=n.node_type==='retailer';const hot=n.market?.is_hot;const gap=n.market?.is_actionable_gap;
+ const color=retailer?'#e9eef6':gap?'#fff0e6':hot?'#dbedf7':'#e2e8f0';
+ const visible=retailer||n.id===selectedId||payload.sampling.visible_products<=20||network?.getScale()>1.1;
+ const tooltip=document.createElement('div');tooltip.textContent=`${n.label}${retailer?'':` · ${n.degree} nhà bán lẻ có sản phẩm`}`;
+ const label=retailer?n.label:`${n.recommendations?.length?'#'+n.recommendations[0].rank+' ':''}${n.label.length>32?n.label.slice(0,32)+'…':n.label}`;
+ return {id:n.id,label:visible?label:'',shape:retailer?'diamond':'dot',size:retailer?23:Math.min(22,9+n.degree*2),
+  color:{background:color,border:gap?'#a6471d':hot?'#196a9f':'#475569',highlight:{background:'#d9eee8',border:'#152c47'}},
+  borderWidth:n.id===selectedId?3:n.target?3:1,opacity:active?1:.2,font:{face:'system-ui',size:retailer?15:13,color:'#152c47',strokeWidth:3,strokeColor:'#f8fafc'},
+  title:tooltip};
+}
+function edgeStyle(e){return {...e,dashes:e.relation_type==='opportunity',arrows:e.relation_type==='opportunity'?'to':'',width:e.relation_type==='opportunity'?2:1,color:{color:e.relation_type==='opportunity'?'#00796b':'#94a3b8',highlight:'#152c47',opacity:e.relation_type==='opportunity'?.9:.55},smooth:e.relation_type==='opportunity'?{enabled:true,type:'curvedCW',roundness:.18}:false,hidden:e.relation_type==='opportunity'&&!document.getElementById('show-proposals').checked,physics:e.relation_type==='observed'};}
+function highlight(id){if(!network)return;const neighbors=new Set(id?[id,...network.getConnectedNodes(id)]:payload.nodes.map(n=>n.id));nodes.update(payload.nodes.map(n=>nodeStyle(n,neighbors.has(n.id))));}
+function clearSelection(){selectedId=null;list.value='';if(network)network.unselectAll();detail.replaceChildren();marketDetail(payload.summary);highlight(null);}
+const sample=payload.sampling;
+document.getElementById('sample').textContent=`Đang xem ${sample.visible_products}/${sample.total_products} sản phẩm · ${sample.visible_recommendations}/${sample.total_recommendations} đề xuất trong mẫu. Kết luận về danh mục dùng dữ liệu đầy đủ.`;
+for(const n of payload.nodes){
+ const config=n.recommendations?.[0]||n.sources?.[0];
+ const name=config?`${n.label} · ${config.cpu_model||'Chưa rõ CPU'} · RAM ${config.ram_gb??'?'} GB / ${config.storage_gb??'?'} GB`:n.label;
+ const option=el('option',name,list);option.value=n.id;
+}
+list.addEventListener('change',()=>{if(list.value){showNode(list.value);network?.selectNodes([list.value]);network?.focus(list.value,{scale:1.2,animation:!reduced});}else clearSelection();});
+for(const e of [...payload.observed_edges,...proposals]){const row=el('tr',null,document.getElementById('relation-rows'));const cell=el('td',null,row);const b=el('button',`${byId.get(e.from)?.label} → ${byId.get(e.to)?.label}`,cell);b.addEventListener('click',()=>showEdge(e));el('td',e.relation_type==='observed'?`Đã ghi nhận nơi bán · ${e.listing_count} bản ghi`:`Đề xuất #${e.candidate.rank} · ${noveltyText(e.candidate.novelty_status)}`,row);}
+document.getElementById('show-proposals').checked=payload.context.mode==='Priority Opportunity';
+marketDetail(payload.summary);
+function finish(){if(settled)return;settled=true;graphTiming.readyMs=performance.now()-graphTiming.started;clearTimeout(layoutTimer);document.getElementById('error').hidden=true;document.getElementById('retry-layout').hidden=true;network.setOptions({physics:false});initialPositions=network.getPositions();network.fit({animation:false});document.getElementById('loading').hidden=true;document.getElementById('graph-app').dataset.ready='true';}
+function start(){
+ try{
+  if(typeof vis==='undefined')throw Error('Chưa tải được đồ thị. Bạn có thể xem bảng nơi bán và đề xuất bên cạnh.');
+  nodes=new vis.DataSet(payload.nodes.map(n=>nodeStyle(n)));edges=new vis.DataSet([...payload.observed_edges,...proposals].map(edgeStyle));
+  network=new vis.Network(document.getElementById('mynetwork'),{nodes,edges},{layout:{randomSeed:42,improvedLayout:true},nodes:{chosen:true},edges:{smooth:false},interaction:{hover:true,keyboard:{enabled:true,bindToWindow:false},tooltipDelay:250},physics:{enabled:true,barnesHut:{gravitationalConstant:-3000,springLength:140,avoidOverlap:.6},stabilization:{iterations:350,fit:true}}});
+  network.on('stabilizationIterationsDone',finish);network.on('stabilized',finish);
+  network.on('click',params=>{if(params.nodes.length)showNode(params.nodes[0]);else if(params.edges.length)showEdge([...payload.observed_edges,...proposals].find(e=>e.id===params.edges[0]));else clearSelection();});
+  network.on('zoom',()=>highlight(selectedId));
+  new ResizeObserver(()=>{if(settled)network.fit({animation:false});}).observe(document.getElementById('canvas-wrap'));
+  if(!payload.nodes.length)finish();
+  layoutTimer=setTimeout(()=>{graphTiming.timedOut=true;finish();const error=document.getElementById('error');error.hidden=false;error.textContent='Đã dừng bố trí để giữ tương tác. Có thể thử bố trí lại.';document.getElementById('retry-layout').hidden=false;},5000);
+ }catch(error){document.getElementById('loading').hidden=true;document.getElementById('error').hidden=false;document.getElementById('error').textContent=error.message;}
+}
+document.getElementById('retry-layout').addEventListener('click',()=>{settled=false;document.getElementById('loading').hidden=false;network?.setOptions({physics:true});network?.stabilize(200);layoutTimer=setTimeout(finish,3000);});
+document.getElementById('show-proposals').addEventListener('change',()=>{if(edges){edges.update(proposals.map(edgeStyle));highlight(selectedId);}});
+document.getElementById('fit').addEventListener('click',()=>network?.fit({animation:!reduced}));
+document.getElementById('zoom-in').addEventListener('click',()=>network?.moveTo({scale:network.getScale()*1.25}));
+document.getElementById('zoom-out').addEventListener('click',()=>network?.moveTo({scale:network.getScale()/1.25}));
+document.getElementById('reset').addEventListener('click',()=>{clearSelection();if(initialPositions)nodes.update(Object.entries(initialPositions).map(([id,p])=>({id,...p})));network?.fit({animation:!reduced});});
+const search=document.getElementById('search');function results(){const query=search.value.trim().toLocaleLowerCase('vi');return payload.nodes.filter(n=>`${n.label} ${n.canonical_product_id||''} ${n.sources?.map(s=>`${s.cpu_model} ${s.ram_gb} ${s.storage_gb}`).join(' ')||''}`.toLocaleLowerCase('vi').includes(query));}
+search.addEventListener('input',()=>{const matches=results();document.getElementById('result-count').textContent=search.value?`${matches.length} kết quả trong mẫu` :'';for(const option of list.options){option.hidden=!!option.value&&!matches.some(n=>n.id===option.value);}});
+search.addEventListener('keydown',e=>{if(e.key==='Enter'){const match=results()[0];if(match){showNode(match.id);network?.selectNodes([match.id]);network?.focus(match.id,{scale:1.2,animation:!reduced});}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearSelection();search.value='';search.dispatchEvent(new Event('input'));}});
+start();
+</script></body></html>

@@ -9,7 +9,6 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
 
 _THIS_DIR = str(Path(__file__).resolve().parent)
 if _THIS_DIR not in sys.path:
@@ -32,13 +31,8 @@ from market_data import (
     TV7_OUT_DIR,
     get_eda_items,
     get_tv6_charts,
-    load_bipartite_html,
     load_eda_table,
-    load_jaccard_matrix,
-    load_louvain_segments,
     load_platform_kpis,
-    load_retailer_stats,
-    load_structural_holes,
     load_tv6_aspect_by_category,
     load_tv6_aspect_summary,
     load_tv6_lda_topics,
@@ -47,12 +41,14 @@ from market_data import (
     load_tv7_method_summary,
     summarize_tv7_types,
 )
+from market_tab import render_market_tab
 
 
 OUTPUT = Path(__file__).resolve().parent / "outputs"
 TAB_LABELS = [
     "Tổng quan & Quy luật giá",
-    "Cạnh tranh đa sàn & Review",
+    "Cơ hội kinh doanh",
+    "Tiếng nói khách hàng",
     "Thẩm định giá hợp lý",
     "Kiểm toán bất thường",
     "Đánh giá mô hình & XAI",
@@ -95,11 +91,7 @@ SEGMENTS = {
     "unknown_seller": "Chưa rõ cửa hàng",
 }
 SEVERITIES = {"none": "Không có cờ", "review": "Cần kiểm tra", "extreme": "Cực đoan"}
-GAP_TYPE_LABELS = {
-    "all": "Tất cả khoảng trống",
-    "retailer_blind_spot": "Điểm mù danh mục của từng sàn (Retailer Blind Spot)",
-    "underserved_high_demand": "Phân khúc cầu cao – ít sàn bán (Underserved High Demand)",
-}
+
 
 _ST_PARTS = tuple(int(x) for x in st.__version__.split(".")[:2] if x.isdigit())
 _STRETCH_KW = {"width": "stretch"} if _ST_PARTS >= (1, 49) else {"use_container_width": True}
@@ -273,6 +265,7 @@ def render_theme_css(dark: bool) -> None:
             border-color: var(--ds-line) !important;
           }}
           [data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="base-input"],
+          [data-testid="stSelectbox"] [role="group"], [data-testid="stNumberInputContainer"],
           [data-baseweb="popover"] ul, [data-baseweb="menu"], [role="listbox"], [role="option"] {{
             background-color: var(--ds-surface-alt) !important;
             color: var(--ds-ink) !important;
@@ -282,6 +275,8 @@ def render_theme_css(dark: bool) -> None:
             background-color: #24395E !important;
             color: #F8FAFC !important;
           }}
+          [data-testid="stSelectbox"] [role="group"] svg,
+          [data-testid="stNumberInputContainer"] button {{ color: var(--ds-ink) !important; }}
           input, textarea {{ color: var(--ds-ink) !important; -webkit-text-fill-color: var(--ds-ink) !important; }}
           [data-testid="stAlert"] {{
             background-color: #16233A !important;
@@ -430,113 +425,17 @@ def overview_eda_tab() -> None:
 
 
 # ---------------------------------------------------------------------------
-# TAB 2: Market Graph, Structural Holes & Customer Review NLP
+# TAB 2: TV4 (Market Opportunities)
 # ---------------------------------------------------------------------------
-def market_and_nlp_tab() -> None:
-    st.subheader("A. Đồ thị cạnh tranh đa sàn & Khoảng trống thị trường")
-    category = st.radio(
-        "Ngành hàng phân tích đồ thị",
-        list(CATEGORIES),
-        format_func=CATEGORIES.get,
-        horizontal=True,
-        key="tv4_category",
-    )
+def market_graph_tab() -> None:
+    render_market_tab()
 
-    stats = load_retailer_stats(category)
-    if not stats.empty:
-        display_stats = stats.rename(columns={
-            "retailer": "Nhà bán lẻ",
-            "total_canonical_products": "Số SP chuẩn",
-            "exclusive_count": "SP độc quyền (1 sàn)",
-            "competitive_count": "SP cạnh tranh (≥2 sàn)",
-            "exclusive_pct": "Tỷ lệ độc quyền (%)",
-            "price_leader_win_rate_pct": "Tỷ lệ thắng giá đáy (%)",
-            "avg_price_premium_pct": "Đắt hơn giá đáy TB (%)",
-            "median_price_premium_pct": "Đắt hơn giá đáy trung vị (%)",
-        })
-        keep_cols = [c for c in [
-            "Nhà bán lẻ", "Số SP chuẩn", "SP độc quyền (1 sàn)", "SP cạnh tranh (≥2 sàn)",
-            "Tỷ lệ độc quyền (%)", "Tỷ lệ thắng giá đáy (%)", "Đắt hơn giá đáy TB (%)", "Đắt hơn giá đáy trung vị (%)",
-        ] if c in display_stats.columns]
-        st.markdown("**Định vị danh mục & Năng lực cạnh tranh giá giữa 5 sàn**")
-        st.dataframe(display_stats[keep_cols].round(2), hide_index=True, **_STRETCH_KW)
-        render_insight_box(
-            question="Nhà bán lẻ nào dẫn đầu về độ phủ độc quyền và nhà bán lẻ nào dẫn đầu về giá rẻ trên các mẫu máy bán trùng?",
-            finding=(
-                "CellphoneS nắm danh mục độc quyền lớn nhất ở cả Laptop (93,19% trên 2.350 mẫu chuẩn) và Smartphone (87,10% trên 1.039 mẫu chuẩn). "
-                "Trên nhóm sản phẩm cạnh tranh trực tiếp, Hoàng Hà Mobile dẫn đầu tỷ lệ thắng giá đáy (75,86% ở Laptop; 64,44% ở Smartphone), "
-                "trong khi mức chênh giá trung bình so với giá đáy của 5 sàn chỉ dao động từ 0,55% đến 5,20%."
-            ),
-            action=(
-                "Người tiêu dùng mua các mẫu phổ thông bán trùng giữa nhiều sàn nên so sánh trực tiếp với Hoàng Hà Mobile/Viettel Store/CellphoneS; "
-                "nhà bán lẻ muốn tránh chiến tranh giá trực diện cần mở rộng các cấu hình độc quyền (long-tail SKU)."
-            ),
-        )
 
-    jaccard = load_jaccard_matrix(category)
-    if not jaccard.empty:
-        st.markdown("**Ma trận trùng lặp danh mục sản phẩm chuẩn Jaccard (%)**")
-        jaccard_pct = jaccard.copy()
-        for col in jaccard_pct.columns[1:]:
-            jaccard_pct[col] = (pd.to_numeric(jaccard_pct[col], errors="coerce") * 100.0).round(2)
-        st.dataframe(jaccard_pct, hide_index=True, **_STRETCH_KW)
-
-    st.markdown("**Khám phá Khoảng trống thị trường & Khuyến nghị nhập hàng (Structural Holes)**")
-    all_holes = load_structural_holes()
-    if not all_holes.empty:
-        f1, f2, f3 = st.columns(3)
-        cat_filter = f1.selectbox(
-            "Lọc ngành hàng",
-            ["all", "laptop", "smartphone"],
-            format_func={"all": "Cả Laptop & Điện thoại", "laptop": "Laptop", "smartphone": "Điện thoại"}.get,
-            key="hole_cat",
-        )
-        retailer_opts = ["all", *sorted(all_holes["retailer"].dropna().unique().tolist())]
-        ret_filter = f2.selectbox(
-            "Lọc nhà bán lẻ / Toàn thị trường",
-            retailer_opts,
-            format_func=lambda x: "Tất cả đối tượng" if x == "all" else ("Toàn thị trường (ALL_MARKET)" if x == "ALL_MARKET" else x),
-            key="hole_retailer",
-        )
-        gap_filter = f3.selectbox("Loại khoảng trống", list(GAP_TYPE_LABELS), format_func=GAP_TYPE_LABELS.get, key="hole_gap")
-
-        filtered_holes = load_structural_holes(category=cat_filter, retailer=ret_filter, gap_type=gap_filter)
-        n_blind = int(all_holes["gap_type"].eq("retailer_blind_spot").sum())
-        n_under = int(all_holes["gap_type"].eq("underserved_high_demand").sum())
-        st.caption(
-            f"Tìm thấy **{len(filtered_holes)}** khoảng trống danh mục "
-            f"(trên tổng số {n_blind} điểm mù nhà bán lẻ & {n_under} phân khúc thiếu cung toàn thị trường)."
-        )
-        hole_cols = {
-            "gap_type": "Loại khoảng trống",
-            "retailer": "Đơn vị",
-            "segment_label": "Phân khúc Louvain",
-            "price_range_m": "Khoảng giá (triệu)",
-            "top_brands": "Hãng chủ đạo",
-            "segment_total_products": "Tổng SP phân khúc",
-            "retailer_products": "Số SP hiện có",
-            "perf_recommendation": "Khuyến nghị cấu hình nhập hàng (B2B Action)",
-        }
-        present_hole_cols = [c for c in hole_cols if c in filtered_holes.columns]
-        st.dataframe(filtered_holes[present_hole_cols].rename(columns=hole_cols), hide_index=True, **_STRETCH_KW)
-
-    segments = load_louvain_segments(category)
-    if not segments.empty:
-        with st.expander(f"Xem chi tiết {len(segments)} phân khúc vi mô Louvain ({CATEGORIES[category]})"):
-            st.dataframe(segments.round(2), hide_index=True, **_STRETCH_KW)
-
-    with st.expander(f"Mở đồ thị tương tác hai phía Nhà bán lẻ – Sản phẩm chuẩn ({CATEGORIES[category]})"):
-        html_doc = load_bipartite_html(category)
-        if html_doc:
-            if hasattr(st, "iframe"):
-                st.iframe(html_doc, height=580, alt=f"Đồ thị hai phía Nhà bán lẻ và Sản phẩm ({CATEGORIES[category]})")
-            else:
-                components.html(html_doc, height=580, scrolling=True)
-        else:
-            st.caption("Không tìm thấy tệp đồ thị HTML tương tác.")
-
-    st.divider()
-    st.subheader("B. Khai phá Tiếng nói Khách hàng bằng Xử lý Ngôn ngữ Tự nhiên (NLP)")
+# ---------------------------------------------------------------------------
+# TAB 3: TV6 (Customer Review NLP)
+# ---------------------------------------------------------------------------
+def customer_reviews_tab() -> None:
+    st.subheader("Khai phá Tiếng nói Khách hàng bằng Xử lý Ngôn ngữ Tự nhiên")
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Tỷ lệ đánh giá 5 sao", "84,79%", "Lạm phát điểm sao (TB 4,56★)")
     m2.metric("Tỷ lệ sản phẩm Cold-Start", "73,10%", "5.154/7.051 SP cha chưa có review")
@@ -586,7 +485,7 @@ def market_and_nlp_tab() -> None:
 
 
 # ---------------------------------------------------------------------------
-# TAB 3: TV5 + TV8 (Hedonic Fair-Value Audit & Hardware-Compatible Simulator)
+# TAB 4: TV5 + TV8 (Hedonic Fair-Value Audit & Hardware-Compatible Simulator)
 # ---------------------------------------------------------------------------
 def _default_audit_row(cat_df: pd.DataFrame, category: str) -> pd.Series:
     if category == "smartphone":
@@ -1007,7 +906,7 @@ def fair_value_tab() -> None:
 
 
 # ---------------------------------------------------------------------------
-# TAB 4: Market Anomaly Detection & Catalog Hygiene Audit
+# TAB 5: TV7 (Market Anomaly Detection & Catalog Hygiene Audit)
 # ---------------------------------------------------------------------------
 def anomaly_audit_tab() -> None:
     st.subheader("Kiểm toán Bất thường Thị trường & Chất lượng Danh mục")
@@ -1136,7 +1035,7 @@ def anomaly_audit_tab() -> None:
 
 
 # ---------------------------------------------------------------------------
-# TAB 5: 3D Model Validation, S1-S5 Ablation, Sliced Errors & Global SHAP
+# TAB 6: TV8 (3D Model Validation, S1-S5 Ablation, Sliced Errors & Global SHAP)
 # ---------------------------------------------------------------------------
 def _render_benchmark_and_ablation() -> None:
     st.markdown("#### So sánh 3 chiều: Độ chính xác – Tốc độ suy luận – Độ bền vững khi khuyết cấu hình")
@@ -1280,7 +1179,7 @@ def _render_global_xai() -> None:
     show_figure("fig_10_7_monotonicity_sanity_check.png", "Hình 10.7 · Phản ứng giá dự đoán khi tăng bậc RAM và Bộ nhớ")
     st.caption(
         "Cảnh báo ngoại suy: Tập huấn luyện điện thoại không có mức RAM 32–64 GB (đánh dấu *). "
-        "Mô hình tuyến tính Ridge bị vọt giá phi thực tế khi ngoại suy ngoài miền dữ liệu — lý do Tab 3 khóa chặt ràng buộc tương thích phần cứng."
+        "Mô hình tuyến tính Ridge bị vọt giá phi thực tế khi ngoại suy ngoài miền dữ liệu — lý do tab Thẩm định giá hợp lý khóa chặt ràng buộc tương thích phần cứng."
     )
 
 
@@ -1335,7 +1234,8 @@ def main() -> None:
     )
     renderers = (
         overview_eda_tab,
-        market_and_nlp_tab,
+        market_graph_tab,
+        customer_reviews_tab,
         fair_value_tab,
         anomaly_audit_tab,
         validation_xai_tab,

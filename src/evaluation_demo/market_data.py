@@ -112,7 +112,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         ),
         "action": (
             "Vì giá gốc gạch ngang chủ yếu là mốc MSRP lúc ra mắt của hãng (và 24,5% cập nhật không đồng bộ giữa các sàn), "
-            "người mua cần đối chiếu giá thực với Giá trị Hợp lý theo cấu hình (Tab 3); tuyệt đối cấm đưa discount_rate/original_price_vnd vào mô hình để tránh rò rỉ nhãn."
+            "người mua cần đối chiếu giá thực với Giá trị Hợp lý theo cấu hình (tab Thẩm định giá hợp lý); tuyệt đối cấm đưa discount_rate/original_price_vnd vào mô hình để tránh rò rỉ nhãn."
         ),
     },
     {
