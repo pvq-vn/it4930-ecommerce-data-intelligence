@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--manifest', type=Path, default=ROOT / 'tasks/update-graph/file-manifest.json')
+    parser.add_argument('--manifest', type=Path, default=ROOT / 'tests/fixtures/market_demo_candidate_files.json')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     destination = args.output.resolve()

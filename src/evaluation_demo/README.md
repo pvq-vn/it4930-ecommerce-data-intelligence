@@ -1,6 +1,6 @@
 # Hệ thống Hỗ trợ Quyết định Thị trường & Thẩm định Giá Hợp lý Đa sàn (IT4930 — Nhóm 12)
 
-Phần TV4/Market Graph được tích hợp trên nhánh `update-graph` từ main, giữ nguyên các phân hệ còn lại. Xem [kiểm chứng nhánh mới](../../tasks/update-graph/validation.md), [manifest phạm vi](../../tasks/update-graph/file-manifest.json) và [hướng dẫn tạo PR](../../tasks/update-graph/pr-guide.md). Các báo cáo validation cũ dưới `docs/evaluation_demo/` ghi kết quả lịch sử theo phiên bản/snapshot của từng lượt.
+Phần TV4/Market Graph được tích hợp trên nhánh `update-graph` từ main, giữ nguyên các phân hệ còn lại. Xem [kiểm chứng nhánh mới](../../docs/evaluation_demo/update_graph_validation.md) và [manifest ứng viên](../../tests/fixtures/market_demo_candidate_files.json). Kế hoạch/checklist được giữ local; các báo cáo validation cũ dưới `docs/evaluation_demo/` ghi kết quả lịch sử theo phiên bản/snapshot của từng lượt.
 
 Ứng dụng Streamlit tại `src/evaluation_demo/app.py` là giao diện tích hợp cuối cùng của dự án **IT4930 — Nhập môn Khoa học Dữ liệu (Nhóm 12)**, kết nối trọn vẹn đầu ra phân tích của cả **8 phân hệ** thành một nền tảng **Trí tuệ Dữ liệu Thị trường & Thẩm định Giá Hợp lý (E-Commerce Tech Market Intelligence & Fair-Value Analytics)** cho hai ngành hàng **Laptop** và **Smartphone** trên 5 hệ thống bán lẻ lớn tại Việt Nam (`CellphoneS`, `Thế Giới Di Động`, `FPT Shop`, `Hoàng Hà Mobile`, `Viettel Store`).
 

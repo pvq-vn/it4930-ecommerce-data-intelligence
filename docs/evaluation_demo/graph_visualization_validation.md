@@ -37,7 +37,7 @@ Lazy gate thực tế là `st.toggle` và nhánh Python thông thường. Khi of
 
 Các file thiếu của TV6: `data/gold_v2/fact_reviews.jsonl` và `data/tv6/reviews_tv6_usable.jsonl`. Lượt toàn repo có 24 warning Pandas trong `price_prediction/models/features.py:350`. Giữ nguyên các phần này. Ca fair-value chạy riêng đạt không chứng minh toàn bộ lượt full-suite đã xanh; vẫn ghi nhận timeout thay vì xóa kết quả.
 
-Các log thô của lượt này nằm tại `graph_browser_validation/{graph-final,full-pytest,final-focused,mutation-fallback}.log` trong môi trường kiểm chứng cũ; chúng không được Git theo dõi nên không đóng gói vào nhánh mới. Các số liệu ở đây giữ vai trò lịch sử. Xem [biên bản chuyển nhánh](../../tasks/update-graph/validation.md) cho kiểm chứng chạy lại trên `update-graph`.
+Các log thô của lượt này nằm tại `graph_browser_validation/{graph-final,full-pytest,final-focused,mutation-fallback}.log` trong môi trường kiểm chứng cũ; chúng không được Git theo dõi nên không đóng gói vào nhánh mới. Các số liệu ở đây giữ vai trò lịch sử. Xem [biên bản chuyển nhánh](update_graph_validation.md) cho kiểm chứng chạy lại trên `update-graph`.
 
 Lệnh kiểm chứng chính:
 

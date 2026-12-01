@@ -1,6 +1,6 @@
 # Phiếu nghiệm thu Graph với người xem lần đầu
 
-Trạng thái: **chưa thực hiện với người thật**. Đây là gate về khả năng hiểu giao diện trong kế hoạch dự án; không phải điều kiện kỹ thuật do GitHub áp đặt. Test code và browser tự động không thay thế kết quả này.
+Trạng thái: **chưa thực hiện với người thật; người phụ trách đã miễn yêu cầu này ngày 02/12/2026**. Phiếu được giữ để tham khảo, không còn là điều kiện chặn merge. Không coi quyết định miễn là kết quả test người thật.
 
 ## Chuẩn bị
 
@@ -31,4 +31,4 @@ Ngày/phiên bản: _chờ thực hiện_ · Snapshot/context: _chờ_ · Máy/b
 
 Người điều phối ghi tổng kết sau thử: điểm gây nhầm, số người tự hoàn thành trong giới hạn, thay đổi UI cần thiết và kết quả thử lại nếu có. Chỉ đóng gate khi có bằng chứng đủ ba người và ba bài; không đánh dấu đạt từ việc chuẩn bị phiếu. Giữ kết quả không đạt để thấy vấn đề đã được xử lý.
 
-Tham chiếu: [kế hoạch chuyển nhánh hiện tại](../../tasks/update-graph/plan.md), [kiểm chứng mới](../../tasks/update-graph/validation.md), [trạng thái nghiệm thu Graph lịch sử](graph_visualization_validation.md).
+Tham chiếu: [kiểm chứng mới và quyết định miễn walkthrough](update_graph_validation.md), [trạng thái nghiệm thu Graph lịch sử](graph_visualization_validation.md).

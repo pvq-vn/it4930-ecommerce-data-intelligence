@@ -103,3 +103,6 @@ data/market_graph/raw_products_export.csv
 data/market_graph/llm_spec_cache.jsonl
 data/market_graph/products_cleaned.jsonl
 data/market_graph/split/
+
+# Local implementation plans and progress checklists
+/tasks/
