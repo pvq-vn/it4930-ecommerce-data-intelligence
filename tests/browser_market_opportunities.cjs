@@ -221,7 +221,7 @@ async function graphInteractions(page, category, label) {
     report.passed = false; report.error = error.stack; console.error(error);
     if (page) {
       await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});
-      await fs.writeFile('/tmp/market-browser-tests/failure.html', await page.content()).catch(() => {});
+      await fs.writeFile(path.join(output, 'failure.html'), await page.content()).catch(() => {});
     }
     process.exitCode = 1;
   } finally {
