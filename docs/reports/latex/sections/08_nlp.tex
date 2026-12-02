@@ -1,0 +1,80 @@
+\section{KHAI PHÁ TIẾNG NÓI KHÁCH HÀNG TIẾNG VIỆT BẰNG NLP (Nguyễn Trịnh Minh Hiếu — 20235078)}
+\subsection{Kiểm toán Tập đánh giá và Bài toán Lạm phát 5 sao}
+Pipeline NLP (\emph{src/\allowbreak{}review\_\allowbreak{}nlp/\allowbreak{}}, 6 bước liên hoàn) kiểm toán toàn bộ 15.805 đánh giá theo nguyên tắc không xóa mất dữ liệu: tách bạch 14.869 bình luận có văn bản hợp lệ (94,08\%) và cách ly kiểm toán 936 bản ghi rỗng (5,92\% gồm 489 bản ghi Viettel Store khuyết chữ và 447 bản ghi Cellphone\allowbreak{}S chỉ chứa khoảng trắng).
+
+Phân tích cho thấy hiện tượng lạm phát đánh giá 5 sao nghiêm trọng: 84,79\% (12.607 mẫu) chấm 5 sao, 7,35\% (1.093 mẫu) chấm 1 sao, kéo trung bình lên 4,56\ensuremath{\bigstar}, đồng thời phát hiện 118 ca mâu thuẫn trực diện giữa điểm sao và sắc thái văn bản. Khi nối theo \emph{source\_\allowbreak{}parent\_\allowbreak{}id} (7.051 sản phẩm cha), tỷ lệ Cold-Start đạt 73,10\% (5.154 sản phẩm cha chưa có bình luận).
+
+\subsection{Tiền xử lý Tiếng Việt chuyên biệt cho miền Công nghệ}
+Quy trình 7 bước (\emph{vietnamese\_\allowbreak{}nlp\_\allowbreak{}utils.py, preprocess.py}) xử lý chuẩn hóa Unicode NFC, loại nhiễu HTML/\allowbreak{}emoji, áp dụng 79 quy tắc teencode thương mại điện tử, giải quyết nhập nhằng ngữ cảnh cho 26 từ viết tắt đa nghĩa (phân biệt \emph{"cam"} là \emph{camera} vs. \emph{màu cam}, \emph{"bh"} là \emph{bảo hành} vs. \emph{bao giờ}, \emph{"mh"} là \emph{màn hình}), tách từ tiếng Việt và bảo toàn tuyệt đối các từ phủ định (\emph{không, chẳng, chưa, kém}).
+
+\subsection{Phân loại Cảm xúc đa lớp: Baseline TF-IDF đối sánh Pho\allowbreak{}BERT}
+Đối sánh 4 mô hình truyền thống (\emph{TF-IDF}) với mô hình Transformer tiếng Việt \emph{vinai/\allowbreak{}phobert-base-v2} tinh chỉnh có trọng số lớp trên tập kiểm thử độc lập 2.974 bình luận:
+
+
+% Table 8 from DOCX
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.24359\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13675\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11538\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09829\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10684\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09829\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09829\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Mô hình phân loại cảm xúc & \bfseries Nhóm kiến trúc & \bfseries Accuracy & \bfseries Macro F1 & \bfseries Weighted F1 & \bfseries F1 (Tiêu cực) & \bfseries F1 (Trung tính) & \bfseries F1 (Tích cực) \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Mô hình phân loại cảm xúc & \bfseries Nhóm kiến trúc & \bfseries Accuracy & \bfseries Macro F1 & \bfseries Weighted F1 & \bfseries F1 (Tiêu cực) & \bfseries F1 (Trung tính) & \bfseries F1 (Tích cực) \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+TF-IDF + Multinomial\allowbreak{}NB (unweighted) & Học máy cổ điển & 0,9180 & 0,3415 & 0,8804 & 0,0671 & 0,0000 & 0,9573 \\ \hline
+\rowcolor{tablerow}
+TF-IDF + Complement\allowbreak{}NB & Học máy cổ điển & 0,8638 & 0,5226 & 0,8856 & 0,4453 & 0,1867 & 0,9359 \\ \hline
+TF-IDF + Linear SVC (balanced) & Học máy cổ điển & \textbf{0,9257} & 0,5778 & 0,9227 & 0,5606 & 0,2032 & \textbf{0,9697} \\ \hline
+\rowcolor{tablerow}
+TF-IDF + Logistic Regression (balanced) & Học máy cổ điển & 0,8981 & 0,5901 & 0,9116 & 0,5623 & 0,2526 & 0,9556 \\ \hline
+\textbf{Pho\allowbreak{}BERT (}\emph{\textbf{vinai/\allowbreak{}phobert-base-v2}}\textbf{)} & \textbf{Transformer SOTA} & 0,9223 & \textbf{0,6491} & \textbf{0,9302} & \textbf{0,6316} & \textbf{0,3472} & 0,9686 \\ \hline
+\end{longtable}
+\endgroup
+Trong bối cảnh dữ liệu cực kỳ mất cân bằng (84,79\% là 5 sao), Pho\allowbreak{}BERT đạt Macro F1 = 0,6491 — tăng tương đối +10,0\% so với baseline mạnh nhất (0,5901), đặc biệt cải thiện vượt bậc khả năng phát hiện lớp thiểu số Tiêu cực (0,6316) và Trung tính (0,3472).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/image8.png}
+\caption*{\emph{Hình 8.1: So sánh hiệu năng phân loại cảm xúc tiếng Việt giữa Pho\allowbreak{}BERT và các mô hình cơ sở TF-IDF.}}
+\end{figure}
+\subsection{Khai phá Chủ đề (LDA) và Phân tích Cảm xúc theo Khía cạnh (ABSA)}
+Mô hình chủ đề LDA (5 chủ đề) chỉ ra gần 1/\allowbreak{}5 bình luận (19,09\%) thực chất bàn về \emph{Dịch vụ cửa hàng \& Giao vận} chứ không phải chất lượng phần cứng (bên cạnh \emph{Hiệu năng} 29,61\%, \emph{Trải nghiệm dài ngày} 18,74\%, \emph{Màn hình \& Camera} 16,46\%, \emph{Pin \& Sạc} 16,11\%). Hệ thống ABSA 5 khía cạnh bóc tách rõ điểm đau khách hàng:
+
+
+% Table 9 from DOCX
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.16667\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.32051\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Khía cạnh sản phẩm (Aspect) & \bfseries Số lượt đề cập & \bfseries Tỷ lệ đề cập & \bfseries Tích cực (\%) & \bfseries Trung tính (\%) & \bfseries Tiêu cực (\%) & \bfseries Hàm ý nghiệp vụ \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Khía cạnh sản phẩm (Aspect) & \bfseries Số lượt đề cập & \bfseries Tỷ lệ đề cập & \bfseries Tích cực (\%) & \bfseries Trung tính (\%) & \bfseries Tiêu cực (\%) & \bfseries Hàm ý nghiệp vụ \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+\textbf{Dịch vụ \& Giao vận} & 3.806 & 25,60\% & \textbf{90,96\%} & 2,84\% & 6,20\% & Thế mạnh vận hành của 5 chuỗi chính hãng \\ \hline
+\rowcolor{tablerow}
+\textbf{Màn hình \& Thiết kế} & 2.811 & 18,91\% & \textbf{87,26\%} & 4,02\% & 8,72\% & Hài lòng cao nhờ phổ cập tấm nền OLED/\allowbreak{}viền mỏng \\ \hline
+\textbf{Pin \& Sạc} & 1.987 & 13,36\% & 77,50\% & 7,50\% & \textbf{15,00\%} & Phàn nàn tụt pin nhanh \& cắt giảm củ sạc đi kèm \\ \hline
+\rowcolor{tablerow}
+\textbf{Camera \& Âm thanh} & 1.067 & 7,18\% & 75,16\% & 6,94\% & \textbf{17,90\%} & Kỳ vọng ảnh đêm/\allowbreak{}video khắt khe hơn số MP quảng cáo \\ \hline
+\textbf{Hiệu năng \& Tản nhiệt} & 3.051 & 20,52\% & 75,09\% & 3,21\% & \textbf{21,70\%} & \textbf{Điểm đau số 1 thị trường (nóng máy, tụt xung, ồn quạt)} \\ \hline
+\end{longtable}
+\endgroup
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/image1.png}
+\caption*{\emph{Hình 8.2: Ma trận phân bố sắc thái cảm xúc theo 5 khía cạnh kỹ thuật (ABSA), nổi bật điểm đau Hiệu năng \& Tản nhiệt (21,7\%).}}
+\end{figure}
+\subsection{Bàn giao Đặc trưng Cảm xúc Chống Rò Rỉ cho Mô hình Định giá}
+Khâu trích xuất đặc trưng NLP tổng hợp 35 đặc trưng cấp \emph{source\_\allowbreak{}parent\_\allowbreak{}id} (gồm \emph{has\_\allowbreak{}review\_\allowbreak{}data, review\_\allowbreak{}count\_\allowbreak{}usable, avg\_\allowbreak{}sentiment\_\allowbreak{}score, sentiment\_\allowbreak{}positive\_\allowbreak{}ratio, sentiment\_\allowbreak{}net\_\allowbreak{}score} và điểm cảm xúc từng khía cạnh). Đối với 73,10\% sản phẩm chưa có bình luận, đặc trưng tiên nghiệm theo hãng (\emph{brand\_\allowbreak{}sentiment\_\allowbreak{}prior}) được ước lượng duy nhất trong tập huấn luyện của mô hình định giá để loại bỏ hoàn toàn rủi ro rò rỉ dữ liệu.
+

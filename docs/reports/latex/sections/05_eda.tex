@@ -1,0 +1,75 @@
+\section{PHÂN TÍCH KHÁM PHÁ DỮ LIỆU (EDA) VÀ QUY LUẬT GIÁ THỊ TRƯỜNG (Hoàng Phúc Hưng — 202416216)}
+\subsection{Mục tiêu, Dữ liệu đầu vào và Phương pháp kiểm định}
+Phân hệ Khám phá dữ liệu (EDA) thực hiện phân tích tự động hóa trên toàn bộ 10.316 bản ghi (\emph{src/\allowbreak{}eda/\allowbreak{}scripts/\allowbreak{}reproduce\_\allowbreak{}all.py}), xuất bản 5 Jupyter Notebooks, 36 bảng thống kê CSV và 15 biểu đồ chuẩn 300 DPI. Do phân phối giá bán lẻ công nghệ lệch phải rất mạnh, quy trình kết hợp thống kê bền vững (Trung vị, IQR, Skewness, Kurtosis), phép biến đổi \emph{log\textsubscript{1}\textsubscript{0}(Giá)} và \emph{ln(1 + Giá)}, tương quan thứ hạng Spearman (\ensuremath{\rho}), kiểm định phi tham số Kruskal-Wallis (H), ANOVA (F) trên thang log, Mann-Whitney U và kiểm toán đa cộng tuyến VIF.
+
+\subsection{Các phát hiện định lượng trọng tâm theo khung Nghiệp vụ \ensuremath{\rightarrow} Bằng chứng \ensuremath{\rightarrow} Quyết định}
+\begin{enumerate}[series=docx6level0]
+\item \textbf{Cấu trúc thị phần tập trung ở Laptop nhưng phân mảnh ở Smartphone:}
+
+\begin{itemize}
+\item Ở mảng Laptop, 7 thương hiệu đầu (ASUS 23,88\%, Apple 19,72\%, Lenovo 15,18\%, HP 10,73\%, Dell 10,16\%, MSI 8,00\%, Acer 7,28\%) chiếm tới 95,66\% danh mục. Ngược lại ở Smartphone, Top 3 hãng (Samsung 17,92\%, Xiaomi 17,42\%, Apple 13,27\%) chỉ chiếm 48,61\%, phần còn lại phân tán mạnh giữa OPPO, Vivo, Realme, Honor và Tecno.
+
+\end{itemize}
+\item \textbf{Phân phối giá lệch phải cực đoan và Quyết định dùng Logarithm:}
+
+\begin{itemize}
+\item Trong 10.316 bản ghi có 8.548 bản ghi giá dương hợp lệ (4.222 Laptop, 4.326 Smartphone) và 1.768 bản ghi thiếu hoặc giá \ensuremath{\leq} 0.
+
+\item Trên thang VNĐ gốc, Laptop có trung vị 26,84 triệu nhưng trung bình bị kéo lên 32,99 triệu (Skewness = +2,89, đỉnh 269,99 triệu); Smartphone có trung vị 7,99 triệu nhưng trung bình vọt lên 13,99 triệu (Skewness = +7,38, Kurtosis = +170,71). Sau biến đổi \emph{log\textsubscript{1}\textsubscript{0}}, độ lệch giảm về +0,29 (Laptop) và \ensuremath{-}0,58 (Smartphone), khẳng định bắt buộc dùng trung vị khi báo cáo và dùng thang log cho kiểm toán ngoại lai IQR cũng như mô hình hồi quy định giá.
+
+\end{itemize}
+\item \textbf{Bản chất giá gốc gạch ngang (MSRP của hãng) và sự phân hóa mức chiết khấu trên 5 sàn:}
+
+\begin{itemize}
+\item Tới 75,0\% sản phẩm hiển thị mức giảm so với giá gốc gạch ngang (trung bình toàn thị trường 11,50\%, trung vị 8,34\%: Hoàng Hà Mobile 20,81\%, Viettel Store 14,53\%, Cellphone\allowbreak{}S 11,70\%, TGDĐ 9,05\% và FPT Shop 7,95\%).
+
+\item \textbf{Kiểm định nguồn gốc giá gạch ngang trên 383 sản phẩm chuẩn trùng khớp giữa \ensuremath{\geq} 2 sàn:} Trung vị chênh lệch giá gốc gạch ngang giữa các chuỗi đúng bằng 0,00\%, trong đó 59,8\% (229/\allowbreak{}383) khớp tuyệt đối từng đồng và 65,3\% (250/\allowbreak{}383) chênh \ensuremath{\leq} 2\% — riêng Smartphone đạt 75,0\% khớp tuyệt đối và 81,2\% trong biên \ensuremath{\leq} 2\% (Xiaomi 92,6\%, Honor 92,3\%, OPPO 83,3\%, Samsung 81,8\%, Apple 72,1\%). Điều này chứng minh giá gốc gạch ngang về bản chất là giá bán lẻ đề xuất của hãng (MSRP/\allowbreak{}RRP) lúc mở bán, và biên độ giảm sâu tại Hoàng Hà Mobile (15,44\% trên nhóm đối đầu) chủ yếu bắt nguồn từ việc chuỗi này giữ giá bán thực tế thấp sát đáy nhất thị trường (chỉ chênh +0,24\% so với đáy, trung vị lệch giá gốc = 0,00\%).
+
+\item \textbf{Độ lệch cập nhật giữa các sàn (24,5\% ngoại lệ):} Dù vậy, vẫn tồn tại 24,5\% (94/\allowbreak{}383) sản phẩm chuẩn (32,3\% Laptop và 13,8\% Smartphone; trong đó 8,1\% lệch > 15\%) có mốc giá gạch ngang lệch nhau > 5\% trên cùng mã sản phẩm nhà sản xuất (MPN) do các sàn cập nhật bảng giá MSRP không đồng bộ (ví dụ \emph{HONOR X7d 5G 8GB/\allowbreak{}256GB}: 3 sàn ghi 7,99 triệu vs. 1 sàn ghi 10,49 triệu; \emph{ASUS TUF A15 FA506NCG-HN396W}: 3 sàn ghi 32,99 triệu vs. 37,99 triệu; \emph{Lenovo Idea\allowbreak{}Pad Slim 3 83RQ002NVN}: 26,49 triệu vs. 28,99 triệu vs. 29,99 triệu). Thêm vào đó, TGDĐ chỉ hiển thị giá gạch ngang trên 37,3\% toàn sàn (59,5\% nhóm đối đầu so với 82,6\%–86,7\% ở 4 sàn còn lại). Vì thế, chỉ nhìn "\% giảm giá" không đủ cơ sở định lượng để đánh giá đắt hay rẻ.
+
+\end{itemize}
+\end{enumerate}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/image4.png}
+\caption*{\emph{Hình 5.1: So sánh phân bố tỷ lệ chiết khấu so với giá gốc gạch ngang (MSRP) trên 5 chuỗi bán lẻ công nghệ tại Việt Nam.}}
+\end{figure}
+\begin{enumerate}[resume=docx6level0]
+\item \textbf{Cơ chế khuyết dữ liệu cấu trúc theo ngành hàng (}\emph{\textbf{Category-Specific MAR}}\textbf{):}
+
+\begin{itemize}
+\item \emph{battery\_\allowbreak{}wh} khuyết 99,94\% ở Smartphone nhưng có ở 40,95\% Laptop; ngược lại \emph{battery\_\allowbreak{}mah} hiện diện ở 75,93\% Smartphone nhưng khuyết 99,45\% Laptop; \emph{gpu\_\allowbreak{}norm} chỉ khuyết 4,80\% ở Laptop nhưng khuyết 69,96\% ở Smartphone. Đây là bằng chứng định lượng bắt buộc tách đôi hoàn toàn pipeline định giá và kiểm toán cho Laptop và Smartphone.
+
+\end{itemize}
+\item \textbf{Đối lập triết lý định giá Laptop vs. Smartphone và "Ba Nghịch lý Phần cứng":}
+
+\begin{itemize}
+\item \textbf{Laptop vận hành theo logic "tài sản năng suất":} \emph{installed\_\allowbreak{}ram\_\allowbreak{}gb} dẫn dắt mạnh nhất (\ensuremath{\rho} = +0,744, trung vị giá tăng 5,12 lần từ 18,99 triệu ở 8 GB lên 97,14 triệu ở \ensuremath{\geq} 64 GB), tiếp theo là phân cấp CPU (H = 2099,48, Core i9/\allowbreak{}Ryzen 9 đắt gấp 4,60 lần Core i3), dung lượng pin Wh (\ensuremath{\rho} = +0,665) và công suất sạc W (\ensuremath{\rho} = +0,623).
+
+\item \textbf{Smartphone vận hành theo logic "bậc thang lưu trữ, màn hình \& thương hiệu":} \emph{storage\_\allowbreak{}gb} đứng đầu (\ensuremath{\rho} = +0,703, trung vị giá tăng 11,97 lần từ 3,49 triệu ở \ensuremath{\leq} 64 GB lên 41,79 triệu ở \ensuremath{\geq} 1 TB); tấm nền OLED/\allowbreak{}AMOLED (15,99 triệu) đắt gấp 4,21 lần IPS/\allowbreak{}LCD (3,80 triệu, F = 2902,99); thương hiệu tạo phân hóa sâu (H = 2335,59, trung vị Apple 25,49 triệu vs. Samsung 15,84 triệu).
+
+\item \textbf{Ba Nghịch lý Phần cứng cảnh báo người mua:} (i) \emph{Pin 5.000 m\allowbreak{}Ah} bão hòa mọi tầm giá (\ensuremath{\rho} = +0,036); (ii) \emph{Số chấm Camera MP} tương quan rất yếu (\ensuremath{\rho} = +0,179) do máy giá rẻ đua 50–108 MP; (iii) \emph{Kích thước màn hình Laptop} tương quan yếu (\ensuremath{\rho} = +0,143) vì Ultrabook/\allowbreak{}Mac\allowbreak{}Book 13–14 inch đắt ngang hoặc hơn laptop phổ thông 15,6 inch.
+
+\end{itemize}
+\end{enumerate}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/image7.png}
+\caption*{\emph{Hình 5.2: Đối lập cấu trúc nhân tố dẫn dắt giá bán giữa Laptop và Smartphone cùng các thông số marketing bão hòa.}}
+\end{figure}
+\begin{enumerate}[resume=docx6level0]
+\item \textbf{Hiệu ứng "Trôi giá theo vòng đời tồn kho" (}\emph{\textbf{Lifecycle Price Drift}}\textbf{):}
+
+\begin{itemize}
+\item Kiểm định Mann-Whitney U khẳng định nhóm hàng đang kinh doanh (\emph{in\_\allowbreak{}stock}) có giá bán cao hơn rõ rệt nhóm đã hết hàng (\emph{out\_\allowbreak{}of\_\allowbreak{}stock}): +9,50 triệu VNĐ (+39,6\%, p = 3,98 × 10\textsuperscript{-}³\textsuperscript{7}) ở Laptop và +3,30 triệu VNĐ (+50,9\%, p = 1,02 × 10\textsuperscript{-}¹\textsuperscript{7}) ở Smartphone. Do hàng ngừng bán lưu giữ mức giá xả kho của thế hệ linh kiện cũ, biến \emph{is\_\allowbreak{}out\_\allowbreak{}of\_\allowbreak{}stock} trở thành đặc trưng bắt buộc bàn giao cho phân hệ định giá.
+
+\end{itemize}
+\end{enumerate}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/image3.png}
+\caption*{\emph{Hình 5.3: So sánh phân phối giá giữa nhóm còn hàng (in\_\allowbreak{}stock) và hết hàng (out\_\allowbreak{}of\_\allowbreak{}stock) minh họa hiện tượng trôi giá tồn kho.}}
+\end{figure}
+\subsection{Kiểm toán Đa cộng tuyến (VIF) và Khuyến nghị chống rò rỉ dữ liệu}
+Toàn bộ biến số định lượng có VIF \ensuremath{\leq} 1,58 ở Laptop và tối đa 2,98 ở Smartphone (< 5,0), xác nhận không có đa cộng tuyến phá hủy mô hình tuyến tính và giải thích SHAP. Bảng kiểm toán rò rỉ dữ liệu (\emph{table\_\allowbreak{}3\_\allowbreak{}3\_\allowbreak{}data\_\allowbreak{}leakage\_\allowbreak{}audit.csv}) khuyến nghị loại bỏ tuyệt đối \emph{original\_\allowbreak{}price\_\allowbreak{}vnd} và \emph{discount\_\allowbreak{}rate} khỏi tập đầu vào X, đồng thời bổ sung \emph{is\_\allowbreak{}out\_\allowbreak{}of\_\allowbreak{}stock} và \emph{charger\_\allowbreak{}watt}.
+

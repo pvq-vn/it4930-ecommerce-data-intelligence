@@ -1,0 +1,48 @@
+\section{KIỂM TOÁN BẤT THƯỜNG DANH MỤC VÀ GIÁ BÁN (Nguyễn Tùng Dương — 20230024)}
+\subsection{Mục tiêu và Phương pháp Kiểm toán Đa tầng theo Ngành hàng}
+Trên sàn thương mại điện tử, ngoại lai thống kê có thể mang hai bản chất trái ngược: dữ liệu bẩn/\allowbreak{}sai danh mục hoặc siêu phẩm flagship hợp lệ hiếm gặp. Triển khai tại \emph{src/\allowbreak{}anomaly\_\allowbreak{}detection/\allowbreak{}detect\_\allowbreak{}price\_\allowbreak{}anomalies.py} trên toàn bộ 10.316 bản ghi (tách riêng Laptop và Smartphone), hệ thống hợp nhất 3 tầng kiểm toán không xóa dòng:
+
+\begin{enumerate}[series=docx1level0]
+\item \textbf{Tầng 1 — Quy tắc nghiệp vụ \& miền vật lý (}\emph{\textbf{Rule-based}}\textbf{ — 494 cờ):} Bắt giá dưới sàn EDA (Laptop < 3 triệu, Smartphone < 1 triệu), máy tính để bàn Apple (\emph{i\allowbreak{}Mac, Mac Studio, Mac mini, Mac Pro}) lẫn trong Laptop, màn hình ngoài miền vật lý (Laptop ngoài 10–20 inch, Smartphone ngoài 3–11 inch), ổ cứng Laptop < 32 GB và chuỗi giá tiền VNĐ lọt vào trường \emph{network\_\allowbreak{}type\_\allowbreak{}norm}.
+
+\item \textbf{Tầng 2 — Khoảng tứ phân vị thang Log (}\emph{\textbf{Log-Price IQR}}\textbf{ — 156 cờ):} Tính trên \emph{ln(Giá bán)} phân nhóm theo cặp \emph{(ngành hàng, thương hiệu)} đối với hãng có \ensuremath{\geq} 20 mẫu hợp lệ, gắn cờ mức \emph{review} (1,5 × IQR) và \emph{extreme} (3,0 × IQR).
+
+\item \textbf{Tầng 3 — Rừng cô lập đa biến (}\emph{\textbf{Isolation Forest}}\textbf{ — 172 cờ):} Chạy 300 cây (\emph{contamination = 0,02, random\_\allowbreak{}state = 42}) trên không gian giá log kết hợp cấu hình và tần suất danh mục để phát hiện các ca lệch tương quan cấu hình–giá.
+
+\end{enumerate}
+\subsection{Phân loại Ngữ nghĩa 4 Nhóm Hành động Quản trị}
+Hợp nhất cả 3 tầng gắn cờ 715 bản ghi (6,93\%, gồm 106 mức \emph{extreme}, 609 mức \emph{review}, 102 bản ghi đồng thuận \ensuremath{\geq} 2 phương pháp) và phân rã tường minh thành 4 nhóm hành động thay vì xóa mù dữ liệu:
+
+
+% Table 10 from DOCX
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.26496\linewidth-2\tabcolsep-1.20000\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.08974\linewidth-2\tabcolsep-1.20000\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10684\linewidth-2\tabcolsep-1.20000\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.27350\linewidth-2\tabcolsep-1.20000\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.26496\linewidth-2\tabcolsep-1.20000\arrayrulewidth-0.1pt\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Nhóm bản chất (anomaly\_\allowbreak{}type) & \bfseries Số bản ghi & \bfseries Tỷ trọng /\allowbreak{} 715 cờ & \bfseries Khuyến nghị hành động (recommended\_\allowbreak{}action) & \bfseries Ví dụ thực tế điển hình \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Nhóm bản chất (anomaly\_\allowbreak{}type) & \bfseries Số bản ghi & \bfseries Tỷ trọng /\allowbreak{} 715 cờ & \bfseries Khuyến nghị hành động (recommended\_\allowbreak{}action) & \bfseries Ví dụ thực tế điển hình \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+\emph{\textbf{low\_\allowbreak{}price\_\allowbreak{}or\_\allowbreak{}category\_\allowbreak{}noise}} & \textbf{401} & 56,08\% & \emph{filter\_\allowbreak{}before\_\allowbreak{}modeling} (Lọc khỏi định giá /\allowbreak{} chuyển danh mục) & Điện thoại 2G dưới 1 triệu, phụ kiện, i\allowbreak{}Mac /\allowbreak{} Mac mini lẫn Laptop \\ \hline
+\rowcolor{tablerow}
+\emph{\textbf{spec\_\allowbreak{}price\_\allowbreak{}mismatch\_\allowbreak{}review}} & \textbf{156} & 21,82\% & \emph{sensitivity\_\allowbreak{}check} (Rà soát giá khuyến mãi /\allowbreak{} biến thể đặc biệt) & Cấu hình phổ thông nhưng lưu giá mở bán cao hoặc xả kho sâu \\ \hline
+\emph{\textbf{hardware\_\allowbreak{}spec\_\allowbreak{}error}} & \textbf{93} & 13,01\% & \emph{verify\_\allowbreak{}or\_\allowbreak{}correct\_\allowbreak{}specs} (Chuẩn hóa lại thông số từ tiêu đề) & Parse nhầm 300 nits thành màn 300 inch, mạng chứa chuỗi VNĐ \\ \hline
+\rowcolor{tablerow}
+\emph{\textbf{rare\_\allowbreak{}valid\_\allowbreak{}flagship}} & \textbf{65} & 9,09\% & \emph{keep\_\allowbreak{}with\_\allowbreak{}log\_\allowbreak{}transform} (Bắt buộc giữ lại kèm biến đổi log) & Siêu phẩm thật RAM \ensuremath{\geq} 32 GB, SSD \ensuremath{\geq} 1 TB, RTX 4080/\allowbreak{}4090 \\ \hline
+\textbf{Bình thường (}\emph{\textbf{none}}\textbf{)} & \textbf{9.601} & — & \emph{none} (Không cần can thiệp) & Sản phẩm thuộc miền giá – cấu hình bình thường \\ \hline
+\end{longtable}
+\endgroup
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/image6.png}
+\caption*{\emph{Hình 9.1: Phân bố ln(giá bán) theo RAM lắp đặt cho thấy sự tách bạch giữa nhóm lỗi dưới sàn và cụm siêu phẩm flagship hợp lệ ở góc trên phải.}}
+\end{figure}
+\subsection{Phối hợp Kiểm định Độ nhạy với Phân hệ Định giá \& Thẩm định}
+Bằng chứng thực nghiệm tại thí nghiệm S5b (Phần 10) xác nhận: nếu xóa cơ học toàn bộ 715 dòng gắn cờ mà không tách nhãn \emph{rare\_\allowbreak{}valid\_\allowbreak{}flagship}, tập huấn luyện Smartphone sẽ mất 10/\allowbreak{}13 mẫu siêu phẩm \ensuremath{\geq} 80 triệu, khiến sai số định giá phân khúc cao cấp tăng gấp đôi.
+

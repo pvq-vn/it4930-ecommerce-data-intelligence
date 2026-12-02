@@ -1,0 +1,60 @@
+\section{THU THẬP DỮ LIỆU ĐA NGUỒN BẤT BIẾN (Phạm Văn Quyết — 202416331)}
+\subsection{Mục tiêu, Phạm vi và Vai trò trong quy trình Khoa học Dữ liệu}
+Phân hệ Thu thập dữ liệu thực hiện hai nhiệm vụ nền tảng: (i) cùng nhóm định hình bài toán nghiệp vụ Khoa học Dữ liệu cho thị trường bán lẻ công nghệ Việt Nam; và (ii) xây dựng hệ thống Web Crawling \& Data Acquisition thu thập đầy đủ dữ liệu sản phẩm và đánh giá khách hàng cho hai danh mục Laptop và Smartphone trên đủ 5 nguồn dữ liệu (\emph{Cellphone\allowbreak{}S, Thế Giới Di Động, FPT Shop, Hoàng Hà Mobile, Viettel Store}). Tầng thu thập chỉ bảo toàn nguyên bản dữ liệu thô (hậu tố \emph{\_\allowbreak{}raw}), tuyệt đối không ép kiểu hay sửa đổi giá trị gốc nhằm bảo đảm tính truy nguyên.
+
+\subsection{Kiến trúc hệ thống thu thập thích ứng theo từng nguồn}
+Hệ thống được xây dựng bằng Python và \emph{Scrapy}, điều phối tập trung qua \emph{crawler/\allowbreak{}run\_\allowbreak{}crawler.py} (\emph{SOURCE\_\allowbreak{}REGISTRY}) với mô hình \emph{base\_\allowbreak{}spider} dùng chung và các spider chuyên biệt thích ứng từng kiến trúc website:
+
+\begin{itemize}
+\item \textbf{Cellphone\allowbreak{}S:} Khai thác API \emph{Graph\allowbreak{}QL} cho cả danh mục lẫn đánh giá; xử lý tường minh cây quan hệ giữa sản phẩm cha và các biến thể màu sắc/\allowbreak{}cấu hình con.
+
+\item \textbf{Thế Giới Di Động (TGDĐ):} Kết hợp API phân trang danh mục, trang chi tiết thông số kỹ thuật và API đánh giá riêng.
+
+\item \textbf{FPT Shop:} Khai thác API tìm kiếm/\allowbreak{}danh mục kết hợp trang chi tiết và cấu trúc \emph{JSON-LD}.
+
+\item \textbf{Viettel Store:} Truy vấn các endpoint \emph{AJAX} danh mục kết hợp phân tích DOM HTML cho thông số và bình luận.
+
+\item \textbf{Hoàng Hà Mobile:} Phân tích HTML \emph{SSR} kết hợp \emph{JSON-LD}, thiết kế bộ lọc ngữ nghĩa giá chuyên biệt tách đúng giá bán thẳng khỏi giá hội viên (\emph{Member}), giá trả góp hoặc giá phụ kiện mua kèm.
+
+\end{itemize}
+\subsection{Hợp đồng Dữ liệu Thô và Cơ chế Đảm bảo An toàn}
+Mọi bản ghi đều được chuẩn hóa theo hai hợp đồng bất biến lưu dưới dạng JSON Lines (\emph{.jsonl}) kèm toàn bộ \emph{raw\_\allowbreak{}payload}: Product Raw Contract (25 trường) và Review Raw Contract (19 trường) (gồm \emph{source, category, product\_\allowbreak{}id\_\allowbreak{}raw, product\_\allowbreak{}name\_\allowbreak{}raw, product\_\allowbreak{}url\_\allowbreak{}raw, variant\_\allowbreak{}sku\_\allowbreak{}raw, price\_\allowbreak{}raw, original\_\allowbreak{}price\_\allowbreak{}raw, brand\_\allowbreak{}raw, rating\_\allowbreak{}raw, review\_\allowbreak{}count\_\allowbreak{}raw, attributes\_\allowbreak{}raw, raw\_\allowbreak{}payload}, ...). Hệ thống tích hợp 5 lớp bảo vệ: \emph{Pagination guard} chống vòng lặp vô hạn, \emph{Deduplication guard} loại request/\allowbreak{}item trùng, \emph{Auto\allowbreak{}Throttle \& Retry}, \emph{Runner\allowbreak{}Lock} ngăn ghi đè đồng thời và \emph{Immutable Snapshot} (bắt buộc truyền tường minh tham số \emph{source} khi sinh đường dẫn snapshot).
+
+\subsection{Kết quả thu thập và Phát hiện rút ra ngay từ tầng Raw}
+Toàn bộ tệp thu thập đạt 100\% PASS kiểm định hợp đồng (25/\allowbreak{}25 trường sản phẩm và 19/\allowbreak{}19 trường đánh giá):
+
+
+% Table 3 from DOCX
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.15812\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11538\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13675\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11538\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10684\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11538\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13248\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11966\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Nguồn bán lẻ & \bfseries Laptop (Listings) & \bfseries Smartphone (Listings) & \bfseries Tổng Listings & \bfseries Tỷ trọng & \bfseries Laptop (Reviews) & \bfseries Smartphone (Reviews) & \bfseries Tổng Reviews \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Nguồn bán lẻ & \bfseries Laptop (Listings) & \bfseries Smartphone (Listings) & \bfseries Tổng Listings & \bfseries Tỷ trọng & \bfseries Laptop (Reviews) & \bfseries Smartphone (Reviews) & \bfseries Tổng Reviews \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+\textbf{Cellphone\allowbreak{}S} & 3.912 & 3.935 & \textbf{7.847} & 76,07\% & 1.898 & 9.296 & \textbf{11.194} \\ \hline
+\rowcolor{tablerow}
+\textbf{Thế Giới Di Động} & 490 & 707 & \textbf{1.197} & 11,60\% & 99 & 2.329 & \textbf{2.428} \\ \hline
+\textbf{FPT Shop} & 356 & 464 & \textbf{820} & 7,95\% & 602 & 1.092 & \textbf{1.694} \\ \hline
+\rowcolor{tablerow}
+\textbf{Hoàng Hà Mobile} & 93 & 192 & \textbf{285} & 2,76\% & 0 & 0 & \textbf{0} \\ \hline
+\textbf{Viettel Store} & 23 & 144 & \textbf{167} & 1,62\% & 63 & 426 & \textbf{489} \\ \hline
+\rowcolor{tablerow}
+\textbf{Tổng 5 sàn} & \textbf{4.874} & \textbf{5.442} & \textbf{10.316} & \textbf{100,00\%} & \textbf{2.662} & \textbf{13.143} & \textbf{15.805} \\ \hline
+\end{longtable}
+\endgroup
+\textbf{Phát hiện quan trọng bàn giao cho hạ nguồn:}
+
+\begin{itemize}
+\item \textbf{Giải mã tỷ trọng 76,07\% của Cellphone\allowbreak{}S:} Không phản ánh quy mô cửa hàng lớn gấp 7 lần TGDĐ, mà do kiến trúc quản lý danh mục web: Cellphone\allowbreak{}S tách URL riêng theo từng màu sắc/\allowbreak{}cấu hình và giữ lại trang sản phẩm đã hết kho để duy trì SEO, trong khi TGDĐ và FPT Shop gộp biến thể và ẩn nhanh mẫu ngừng kinh doanh.
+
+\item \textbf{Bất đối xứng dữ liệu đánh giá:} Smartphone thu hút lượng bình luận gấp gần 5 lần Laptop (13.143 so với 2.662); Hoàng Hà Mobile không công khai API review văn bản (0 review) còn Viettel Store có 489 bản ghi chỉ lưu sao metadata — đặt nền tảng thiết kế cơ chế xử lý \emph{Cold-Start} ở Phần 8.
+
+\end{itemize}

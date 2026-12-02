@@ -1,0 +1,55 @@
+\section{KHẢO SÁT CÔNG TRÌNH KHOA HỌC, BỘ DỮ LIỆU VÀ GIẢI PHÁP KỸ THUẬT}
+\subsection{Cơ sở lý thuyết và Các công trình khoa học liên quan}
+\begin{enumerate}[series=docx11level0]
+\item \textbf{Lý thuyết Định giá Hưởng lạc (}\emph{\textbf{Hedonic Price Theory}}\textbf{ — Rosen, 1974):} Nền tảng kinh tế lượng chứng minh giá trị của hàng hóa công nghệ dị biệt được cấu thành từ tổng giá ẩn của các thuộc tính cấu thành (vi xử lý, bộ nhớ, màn hình, thương hiệu). Đây là cơ sở học thuật để dự án định vị mô hình hồi quy như một công cụ thẩm định giá trị cấu hình tham chiếu thay vì dự báo chuỗi thời gian.
+
+\item \textbf{Quản trị Chất lượng Dữ liệu 6 Chiều (Wang \& Strong, 1996):} Đánh giá dữ liệu theo \emph{Tính đầy đủ, Tính chính xác, Tính nhất quán, Tính hợp lệ, Tính duy nhất} và \emph{Khả năng truy nguyên} — trực tiếp dẫn dắt thiết kế kho 5 tầng \emph{flag-don't-drop} và hệ thống kiểm toán bất thường đa tầng.
+
+\item \textbf{Phân tích đồ thị hai phía và phát hiện cộng đồng Louvain (Blondel et al., 2008):} Biểu diễn quan hệ nhà bán lẻ – sản phẩm và xây dựng đồ thị tương đồng sản phẩm dựa trên giá và hiệu năng. Thuật toán Louvain phân hoạch đồ thị thông qua tối ưu Modularity~\cite{blondel2008,newman2006}, tạo cơ sở xác định các phân khúc thị trường. Hệ số Jaccard đo mức trùng lặp danh mục giữa các nhà bán lẻ. Mức quan tâm và độ phủ danh mục được kết hợp để nhận diện cơ hội kinh doanh.
+
+\item \textbf{Mô hình Ngôn ngữ Tiếng Việt Pho\allowbreak{}BERT (Nguyen \& Nguyen, 2020) \& LDA (Blei et al., 2003):} Vượt qua hạn chế của từ điển cảm xúc tĩnh trước ngôn ngữ bình luận thương mại điện tử giàu từ lóng, viết tắt và phủ định tiếng Việt.
+
+\item \textbf{Isolation Forest (Liu et al., 2008) \& Giải thích Cộng tính Tree\allowbreak{}SHAP (Lundberg \& Lee, 2017):} Cô lập các tổ hợp cấu hình–giá bất thường mà không đòi hỏi giả định phân phối chuẩn đa biến, đồng thời quy đổi minh bạch đóng góp của từng đặc trưng về đơn vị tiền tệ VNĐ.
+
+\end{enumerate}
+\subsection{Khảo sát bộ dữ liệu công khai và Động lực tự thu thập dữ liệu Việt Nam}
+Các bộ dữ liệu công khai phổ biến như \emph{Kaggle Laptop Price Dataset} (\textasciitilde{}1.300 mẫu) hay \emph{Amazon Electronics Reviews} tồn tại hai rào cản nghiêm trọng:
+
+\begin{enumerate}[series=docx14level0]
+\item \textbf{Lạc hậu thế hệ phần cứng:} Chủ yếu ghi nhận cấu hình giai đoạn 2018–2021 (Intel Gen 8–10, ổ HDD, RAM 4–8 GB), thiếu vắng các nền tảng hiện hành như Apple Silicon M-series, Intel Core Ultra, Snapdragon 8 Gen 3 hay Apple A18/\allowbreak{}A19/\allowbreak{}A20.
+
+\item \textbf{Lệch miền thị trường (}\emph{\textbf{Market Domain Shift}}\textbf{):} Giá niêm yết USD/\allowbreak{}EUR không phản ánh thuế, bảo hành chính hãng VN/\allowbreak{}A, mặt bằng giá đề xuất MSRP và ngôn ngữ đánh giá tiếng Việt của 5 chuỗi bán lẻ nội địa. Vì vậy, việc tự xây dựng hệ thống thu thập dữ liệu thực địa tại Việt Nam là bắt buộc.
+
+\end{enumerate}
+\Needspace{5\baselineskip}
+\subsection{Tổng quan lựa chọn công cụ và giải pháp theo 8 phân hệ KHDL}
+
+% Table 2 from DOCX
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.22222\linewidth-2\tabcolsep-1.33333\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.42308\linewidth-2\tabcolsep-1.33333\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.35470\linewidth-2\tabcolsep-1.33333\arrayrulewidth-0.1pt\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Khâu trong quy trình KHDL & \bfseries Công cụ \& Giải pháp kỹ thuật lựa chọn & \bfseries Lý do lựa chọn phù hợp thực tế \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Khâu trong quy trình KHDL & \bfseries Công cụ \& Giải pháp kỹ thuật lựa chọn & \bfseries Lý do lựa chọn phù hợp thực tế \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+1. Phân tích nghiệp vụ \& Thu thập & Python \emph{Scrapy}, khai thác linh hoạt Graph\allowbreak{}QL /\allowbreak{} REST API /\allowbreak{} JSON-LD /\allowbreak{} SSR HTML, \emph{JSONL} bất biến, \emph{Runner\allowbreak{}Lock} & Thích ứng 5 kiến trúc web khác nhau nhưng bảo đảm một hợp đồng dữ liệu thô thống nhất và truy vết 100\%. \\ \hline
+\rowcolor{tablerow}
+2. Quản trị \& Tích hợp dữ liệu & Pipeline 5 tầng (\emph{raw \ensuremath{\rightarrow} staging \ensuremath{\rightarrow} silver\_\allowbreak{}v2 \ensuremath{\rightarrow} gold\_\allowbreak{}v2 \ensuremath{\rightarrow} processed}), Star Schema 5 bảng, 14 Quality Gates & Bảo toàn 100\% dòng gốc (\emph{flag-don't-drop}), tránh điền khuyết mù quáng và ngăn nhân bản dòng khi nối review. \\ \hline
+3. Khám phá \& Kiểm định (EDA) & \emph{Pandas}, \emph{Sci\allowbreak{}Py}, \emph{Seaborn/\allowbreak{}Matplotlib}, biến đổi logarithm, Spearman \ensuremath{\rho}, Kruskal-Wallis H, Mann-Whitney U, VIF & Phân phối giá lệch phải rất mạnh (Skewness tới +7,38), đòi hỏi thống kê phi tham số và thang log. \\ \hline
+\rowcolor{tablerow}
+4. Đồ thị thị trường và khai phá cơ hội kinh doanh &  \emph{Network\allowbreak{}X}, Jaccard, Louvain, chuẩn hóa phân vị và xếp hạng đa tiêu chí & Đồng nhất sản phẩm liên sàn, phân khúc theo giá và hiệu năng, xác định khoảng trống danh mục và đề xuất cấu hình cho nhà bán lẻ. \\ \hline
+5. Khai phá Văn bản (NLP) & Tiền xử lý tiếng Việt 7 bước (79 quy tắc teencode + 26 cụm đa nghĩa), \emph{TF-IDF} đối sánh \emph{Pho\allowbreak{}BERT}, \emph{LDA}, \emph{ABSA} & Giải mã điểm đau kỹ thuật sau 84,79\% đánh giá 5 sao và xử lý an toàn 73,10\% sản phẩm Cold-Start. \\ \hline
+\rowcolor{tablerow}
+6. Kiểm toán Bất thường & Tổ hợp 3 tầng: Rule-based miền vật lý + \emph{Log-IQR} theo hãng + \emph{Isolation Forest} (300 cây), tách 4 \emph{anomaly\_\allowbreak{}type} & Phân tách rạch ròi lỗi dữ liệu/\allowbreak{}phụ kiện khỏi 65 siêu phẩm flagship hợp lệ để không xóa nhầm dữ liệu quý. \\ \hline
+7. Mô hình Định giá Hợp lý & \emph{Hardware\allowbreak{}Feature\allowbreak{}Engineer} không rò rỉ, biến đổi mục tiêu \emph{ln(1 + Giá)}, \emph{Group\allowbreak{}Shuffle\allowbreak{}Split}, \emph{Ridge/\allowbreak{}RF/\allowbreak{}Light\allowbreak{}GBM} & Xây dựng thước đo Fair-Value độc lập cho Laptop và Smartphone với 4 chốt chặn chống rò rỉ dữ liệu. \\ \hline
+\rowcolor{tablerow}
+8. Thẩm định, XAI \& Ứng dụng & Đánh giá 3 chiều (Accuracy–Efficiency–Robustness), Ablation S1–S5, \emph{Tree\allowbreak{}SHAP} VNĐ, \emph{Streamlit} 5 Tab (Sáng/\allowbreak{}Tối), \emph{pytest} & Hợp nhất trọn vẹn tri thức 7 phân hệ thượng nguồn thành công cụ quyết định trực quan cho B2C/\allowbreak{}B2B, kiểm chứng bằng 317 test tự động. \\ \hline
+\end{longtable}
+\endgroup

@@ -1,0 +1,101 @@
+\section{THẨM ĐỊNH ĐỘC LẬP, GIẢI THÍCH MÔ HÌNH (XAI) VÀ ỨNG DỤNG 5 TAB (Lê Trần Anh — 202416112)}
+\subsection{Giao thức Đánh giá Độc lập 3 Chiều}
+Phân hệ Thẩm định \& Ứng dụng (\emph{src/\allowbreak{}evaluation\_\allowbreak{}demo/\allowbreak{}}) đánh giá toàn diện 6 mô hình định giá trên 1.629 mẫu kiểm thử độc lập (819 Laptop + 810 Smartphone) theo 3 chiều chuẩn khoa học dữ liệu (\emph{Bảng 10.1}):
+
+\begin{itemize}
+\item \textbf{Accuracy (Độ chính xác):} Light\allowbreak{}GBM dẫn đầu toàn diện (Laptop MAE = 3,489 triệu, Md\allowbreak{}APE = 7,92\%, R² = 0,9125; Smartphone MAE = 1,864 triệu, Md\allowbreak{}APE = 10,99\%, R² = 0,9587).
+
+\item \textbf{Efficiency (Hiệu năng vận hành):} Dung lượng mô hình Light\allowbreak{}GBM rất gọn nhẹ (2,55 MB Laptop và 1,99 MB Smartphone — nhỏ hơn 16–19 lần so với Random Forest 49,48 MB /\allowbreak{} 32,19 MB) với độ trễ suy luận trung bình chỉ \textasciitilde{}32–38 ms/\allowbreak{}mẫu, tối ưu cho ứng dụng tương tác thời gian thực.
+
+\item \textbf{Robustness (Độ bền vững khi khuyết dữ liệu):} Khi che ngẫu nhiên 20\% giá trị RAM và 20\% dung lượng bộ nhớ trên tập kiểm thử, MAE của Ridge tăng ít nhất (+13,50\% Laptop /\allowbreak{} +17,31\% Smartphone), còn Light\allowbreak{}GBM tăng +29,60\% Laptop /\allowbreak{} +18,84\% Smartphone — khẳng định tầm quan trọng của bước bóc tách thông số đầy đủ ở tầng chuẩn hóa và kiểm soát đầu vào tại ứng dụng Demo.
+
+\end{itemize}
+\subsection{Thực nghiệm Ablation (S1–S4) và Phân tích Độ nhạy Lọc ngoại lai (S5a vs. S5b)}
+Giữ cố định bộ siêu tham số chuẩn (200 cây, \emph{seed = 42}) và cùng một tập kiểm thử để đo lường minh bạch giá trị gia tăng của từng giai đoạn tích hợp (kết quả với Light\allowbreak{}GBM):
+
+
+% Table 11 from DOCX
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.07692\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.23932\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13248\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09829\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13248\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09829\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.22222\linewidth-2\tabcolsep-1.14286\arrayrulewidth-0.1pt\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Bước & \bfseries Cấu hình tích hợp đặc trưng \& dữ liệu & \bfseries Laptop MAE (VNĐ) & \bfseries Laptop R² & \bfseries Smartphone MAE (VNĐ) & \bfseries Phone R² & \bfseries Nhận xét định lượng \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Bước & \bfseries Cấu hình tích hợp đặc trưng \& dữ liệu & \bfseries Laptop MAE (VNĐ) & \bfseries Laptop R² & \bfseries Smartphone MAE (VNĐ) & \bfseries Phone R² & \bfseries Nhận xét định lượng \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+\textbf{S1} & Mốc cơ sở (cấu hình phần cứng thuần) & 4.064.379 & 0,8692 & 2.468.931 & 0,8133 & Mốc đối chiếu chuẩn trước tích hợp \\ \hline
+\rowcolor{tablerow}
+\textbf{S2} & S1 + Đặc trưng EDA (\emph{is\_\allowbreak{}out\_\allowbreak{}of\_\allowbreak{}stock, charger\_\allowbreak{}watt}) & 3.946.469 & 0,8762 & 2.518.896 & 0,8070 & Giảm 2,90\% MAE Laptop; S2A (bỏ \emph{charger\_\allowbreak{}watt}) tốt hơn cho Phone \\ \hline
+\textbf{S3} & S2A + Điểm chuẩn CPU/\allowbreak{}GPU \& độ phủ sàn (price-free) & \textbf{3.716.715} & 0,8874 & 2.468.912 & 0,8077 & \textbf{Giảm mạnh \ensuremath{-}8,76\% MAE Laptop} so với S2A (4,074M \ensuremath{\rightarrow} 3,717M) \\ \hline
+\rowcolor{tablerow}
+\textbf{S4} & S3 + Đặc trưng Review NLP Pho\allowbreak{}BERT \& ABSA & 3.725.638 & \textbf{0,8904} & \textbf{2.398.084} & \textbf{0,8417} & \textbf{Giảm MAE cả 3 mô hình Smartphone} và 6/\allowbreak{}6 mô hình ở nhóm có review \\ \hline
+\textbf{S5a} & S4 + Lọc chọn lọc cờ \emph{extreme} trên Train & 3.743.383 & 0,8967 & 2.482.899 & 0,8299 & Tác động nhẹ (+0,48\% Laptop /\allowbreak{} +3,54\% Phone) \\ \hline
+\rowcolor{tablerow}
+\textbf{S5b} & S4 + Xóa mù toàn bộ \emph{combined\_\allowbreak{}flag} trên Train & 3.727.425 & 0,8737 & 2.683.557 & 0,7435 & \textbf{Xấu đi +11,90\% MAE Smartphone} do mất 10/\allowbreak{}13 mẫu flagship \ensuremath{\geq} 80 triệu \\ \hline
+\end{longtable}
+\endgroup
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/image5.png}
+\caption*{\emph{Hình 10.1: Diễn biến sai số MAE qua các giai đoạn Ablation S1–S4 và mức độ suy giảm khi lọc cờ bất thường (S5a so với S5b).}}
+\end{figure}
+\subsection{Phân tích Sai số Đa lát cắt (Sliced Error Analysis)}
+Chẩn đoán trên 5 lát cắt nghiệp vụ (\emph{Bảng 10.3 \ensuremath{\rightarrow} Bảng 10.7}) cho thấy:
+
+\begin{itemize}
+\item \textbf{Theo phân khúc giá:} Ở phân khúc phổ thông < 10 triệu (443 mẫu test Smartphone), Light\allowbreak{}GBM đạt MAE chỉ 0,934 triệu VNĐ — rất sát thực tế mua sắm đại chúng.
+
+\item \textbf{Theo độ phủ liên sàn:} Với các cấu hình xuất hiện trên nhiều nhà bán lẻ (167 mẫu), MAE giảm còn 1,298 triệu VNĐ so với 1,858 triệu VNĐ ở các mẫu độc quyền một sàn.
+
+\item \textbf{Kiểm toán Top-20 ca lệch lớn nhất:} Các sai số lớn nhất rơi vào các mẫu siêu đặc biệt/\allowbreak{}màn hình kép rất hiếm (như \emph{ASUS ROG Zephyrus DUO 16 GX651AX} niêm yết 199,99 triệu vs. giá trị cấu hình 125,17 triệu) và đều đã được hệ thống kiểm toán bất thường gắn cờ cảnh báo rà soát.
+
+\end{itemize}
+\subsection{Giải thích Mô hình (Tree\allowbreak{}SHAP quy đổi VNĐ) và Kiểm định Đơn điệu}
+Sử dụng \emph{Tree\allowbreak{}Explainer} (\emph{explainability.py}) biểu diễn đóng góp đặc trưng ở cả hai cấp độ Toàn cục và Cục bộ, đồng thời quy đổi giá trị SHAP từ không gian \emph{ln(1 + Giá)} sang đơn vị triệu VNĐ bảo toàn tuyệt đối tính cộng tính (Mức nền + \ensuremath{\sum} \ensuremath{\Delta}VNĐ(j) = Giá hợp lý):
+
+\begin{itemize}
+\item \textbf{Laptop:} Vi xử lý (\emph{cpu\_\allowbreak{}model}), tương tác \emph{RAM × Storage}, card đồ họa (\emph{gpu\_\allowbreak{}model}), phân cấp CPU và điểm chuẩn GPU dẫn dắt giá bán — khớp hoàn toàn kết luận EDA Phần 5.
+
+\item \textbf{Smartphone:} Vi xử lý So\allowbreak{}C (\emph{cpu\_\allowbreak{}model}), dung lượng bộ nhớ (\emph{storage\_\allowbreak{}gb}), thương hiệu (\emph{brand}), công nghệ màn hình OLED và điểm benchmark So\allowbreak{}C là các trụ cột định giá.
+
+\item \textbf{Kiểm định đơn điệu \& biên ngoại suy:} Nâng bậc thang RAM/\allowbreak{}Bộ nhớ chứng minh các mô hình cây giữ hành vi tăng đơn điệu hợp lý trong miền thực tế, đồng thời phát hiện mô hình tuyến tính Ridge vọt lên 1,81 tỷ VNĐ nếu ép giả lập 64 GB RAM cho Smartphone (ngoài miền tối đa 24 GB) — từ đó ứng dụng khóa trần vật lý và bật cảnh báo ngoại suy an toàn.
+
+\end{itemize}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/image9.png}
+\caption*{\emph{Hình 10.2: Biểu đồ Tree\allowbreak{}SHAP toàn cục xác định các nhân tố phần cứng chi phối giá bán Laptop.}}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/image11.png}
+\caption*{\emph{Hình 10.3: Biểu đồ Tree\allowbreak{}SHAP toàn cục xác định các nhân tố chi phối giá bán Smartphone.}}
+\end{figure}
+\subsection{Kiến trúc Ứng dụng Hỗ trợ Quyết định 5 Tab (Streamlit) và Kiểm thử Tự động}
+Ứng dụng web tương tác (\emph{src/\allowbreak{}evaluation\_\allowbreak{}demo/\allowbreak{}app.py}, hỗ trợ bởi \emph{market\_\allowbreak{}data.py}, \emph{demo\_\allowbreak{}data.py} và trình vẽ đa nền tảng \emph{plot\_\allowbreak{}figures.py}) hợp nhất trọn vẹn tri thức của cả 8 phân hệ thành 5 Tab nghiệp vụ, tích hợp nút chuyển đổi nhanh Sáng /\allowbreak{} Tối (Light /\allowbreak{} Dark Mode) ngay trên thanh tiêu đề cùng chủ đề kép trong \emph{.streamlit/\allowbreak{}config.toml}:
+
+\begin{enumerate}[series=docx8level0]
+\item \textbf{Tab 1 — Tổng quan \& Quy luật giá:} 4 nhóm chỉ số KPI kiểm toán toàn thị trường và đầy đủ 15 biểu đồ EDA 300 DPI kèm khung kể chuyện 3 bước (\emph{Câu hỏi nghiệp vụ \ensuremath{\rightarrow} Phát hiện định lượng \ensuremath{\rightarrow} Quyết định hành động}).
+
+\item \textbf{Tab 2 — Cạnh tranh đa sàn \& Review:} Bảng vị thế giá 5 sàn, ma trận Jaccard, 63 phân khúc Louvain, bộ lọc cơ hội theo phân tích V2, đồ thị hai phía tương tác Py\allowbreak{}Vis HTML và bảng đối chiếu Pho\allowbreak{}BERT /\allowbreak{} LDA /\allowbreak{} ABSA. Số 94 thuộc bộ phát hiện khoảng trống legacy (schema 1), không phải tổng cơ hội V2; snapshot hiện tại cho Viettel có 3 khoảng trống laptop và 1 khoảng trống điện thoại đủ điều kiện.
+
+\item \textbf{Tab 3 — Thẩm định giá hợp lý:} Gồm Chế độ 1 (Mặc định — B2C \& B2B) chọn trực tiếp 1 trong 8.132 SKU thực tế trên 5 sàn để thẩm định Giá bán vs. Giá hợp lý kèm SHAP VNĐ, cờ kiểm toán bất thường, cảm xúc review và 5 máy tương đương; cùng Chế độ 2 (B2B) mô phỏng định giá SKU mới tích hợp khóa tương thích phần cứng theo tầng (\emph{build\_\allowbreak{}compatibility\_\allowbreak{}options}).
+
+\item \textbf{Tab 4 — Kiểm toán bất thường:} Phân rã 4 nhóm \emph{anomaly\_\allowbreak{}type}, biểu đồ \emph{ln(giá)} theo RAM và bảng tra cứu toàn bộ 10.316 bản ghi.
+
+\item \textbf{Tab 5 — Đánh giá mô hình \& XAI:} Benchmark 3 chiều, Ablation S1–S5, phân tích sai số lát cắt, Top-20 ca lệch lớn nhất, biểu đồ Tree\allowbreak{}SHAP toàn cục và kiểm định tính đơn điệu.
+
+\end{enumerate}
+Toàn bộ kho mã nguồn đạt 317/\allowbreak{}317 kiểm thử tự động (\emph{pytest}) PASS, bao phủ đầy đủ cả 8 phân hệ (kiểm tra hợp đồng dữ liệu, chuẩn hóa Silver/\allowbreak{}Gold, chống rò rỉ dữ liệu, đối sánh chip Apple, cộng tính SHAP VNĐ, khóa tương thích phần cứng, chuyển đổi Sáng/\allowbreak{}Tối và kết xuất không lỗi cả 5 tab trên \emph{App\allowbreak{}Test}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/image10.png}
+\caption*{\emph{Hình 10.4: Phân rã Tree\allowbreak{}SHAP cục bộ quy đổi sang triệu VNĐ cho 3 phân khúc tiêu biểu (Phổ thông, Trung cấp, Cao cấp), minh họa trực tiếp cơ chế giải thích cộng tính trên ứng dụng 5 Tab.}}
+\end{figure}

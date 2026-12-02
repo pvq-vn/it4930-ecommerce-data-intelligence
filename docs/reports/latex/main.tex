@@ -1,0 +1,75 @@
+% !LW recipe = latexmk (XeLaTeX)
+% Source: ../Báo cáo đồ án môn học IT4930.docx
+\documentclass[12pt,a4paper]{article}
+\usepackage{fix-cm}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\usepackage[vietnamese]{babel}
+\usepackage[left=28mm,right=22mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,float,caption}
+\usepackage{tikz}
+\usepackage[table]{xcolor}
+\usepackage{longtable,array,ragged2e,pdflscape}
+\usepackage{enumitem,setspace,titlesec}
+\usepackage{needspace}
+\usepackage{cite}
+\usepackage[unicode,hidelinks]{hyperref}
+\pdfstringdefDisableCommands{\def\allowbreak{}\def\ensuremath#1{#1}\def\rightarrow{→}}
+\hypersetup{pdftitle={Báo cáo đồ án IT4930 — Nhóm 12},pdfauthor={Nhóm 12}}
+\definecolor{tablehead}{HTML}{E2E8EE}
+\definecolor{tablerow}{HTML}{F5F7F9}
+\arrayrulecolor{gray!55}
+\setstretch{1.18}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{leftmargin=1.5em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{0pt}{14pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\captionsetup{font=small,justification=centering,skip=7pt}
+\setcounter{tocdepth}{2}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{sections/00_bia.tex}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\input{sections/00_thanh_vien.tex}
+\clearpage
+\begingroup
+\small\setstretch{1}\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+\clearpage
+\input{sections/01_nghiep_vu.tex}
+\clearpage
+\input{sections/02_co_so_ly_thuyet.tex}
+\clearpage
+\input{sections/03_thu_thap_du_lieu.tex}
+\clearpage
+\input{sections/04_quan_tri_du_lieu.tex}
+\clearpage
+\input{sections/05_eda.tex}
+\clearpage
+\input{sections/06_do_thi_thi_truong.tex}
+\clearpage
+\input{sections/07_dinh_gia_hop_ly.tex}
+\clearpage
+\input{sections/08_nlp.tex}
+\clearpage
+\input{sections/09_bat_thuong.tex}
+\clearpage
+\input{sections/10_tham_dinh_ung_dung.tex}
+\clearpage
+\input{sections/11_ket_luan.tex}
+\clearpage
+\input{sections/12_tai_lieu_tham_khao.tex}
+\end{document}

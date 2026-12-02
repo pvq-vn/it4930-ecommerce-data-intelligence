@@ -1,0 +1,77 @@
+\section{QUẢN TRỊ CHẤT LƯỢNG, TÍCH HỢP VÀ CHUẨN HÓA DỮ LIỆU ĐA TẦNG (Hà Đức Anh — 20235001)}
+\subsection{Mục tiêu và Thách thức dữ liệu thực tế}
+Nhận bàn giao 10.316 bản ghi sản phẩm và 15.805 bản ghi đánh giá từ khâu thu thập, dữ liệu thô bộc lộ đầy đủ đặc thù của dữ liệu thương mại điện tử đa nguồn: giá bán lúc là số nguyên, lúc là chuỗi tiền tệ \emph{"24.990.000 ₫"}, lúc bằng 0 ("Liên hệ"); thông số kỹ thuật nằm lộn xộn trong JSON tiếng Việt không chuẩn hóa; và giá trị \emph{rating\_\allowbreak{}raw = 0} được dùng như mã báo thiếu (\emph{sentinel value}). Phân hệ Quản trị \& Chuẩn hóa dữ liệu xây dựng quy trình theo chuẩn kho dữ liệu (\emph{Data Warehousing}) nhằm bảo đảm dữ liệu sạch, đồng nhất và có kiểm toán chất lượng cho toàn bộ các phân hệ phân tích và ứng dụng.
+
+\subsection{Kiến trúc Pipeline 5 tầng và Nguyên lý Flag-Don't-Drop}
+Pipeline tự động hóa gồm 11 giai đoạn, biến đổi dữ liệu tuần tự từ tầng bất biến qua các tầng chuẩn hóa và xuất đồng thời khung nhìn phẳng phục vụ mô hình hóa tại bước dựng Gold (S6):
+
+\emph{data/\allowbreak{}raw/\allowbreak{} \ensuremath{\rightarrow} staging/\allowbreak{} \ensuremath{\rightarrow} silver\_\allowbreak{}v2/\allowbreak{} \ensuremath{\rightarrow} gold\_\allowbreak{}v2/\allowbreak{} (xuất song song processed/\allowbreak{})}
+
+Xuyên suốt 5 vùng dữ liệu là nguyên lý "Không xóa dòng — Chỉ gắn cờ kiểm toán" (Flag-Don't-Drop): mọi bản ghi thiếu giá (is\_\allowbreak{}price\_\allowbreak{}missing), lỗi parse (price\_\allowbreak{}parse\_\allowbreak{}status) hay chưa có đánh giá (has\_\allowbreak{}rating) đều được bảo toàn tại kho trung tâm để các phân hệ hạ nguồn tự chủ động lọc đúng theo mục tiêu nghiên cứu mà không mất dấu vết mẫu gốc.
+
+\subsection{Làm sạch và Chuẩn hóa ngữ nghĩa (Tầng Silver v2)}
+\begin{itemize}
+\item \textbf{Chuẩn hóa giá theo hợp đồng từng nguồn:} Chuyển đổi về số thực VNĐ (\emph{price\_\allowbreak{}vnd}, \emph{original\_\allowbreak{}price\_\allowbreak{}vnd}); giá bằng 0 được giữ nguyên kèm cờ \emph{is\_\allowbreak{}price\_\allowbreak{}missing = True}.
+
+\item \textbf{Bóc tách 14 thông số phần cứng từ }\emph{\textbf{attributes\_\allowbreak{}raw}}\textbf{:} Kết hợp đối khớp nhãn thuộc tính và biểu thức chính quy (Regex cho 8 trường định lượng, luật lọc nội tuyến cho 6 trường văn bản) có cơ chế bảo vệ chống nhiễu (chặn chuỗi tiền tệ VNĐ lọt vào \emph{network\_\allowbreak{}type\_\allowbreak{}norm}, lọc nhiễu gam màu \emph{\% s\allowbreak{}RGB} khỏi \emph{color\_\allowbreak{}norm}), giữ giá trị khuyết (\emph{null}) khi không thể bóc tách chắc chắn (tuyệt đối không tự điền khuyết ở tầng nền).
+
+\end{itemize}
+
+% Table 4 from DOCX
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.28846\linewidth-2\tabcolsep-1.33333\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.42949\linewidth-2\tabcolsep-1.33333\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.28205\linewidth-2\tabcolsep-1.33333\arrayrulewidth-0.1pt\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Nhóm thuộc tính & \bfseries Các trường chuẩn hóa tại tầng Silver v2 & \bfseries Ví dụ giá trị chuẩn hóa \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Nhóm thuộc tính & \bfseries Các trường chuẩn hóa tại tầng Silver v2 & \bfseries Ví dụ giá trị chuẩn hóa \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+Bộ nhớ \& Lưu trữ & \emph{installed\_\allowbreak{}ram\_\allowbreak{}gb, max\_\allowbreak{}ram\_\allowbreak{}gb, storage\_\allowbreak{}gb} & 16, 32, 512 \\ \hline
+\rowcolor{tablerow}
+Vi xử lý \& Đồ họa & \emph{cpu\_\allowbreak{}norm, gpu\_\allowbreak{}norm} & Intel Core i5-1235U, NVIDIA RTX 3050 \\ \hline
+Pin \& Nguồn sạc & \emph{battery\_\allowbreak{}mah, battery\_\allowbreak{}wh, charger\_\allowbreak{}watt} & 4500, 57.5, 65 \\ \hline
+\rowcolor{tablerow}
+Màn hình \& Camera & \emph{screen\_\allowbreak{}size\_\allowbreak{}inch, display\_\allowbreak{}type\_\allowbreak{}norm, camera\_\allowbreak{}mp} & 15.6, IPS, 50 \\ \hline
+Hệ thống \& Kết nối & \emph{operating\_\allowbreak{}system\_\allowbreak{}norm, network\_\allowbreak{}type\_\allowbreak{}norm, color\_\allowbreak{}norm} & Windows 11, 5G, Xanh Dương \\ \hline
+\end{longtable}
+\endgroup
+\begin{itemize}
+\item \textbf{Chuẩn hóa thương hiệu, trạng thái kho và điểm sao:} Ánh xạ \emph{brand\_\allowbreak{}norm} (ví dụ \emph{"Asus"} /\allowbreak{} \emph{"ASUS"} \ensuremath{\rightarrow} \emph{"ASUS"}), chuẩn hóa \emph{availability\_\allowbreak{}status}, và tách bạch \emph{rating\_\allowbreak{}raw = 0} thành \emph{rating\_\allowbreak{}norm = null} kèm \emph{has\_\allowbreak{}rating = False} để không kéo tụt điểm sao sản phẩm mới.
+
+\end{itemize}
+\subsection{Tích hợp Star Schema (Tầng Gold v2) và Kiểm soát chất lượng}
+Pipeline thiết lập khóa tích hợp sản phẩm cha theo từng sàn \emph{source\_\allowbreak{}parent\_\allowbreak{}id} nhằm phân biệt hạt độ Biến thể niêm yết (10.316) với Sản phẩm cha (7.051), ngăn lỗi nhân bản tích Đề-các lên tới 45.651 dòng khi nối bảng đánh giá. Đồng thời, tệp ánh xạ \emph{data/\allowbreak{}processed/\allowbreak{}listing\_\allowbreak{}id\_\allowbreak{}crosswalk.csv} (10.316 dòng) đồng bộ tuyệt đối khóa \emph{listing\_\allowbreak{}record\_\allowbreak{}id} xuyên suốt toàn bộ quy trình.
+
+
+% Table 5 from DOCX
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.29060\linewidth-2\tabcolsep-1.25000\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11111\linewidth-2\tabcolsep-1.25000\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09402\linewidth-2\tabcolsep-1.25000\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.50427\linewidth-2\tabcolsep-1.25000\arrayrulewidth-0.1pt\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Bảng tầng Gold v2 & \bfseries Số dòng & \bfseries Số cột & \bfseries Vai trò trong Kho dữ liệu Hình sao \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Bảng tầng Gold v2 & \bfseries Số dòng & \bfseries Số cột & \bfseries Vai trò trong Kho dữ liệu Hình sao \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+\emph{fact\_\allowbreak{}listings} & 10.316 & 81 & Bảng sự kiện sản phẩm đầy đủ kèm toàn bộ cờ kiểm toán \\ \hline
+\rowcolor{tablerow}
+\emph{fact\_\allowbreak{}listings\_\allowbreak{}features} & 10.316 & 31 & Khung nhìn đặc trưng chuẩn hóa phục vụ phân tích \& định giá \\ \hline
+\emph{fact\_\allowbreak{}reviews} & 15.805 & 40 & Bảng sự kiện đánh giá khách hàng đã chuẩn hóa \\ \hline
+\rowcolor{tablerow}
+\emph{dim\_\allowbreak{}source\_\allowbreak{}parents} & 7.051 & 11 & Bảng chiều sản phẩm cha theo nguồn \& ngành hàng \\ \hline
+\emph{fact\_\allowbreak{}review\_\allowbreak{}replies} & 108 & 23 & Bảng phản hồi của quản trị viên /\allowbreak{} cửa hàng \\ \hline
+\end{longtable}
+\endgroup
+\textbf{Kết quả kiểm toán chất lượng:} 14/\allowbreak{}14 cổng kiểm soát chất lượng tự động (Quality Gates) tại giai đoạn S9 đạt PASS — bảo toàn 100\% số dòng gốc qua các tầng, 0 bản ghi trùng khóa listing\_\allowbreak{}record\_\allowbreak{}id và review\_\allowbreak{}record\_\allowbreak{}id, chuẩn miền giá trị rating\_\allowbreak{}normalized ([0,5]), 100\% khớp khóa liên kết giữa fact\_\allowbreak{}listings\_\allowbreak{}features với fact\_\allowbreak{}listings (kèm báo cáo kiểm toán khóa sản phẩm cha qua validate\_\allowbreak{}gold.py). Đầu ra bàn giao tại data/\allowbreak{}processed/\allowbreak{}products\_\allowbreak{}processed.jsonl (10.316 dòng) và data/\allowbreak{}processed/\allowbreak{}reviews\_\allowbreak{}processed.jsonl (15.805 dòng). 
+

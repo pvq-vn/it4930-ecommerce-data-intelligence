@@ -1,0 +1,28 @@
+\section{KẾT LUẬN, HẠN CHẾ VÀ HƯỚNG PHÁT TRIỂN}
+\subsection{Tổng kết thành quả Khoa học Dữ liệu}
+Dự án của Nhóm 12 đã hoàn thành trọn vẹn một chu trình Khoa học Dữ liệu đầu–cuối trên dữ liệu thương mại điện tử thực tế tại Việt Nam (10.316 sản phẩm và 15.805 đánh giá từ 5 chuỗi bán lẻ lớn nhất). Thay vì dừng lại ở một bài toán học máy thuần túy, dự án đã chuyển hóa dữ liệu thô phân mảnh thành 4 nhóm tri thức hành động rõ nét: (i) phát hiện đối lập cấu trúc định giá Laptop vs. Smartphone, kiểm định bản chất MSRP của giá gạch ngang trên 383 sản phẩm trùng khớp (65,3\% khớp hãng \ensuremath{\leq} 2\%, 24,5\% lệch cập nhật > 5\%), 3 nghịch lý thông số quảng cáo và hiệu ứng trôi giá tồn kho +39,6\% /\allowbreak{} +50,9\%; (ii) xây dựng bản đồ cạnh tranh từ 4.414 sản phẩm chuẩn, trong đó 4.294 sản phẩm tham gia phân tích đồ thị sau lọc giá; xác định 63 phân khúc thị trường, gồm 44 phân khúc đủ bằng chứng và 12 phân khúc nổi bật. Trong kịch bản Viettel, hệ thống phát hiện 3 khoảng trống danh mục laptop và 1 khoảng trống điện thoại, đồng thời đề xuất cấu hình sản phẩm dựa trên mức phù hợp và độ phủ bằng chứng; (iii) giải mã điểm đau Hiệu năng \& Tản nhiệt (21,7\% tiêu cực) sau lớp vỏ 84,79\% đánh giá 5 sao bằng Pho\allowbreak{}BERT \& ABSA; (iv) kiểm toán phân loại 4 nhóm bất thường bảo toàn 65 siêu phẩm hợp lệ và xây dựng công cụ Thẩm định Giá Hợp lý (Light\allowbreak{}GBM R² = 0,9125 /\allowbreak{} 0,9587) minh bạch bằng SHAP VNĐ trên ứng dụng 5 Tab hỗ trợ cả Light Mode và Dark Mode.
+
+\subsection{Hạn chế hiện tại}
+\begin{enumerate}[series=docx13level0]
+\item \textbf{Dữ liệu lát cắt thời điểm (}\emph{\textbf{Cross-Sectional Snapshot}}\textbf{):} Ảnh chụp tại một thời điểm chưa ghi nhận diễn biến lịch sử giá bán và độ trễ điều chỉnh MSRP của hãng theo từng tuần/\allowbreak{}mùa vụ.
+
+\item \textbf{Bất đối xứng độ phủ đánh giá (}\emph{\textbf{Cold-Start}}\textbf{):} 73,10\% sản phẩm cha chưa có bình luận và nguồn Hoàng Hà Mobile chưa công khai API đánh giá văn bản.
+
+\item \textbf{Độ phủ điểm chuẩn phần cứng cho chip mới:} Một số mẫu vi xử lý di động đời rất mới hoặc ghi chung chung (\emph{Unknown}) chưa có điểm đo trên Notebookcheck, cần kết hợp quy tắc phân tầng và cơ chế xử lý khuyết của mô hình cây.
+
+\item \textbf{Kiểm chứng phân hệ đồ thị:} Chưa có tập nhãn độc lập để đánh giá đồng nhất thực thể và phân khúc; các ngưỡng chưa được tối ưu đầy đủ. Điểm mù phụ thuộc độ phủ thu thập, còn mức quan tâm từ đánh giá chưa xác nhận nhu cầu mua hoặc hiệu quả kinh doanh của đề xuất.
+
+\item \textbf{Bản chất tương quan thống kê (}\emph{\textbf{Association vs. Causation}}\textbf{):} Các phát hiện EDA và phân rã Tree\allowbreak{}SHAP phản ánh mối liên hệ định giá gắn bó cấu hình (\emph{bundling association}) trên thị trường, không đồng nhất với chi phí sản xuất nhân quả của từng linh kiện rời.
+
+\end{enumerate}
+\subsection{Hướng phát triển}
+\begin{itemize}
+\item Mở rộng từ ảnh chụp tĩnh sang thu thập định kỳ theo tuần (\emph{Longitudinal Price Tracking}) để theo dõi quỹ đạo trượt giá theo vòng đời sản phẩm và nhịp điều chỉnh MSRP của từng hãng.
+
+\item Mở rộng bài toán đồng nhất thực thể và kiểm toán bất thường sang các sàn mô hình chợ mở (\emph{Marketplace} như Shopee Mall, Lazada Mall) nơi rủi ro nhiễu danh mục và chênh lệch người bán còn phức tạp hơn nhiều lần.
+
+\item Triển khai đóng gói hệ thống ứng dụng Streamlit 5 Tab lên nền tảng đám mây phục vụ tra cứu trực tuyến.
+
+\item Xây dựng tập dữ liệu kiểm chứng đồng nhất thực thể, đánh giá độ ổn định của phân khúc và mở rộng tín hiệu quan tâm theo thời gian nhằm nâng cao độ tin cậy của kết quả phát hiện cơ hội kinh doanh.
+
+\end{itemize}

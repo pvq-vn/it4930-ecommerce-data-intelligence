@@ -1,0 +1,59 @@
+\section{PHÂN TÍCH NGHIỆP VỤ VÀ ĐỊNH HÌNH BÀI TOÁN KHOA HỌC DỮ LIỆU}
+\subsection{Bối cảnh thực tế và Động lực triển khai}
+Thị trường bán lẻ thiết bị công nghệ thông tin — đặc biệt là hai ngành hàng chủ lực Laptop và Điện thoại thông minh (Smartphone) — tại Việt Nam trên 5 hệ thống phân phối chính hãng hàng đầu (Cellphone\allowbreak{}S, Thế Giới Di Động, FPT Shop, Hoàng Hà Mobile và Viettel Store) có tốc độ tăng trưởng cao nhưng tồn tại sự bất cân xứng thông tin nghiêm trọng ở cả phía người tiêu dùng lẫn doanh nghiệp bán lẻ:
+
+\begin{itemize}
+\item \textbf{Ma trận biến thể cấu hình, giá gốc đề xuất của hãng (MSRP) và nhiễu tín hiệu "\% giảm giá":} Cùng một dòng sản phẩm nhưng mỗi chuỗi tách thành nhiều mã SKU theo dung lượng RAM, bộ nhớ lưu trữ, đời vi xử lý hoặc màu sắc. Qua kiểm toán thực tế trên 10.316 dòng niêm yết, có tới 75,0\% (7.737 bản ghi) hiển thị giảm giá so với "giá gốc gạch ngang", với biên độ chiết khấu trung bình phân hóa mạnh giữa các sàn (từ 7,95\% tại FPT Shop đến 20,81\% tại Hoàng Hà Mobile). Khi kiểm định định lượng trên 383 sản phẩm chuẩn bán trùng giữa từ 2 sàn trở lên, kết quả xác nhận giá gốc gạch ngang chủ yếu xuất phát từ giá bán lẻ đề xuất của hãng (MSRP/\allowbreak{}RRP) lúc ra mắt (65,3\% khớp trong biên \ensuremath{\leq} 2\%, riêng Smartphone 81,2\%, trung vị chênh lệch toàn thị trường đúng 0,00\%). Tuy nhiên, do giá bán thực tế trượt giảm mạnh theo vòng đời linh kiện, cộng thêm 24,5\% trường hợp (94/\allowbreak{}383) các sàn cập nhật mốc giá gạch ngang không đồng bộ (lệch > 5\% trên cùng mã sản phẩm) và khác biệt tỷ lệ hiển thị giá gạch giữa các chuỗi (TGDĐ chỉ hiển thị trên 37,3\% danh mục toàn sàn), người tiêu dùng phổ thông vẫn không thể chỉ dựa vào con số "\% giảm giá" để thẩm định mức giá thực đang hời hay đắt so với giá trị phần cứng hiện hành.
+
+\item \textbf{Lạm phát đánh giá 5 sao (}\emph{\textbf{Rating Inflation}}\textbf{):} Trên các trang thương mại điện tử, điểm sao trung bình bị lệch cực đoan — tới 84,79\% trong số 14.869 bình luận có văn bản là 5 sao (trung bình 4,56/\allowbreak{}5,0), làm che khuất các phàn nàn hậu mãi thực tế về tản nhiệt, thời lượng pin hoặc giao nhận.
+
+\item \textbf{Nhiễu danh mục và trôi giá theo vòng đời tồn kho (}\emph{\textbf{Lifecycle Price Drift}}\textbf{):} Dữ liệu niêm yết trực tuyến pha trộn giữa máy đang kinh doanh với hàng đã hết tồn kho/\allowbreak{}ngừng sản xuất lưu giữ mức giá cũ lệch 39,6\%–50,9\%, đi kèm các bản ghi lỗi thông số hoặc phụ kiện/\allowbreak{}máy tính để bàn lẫn vào danh mục thiết bị di động.
+
+\item \textbf{Điểm mù cạnh tranh liên sàn của nhà quản trị ngành hàng (B2B):} Do 5 chuỗi không dùng chung mã SKU công khai (GTIN/\allowbreak{}EAN), bộ phận quản trị ngành hàng (\emph{Category Management}) thiếu công cụ định lượng để đo độ trùng lặp danh mục, xác định vị thế giá rẻ và phát hiện các phân khúc cấu hình đang bị bỏ trống.
+
+\end{itemize}
+Xuất phát từ thực tế đó, Nhóm 12 triển khai hệ thống Trí tuệ Dữ liệu Thị trường \& Thẩm định Giá Hợp lý Đa sàn theo trọn vẹn chu trình Khoa học Dữ liệu của học phần IT4930.
+
+\subsection{Phát biểu Hệ bài toán theo Chu trình Khoa học Dữ liệu}
+Dự án không thu hẹp phạm vi thành một bài toán dự đoán giá đơn lẻ, mà triển khai một quy trình Khoa học Dữ liệu khép kín (\emph{End-to-End Data Science Lifecycle}) xoay quanh 4 trụ cột phân tích liên hoàn:
+
+\begin{enumerate}[series=docx9level0]
+\item \textbf{Trụ cột 1 — Quản trị Dữ liệu Đa nguồn \& Khám phá Quy luật Thị trường (Phần 3–5):} Thu thập dữ liệu thô bất biến từ 5 sàn, xây dựng kho dữ liệu hình sao (\emph{Star Schema}) 5 tầng theo nguyên lý \emph{flag-don't-drop}, kiểm định cơ chế chiết khấu so với MSRP của hãng, cơ chế khuyết dữ liệu theo ngành hàng, các yếu tố phần cứng thực sự chi phối giá bán và hiệu ứng trôi giá tồn kho.
+
+\item \textbf{Trụ cột 2 — Khai phá cấu trúc mạng lưới cạnh tranh và cơ hội kinh doanh (Phần 6):} Đồng nhất thực thể sản phẩm liên sàn, xây dựng đồ thị hai phía nhà bán lẻ – sản phẩm và đồ thị tương đồng về giá, hiệu năng; đo mức trùng lặp danh mục bằng Jaccard và phân khúc thị trường bằng Louvain. Trên cơ sở đó, định lượng mức quan tâm, phát hiện khoảng trống danh mục và đề xuất cấu hình sản phẩm phù hợp cho từng nhà bán lẻ.
+
+\item \textbf{Trụ cột 3 — Khai phá Tiếng nói Khách hàng \& Kiểm toán Bất thường Danh mục (Phần 8–9):} Ứng dụng xử lý ngôn ngữ tự nhiên tiếng Việt (\emph{Pho\allowbreak{}BERT}, \emph{LDA}, \emph{ABSA}) để giải mã điểm đau khách hàng sau lớp vỏ 5 sao; kết hợp quy tắc miền vật lý, khoảng tứ phân vị \emph{Log-IQR} và \emph{Isolation Forest} để phân tách chính xác lỗi dữ liệu/\allowbreak{}sai danh mục khỏi nhóm siêu phẩm flagship hợp lệ.
+
+\item \textbf{Trụ cột 4 — Thẩm định Giá trị Hợp lý theo Cấu hình \& Hỗ trợ Quyết định Giải thích được (Phần 7 \& 10):} Dựa trên Lý thuyết Định giá Hưởng lạc (\emph{Hedonic Price Theory} — Rosen, 1974), mô hình ước lượng giá trị nội tại hợp lý \emph{Giá hợp lý(x)} từ tổ hợp cấu hình phần cứng, điểm chuẩn hiệu năng, độ phủ thị trường và cảm xúc thương hiệu để đối chiếu với giá bán thực tế theo công thức: \ensuremath{\Delta}P(i) = Giá niêm yết(i) \ensuremath{-} Giá hợp lý(x), đi kèm giải thích cộng tính trực quan bằng tiền VNĐ (\emph{Tree\allowbreak{}SHAP}).
+
+\end{enumerate}
+\subsection{Đối tượng sử dụng, Đầu vào – Đầu ra và Kịch bản ứng dụng}
+Hệ thống đầu cuối (\emph{src/\allowbreak{}evaluation\_\allowbreak{}demo/\allowbreak{}app.py}) được thiết kế gồm 5 Tab nghiệp vụ (hỗ trợ nút chuyển đổi chế độ Sáng/\allowbreak{}Tối) phục vụ đồng thời hai nhóm đối tượng:
+
+\begin{itemize}
+\item \textbf{Kịch bản 1 — Người tiêu dùng cá nhân \& Đơn vị thu mua thiết bị cũ (B2C):}
+
+\begin{itemize}
+\item \emph{Đầu vào:} Chọn trực tiếp một trong 8.132 SKU thực tế đang niêm yết trên 5 sàn theo bộ lọc ngành hàng, nhà bán lẻ, thương hiệu hoặc dòng máy.
+
+\item \emph{Đầu ra:} Phiếu thẩm định giá hợp lý đối chiếu Giá niêm yết thực tế với Giá hợp lý theo cấu hình kèm biên độ sai số ±Md\allowbreak{}APE, kết luận \emph{Giá hời /\allowbreak{} Hợp lý /\allowbreak{} Cao hơn mặt bằng cấu hình}, biểu đồ phân rã từng triệu VNĐ (\emph{SHAP VNĐ}), cờ kiểm toán bất thường, tóm tắt đánh giá theo khía cạnh và bảng 5 máy tương đương trên các sàn đối thủ.
+
+\end{itemize}
+\item \textbf{Kịch bản 2 — Quản trị ngành hàng \& Bộ phận định giá bán lẻ (B2B Category Manager):}
+
+\begin{itemize}
+\item \emph{Đầu vào:} Ngành hàng, nhà bán lẻ mục tiêu hoặc cấu hình dự kiến nhập kho mới.
+
+\item \emph{Đầu ra:} Bảng vị thế cạnh tranh, ma trận trùng lặp danh mục giữa các nhà bán lẻ, 63 phân khúc thị trường, danh sách phân khúc nổi bật và khoảng trống danh mục theo nhà bán lẻ mục tiêu. Hệ thống đề xuất cấu hình sản phẩm dựa trên mức phù hợp, ngân sách và độ phủ bằng chứng. Các đầu ra còn bao gồm danh sách 715 bản ghi gắn cờ kiểm toán phân theo 4 hành động xử lý, và chế độ mô phỏng định giá SKU mới tích hợp ràng buộc tương thích phần cứng theo tầng (\emph{Cascading Compatibility Constraints}) ngăn chặn 100\% tổ hợp phi vật lý (như chọn hãng Apple với chip Snapdragon hoặc card rời RTX).
+
+\end{itemize}
+\end{itemize}
+\subsection{Phạm vi và Nguyên tắc triển khai}
+\begin{itemize}
+\item \textbf{Phạm vi dữ liệu:} Hai ngành hàng Laptop (4.874 bản ghi) và Smartphone (5.442 bản ghi) cùng 15.805 đánh giá người dùng thu thập từ 5 chuỗi bán lẻ chính hãng lớn nhất Việt Nam.
+
+\item \textbf{Đạo đức và kỷ luật kỹ thuật thu thập:} Tuân thủ \emph{robots.txt}, điều tiết tốc độ request (\emph{Auto\allowbreak{}Throttle}), khóa tiến trình nguyên tử (\emph{Runner\allowbreak{}Lock}), không thu thập dữ liệu định danh cá nhân nhạy cảm và lưu trữ tầng raw bất biến (\emph{Immutable JSONL}).
+
+\item \textbf{Nguyên tắc chống rò rỉ dữ liệu (}\emph{\textbf{Zero Data Leakage}}\textbf{):} Chia tập huấn luyện/\allowbreak{}kiểm thử theo cụm sản phẩm cha (\emph{source\_\allowbreak{}parent\_\allowbreak{}id}), loại bỏ hoàn toàn các trường chứa thông tin nhãn giá (\emph{original\_\allowbreak{}price\_\allowbreak{}vnd}, \emph{discount\_\allowbreak{}rate}, cụm Louvain có giá, cờ kiểm toán bất thường) khỏi tập đặc trưng đầu vào, và chỉ ước lượng thống kê điền khuyết/\allowbreak{}cảm xúc tiên nghiệm trên tập huấn luyện.
+
+\end{itemize}

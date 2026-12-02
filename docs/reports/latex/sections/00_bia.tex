@@ -1,0 +1,69 @@
+% Trang bìa dùng lề đối xứng để nội dung nằm giữa khung trang.
+\newgeometry{left=25mm,right=25mm,top=18mm,bottom=18mm}
+\begin{titlepage}
+\thispagestyle{empty}
+\setstretch{1.05}
+\setlength{\parskip}{0pt}
+\centering
+
+\begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=1pt]
+        ([xshift=10mm,yshift=-10mm]current page.north west)
+        rectangle
+        ([xshift=-10mm,yshift=10mm]current page.south east);
+\end{tikzpicture}
+
+{\large\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI\par}
+\vspace{3mm}
+{\large\bfseries TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
+\vspace{3mm}
+\rule{80mm}{0.4pt}\par
+\vspace{5mm}
+
+\includegraphics[height=30mm]{figures/hust-logo.jpeg}\par
+\vspace{6mm}
+
+{\Large\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC\par}
+\vspace{3mm}
+{\large\bfseries IT4930 — NHẬP MÔN KHOA HỌC DỮ LIỆU\par}
+\vspace{6mm}
+
+{\large\bfseries Đề tài:\par}
+\vspace{3mm}
+{\large\bfseries
+XÂY DỰNG HỆ THỐNG TRÍ TUỆ DỮ LIỆU THỊ TRƯỜNG\\[2pt]
+VÀ THẨM ĐỊNH GIÁ HỢP LÝ SẢN PHẨM CÔNG NGHỆ\\[2pt]
+ĐA SÀN THƯƠNG MẠI ĐIỆN TỬ\par}
+\vspace{3mm}
+{\normalsize\itshape
+(E-Commerce Tech Market Intelligence \& Fair-Value Pricing Analytics)\par}
+\vspace{7mm}
+
+% Bảng đặt giữa trang; tên và MSSV căn trái theo mẫu tham khảo.
+\begingroup
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}p{85mm}p{35mm}@{}}
+    \textbf{Sinh viên thực hiện:} & \textbf{MSSV} \\[3pt]
+    Phạm Văn Quyết              & 202416331 \\
+    Hà Đức Anh                  & 20235001  \\
+    Hoàng Phúc Hưng             & 202416216 \\
+    Nguyễn Chính Minh           & 202416293 \\
+    Đào Duy Anh                 & 20235000  \\
+    Nguyễn Trịnh Minh Hiếu      & 20235078  \\
+    Nguyễn Tùng Dương           & 20230024  \\
+    Lê Trần Anh                 & 202416112 \\
+\end{tabular}\par
+\endgroup
+\vspace{6mm}
+
+\begin{minipage}{120mm}
+    \centering
+    \textbf{Giảng viên hướng dẫn:} Nguyễn Văn Sơn\\[4pt]
+    \textbf{Nhóm thực hiện:} Nhóm 12
+\end{minipage}\par
+
+\vfill
+Hà Nội, tháng 12 năm 2026\par
+\end{titlepage}
+\restoregeometry
