@@ -116,6 +116,46 @@ LOCAL_NEGATIVE_WORDS = {
 
 NEGATION_TOKENS = {"không", "chẳng", "chưa", "không_bị", "không_hề", "ko"}
 
+TOPIC_STOPWORDS = {
+    "không", "được", "có", "máy", "mua", "mình", "nên", "con", "em", "còn", "rất", "trong", "quá",
+    "bị", "nhưng", "dùng", "sử_dụng", "sản_phẩm", "điện_thoại", "tầm", "cũng", "thì", "là", "và",
+    "của", "cho", "với", "đã", "này", "khi", "mới", "hơn", "lại", "ra", "vào", "lên", "xuống",
+    "thấy", "như", "vẫn", "chỉ", "hàng", "ok", "tốt", "rất_tốt", "đẹp", "nhiều", "ít", "một",
+    "hai", "ba", "ngày", "tháng", "năm", "lần", "cái", "chiếc", "bạn", "anh", "chị", "tôi",
+    "nào", "về", "để", "phải", "gì", "ơi", "hơi", "khá", "xài", "sao", "pos_emoji", "neg_emoji",
+    "emoji_positive", "emoji_negative", "emoji_neutral", "nhé", "luôn", "lắm", "thôi", "nha", "ạ",
+    "vậy", "đó", "đây", "ai", "chưa", "chẳng", "ko", "các", "những", "nữa", "rồi",
+}
+
+
+def select_salient_topic_keywords(
+    topic_dist: np.ndarray,
+    feature_names: np.ndarray,
+    corpus_probs: np.ndarray | None = None,
+    top_n: int = 8,
+) -> List[str]:
+    """Select domain-informative topic keywords using relevance scoring and stopword filtering."""
+    phi = topic_dist / max(float(topic_dist.sum()), 1e-12)
+    if corpus_probs is not None:
+        score = 0.65 * np.log(phi + 1e-12) + 0.35 * np.log((phi + 1e-12) / (corpus_probs + 1e-12))
+    else:
+        score = phi
+    chosen: List[str] = []
+    seen_display: set[str] = set()
+    for idx in score.argsort()[::-1]:
+        token = str(feature_names[idx]).strip()
+        parts = token.split()
+        if len(token) < 2 or token in TOPIC_STOPWORDS or any(p in TOPIC_STOPWORDS for p in parts):
+            continue
+        display = token.replace("_", " ")
+        if display in seen_display:
+            continue
+        seen_display.add(display)
+        chosen.append(display)
+        if len(chosen) >= top_n:
+            break
+    return chosen
+
 
 # -----------------------------------------------------------------------------
 # Data Ingestion
@@ -226,9 +266,9 @@ def run_topic_modeling(
     dominant_lda_topics = np.argmax(lda_doc_topics, axis=1)
     topic_counts = Counter(dominant_lda_topics)
 
+    corpus_probs = np.asarray(X_counts.sum(axis=0)).ravel() / max(float(X_counts.sum()), 1.0)
     for i, topic_dist in enumerate(lda.components_):
-        top_idx = topic_dist.argsort()[:-11:-1]
-        top_words = count_feature_names[top_idx].tolist()
+        top_words = select_salient_topic_keywords(topic_dist, count_feature_names, corpus_probs=corpus_probs, top_n=8)
         share_pct = round(100.0 * topic_counts[i] / len(df), 2)
         lda_records.append({
             "topic_id": i,

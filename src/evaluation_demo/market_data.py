@@ -112,7 +112,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         ),
         "action": (
             "Vì giá gốc gạch ngang chủ yếu là mốc MSRP lúc ra mắt của hãng (và 24,5% cập nhật không đồng bộ giữa các sàn), "
-            "người mua cần đối chiếu giá thực với Giá trị Hợp lý theo cấu hình (tab Thẩm định giá hợp lý); tuyệt đối cấm đưa discount_rate/original_price_vnd vào mô hình để tránh rò rỉ nhãn."
+            "người mua cần đối chiếu giá thực với Giá trị Hợp lý theo cấu hình (tab Thẩm định giá hợp lý); tuyệt đối cấm đưa tỷ lệ chiết khấu hay giá gốc gạch ngang vào mô hình để tránh rò rỉ nhãn."
         ),
     },
     {
@@ -122,13 +122,13 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         "title": "Hình 1.3A · Xếp hạng tỷ lệ khuyết dữ liệu của 32 thuộc tính",
         "question": "Những thông số kỹ thuật nào bị khuyết nhiều nhất trên dữ liệu thương mại điện tử thực tế?",
         "finding": (
-            "Các trường định danh và phân loại cốt lõi (category, seller_raw, product_name) đầy đủ 100%, brand_norm chỉ khuyết 0,27%, "
-            "screen_size_inch chỉ khuyết 5,06%. Ngược lại, max_ram_gb (96,58%), charger_watt (90,41%), network_type_norm (83,35%) và "
-            "battery_wh (80,62%) có tỷ lệ thiếu toàn cục trên 80%."
+            "Các trường định danh và phân loại cốt lõi (ngành hàng, nhà bán lẻ, tên sản phẩm) đầy đủ 100%, thương hiệu chỉ khuyết 0,27%, "
+            "kích thước màn hình chỉ khuyết 5,06%. Ngược lại, RAM tối đa hỗ trợ (96,58%), công suất sạc (90,41%), chuẩn mạng (83,35%) và "
+            "dung lượng pin Wh (80,62%) có tỷ lệ thiếu toàn cục trên 80%."
         ),
         "action": (
-            "Áp dụng nguyên tắc 'gắn cờ thay vì xóa dòng' (flag-don't-drop) ở tầng dữ liệu nền: giữ nguyên bản ghi và tạo cờ nhị phân "
-            "(is_ram_missing, is_battery_missing, is_charger_missing) kết hợp điền trung vị theo từng hãng chỉ trên tập huấn luyện."
+            "Áp dụng nguyên tắc 'gắn cờ thay vì xóa dòng' (flag-don't-drop) ở tầng dữ liệu nền: giữ nguyên bản ghi và tạo các cờ báo khuyết thông số "
+            "(thiếu RAM, thiếu pin, thiếu sạc) kết hợp điền trung vị theo từng hãng chỉ trên tập huấn luyện."
         ),
     },
     {
@@ -153,8 +153,8 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         "title": "Hình 1.3C · Đối sánh cơ chế khuyết phần cứng đặc thù Laptop vs Smartphone",
         "question": "Vì sao không nên gộp chung Laptop và Smartphone vào một ma trận đặc trưng duy nhất?",
         "finding": (
-            "Dữ liệu thiếu mang tính cấu trúc theo ngành hàng (Category-specific MAR): battery_wh khuyết 99,94% ở Smartphone nhưng có ở 40,95% Laptop; "
-            "ngược lại battery_mah có ở 75,93% Smartphone nhưng khuyết 99,45% ở Laptop; gpu_norm chỉ khuyết 4,80% ở Laptop nhưng khuyết 69,96% ở Smartphone."
+            "Dữ liệu thiếu mang tính cấu trúc theo ngành hàng (Category-specific MAR): pin tính theo Wh khuyết 99,94% ở Smartphone nhưng có ở 40,95% Laptop; "
+            "ngược lại pin tính theo mAh có ở 75,93% Smartphone nhưng khuyết 99,45% ở Laptop; thông tin card đồ họa chỉ khuyết 4,80% ở Laptop nhưng khuyết 69,96% ở Smartphone."
         ),
         "action": (
             "Đây là bằng chứng thống kê trực tiếp buộc toàn bộ hệ thống (đồ thị thị trường, phát hiện bất thường và mô hình định giá) "
@@ -237,7 +237,7 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         ),
         "action": (
             "Thiết lập ngưỡng sàn nghiệp vụ thống nhất toàn dự án (Laptop >= 3 triệu, Smartphone >= 1 triệu), nhưng tuyệt đối giữ lại các flagship giá cao "
-            "với phép biến đổi log(1+y) — tiền đề trực tiếp cho hệ thống phân loại 4 nhóm anomaly_type ở phân hệ kiểm toán bất thường."
+            "với phép biến đổi log(1+y) — tiền đề trực tiếp cho cơ chế phân loại 4 nhóm bất thường ở phân hệ kiểm toán danh mục."
         ),
     },
     {
@@ -247,8 +247,8 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         "title": "Hình 3.2 · Kiểm định đa cộng tuyến và hệ số phóng đại phương sai (VIF)",
         "question": "Các biến phần cứng đưa vào mô hình hồi quy có bị đa cộng tuyến nghiêm trọng làm sai lệch hệ số không?",
         "finding": (
-            "Toàn bộ biến số đều nằm dưới ngưỡng cảnh báo VIF = 5,0: ở Laptop mọi biến đạt VIF <= 1,58; ở Smartphone installed_ram_gb có VIF = 2,68 "
-            "(do tương quan r = +0,56 với ROM) và charger_watt đạt VIF = 2,98."
+            "Toàn bộ biến số đều nằm dưới ngưỡng cảnh báo VIF = 5,0: ở Laptop mọi biến đạt VIF <= 1,58; ở Smartphone dung lượng RAM có VIF = 2,68 "
+            "(do tương quan r = +0,56 với ROM) và công suất sạc đạt VIF = 2,98."
         ),
         "action": (
             "Đảm bảo tính ổn định toán học khi sử dụng hồi quy tuyến tính có điều chuẩn L2 (Ridge Regression) làm mốc tham chiếu và "
@@ -262,12 +262,12 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
         "title": "Hình 3.3 · Tác động của trạng thái tồn kho và hiện tượng trôi giá (Price Drift)",
         "question": "Giá niêm yết lưu trên web của các mẫu 'Hết hàng / Ngừng kinh doanh' có lệch so với hàng đang bán không?",
         "finding": (
-            "Kiểm định Mann-Whitney U cho thấy sự chênh lệch rất có ý nghĩa thống kê: hàng đang còn (in_stock) có giá cao hơn hàng hết kho (out_of_stock) "
+            "Kiểm định Mann-Whitney U cho thấy sự chênh lệch rất có ý nghĩa thống kê: hàng đang mở bán có trung vị giá cao hơn hàng ngừng kinh doanh / hết kho "
             "tới +9,50 triệu VNĐ (+39,6%, p = 3,98e-37) ở Laptop và +3,30 triệu VNĐ (+50,9%, p = 1,02e-17) ở Smartphone."
         ),
         "action": (
-            "Các mặt hàng hết kho thường là thế hệ cũ cuối vòng đời (EOL) giữ mức giá xả kho cũ. Bắt buộc đưa cờ is_out_of_stock vào mô hình định giá "
-            "để không kéo tụt mức định giá hợp lý của các sản phẩm đời mới đang mở bán."
+            "Phần lớn mặt hàng hết kho trên sàn là thế hệ phần cứng cũ cuối vòng đời (EOL), nhưng một số trang ngừng bán vẫn lưu giá niêm yết cũ không khuyến mãi. "
+            "Do đó hệ thống phải tách bạch trạng thái vòng đời với hiệu năng phần cứng thực tế để định giá công bằng cho cả máy mới lẫn máy đời cũ."
         ),
     },
 ]
@@ -324,8 +324,8 @@ TV6_CHART_GUIDE: list[dict[str, str]] = [
             "(vượt Logistic Regression baseline +10,0%) giúp hiệu chỉnh lại sắc thái thực chất của văn bản."
         ),
         "action": (
-            "Thay vì dùng điểm sao thô dễ nhiễu và khuyết 73,10% sản phẩm cha (Cold-Start), hệ thống kết hợp cờ độ phủ has_review_data, "
-            "điểm cảm xúc văn bản PhoBERT và chỉ số cảm xúc tiên nghiệm theo hãng (brand_sentiment_prior)."
+            "Thay vì dùng điểm sao thô dễ nhiễu và khuyết 73,10% sản phẩm cha (Cold-Start), hệ thống kết hợp cờ độ phủ đánh giá thực tế, "
+            "điểm cảm xúc văn bản PhoBERT và chỉ số uy tín cảm xúc theo thương hiệu học riêng trên tập huấn luyện."
         ),
     },
 ]
@@ -380,12 +380,23 @@ def load_platform_kpis(catalog: pd.DataFrame | None = None) -> dict[str, Any]:
     blind_spots = int(holes["gap_type"].eq("retailer_blind_spot").sum()) if not holes.empty else 72
     underserved = int(holes["gap_type"].eq("underserved_high_demand").sum()) if not holes.empty else 22
 
+    in_stock_listings = 1_759
+    in_stock_cps_share = 36.2
+    if catalog is not None and "availability_status" in catalog.columns:
+        active_sub = catalog.loc[catalog["availability_status"].eq("in_stock")]
+        in_stock_listings = int(len(active_sub))
+        if in_stock_listings > 0 and "seller_name" in active_sub.columns:
+            in_stock_cps_share = round(100.0 * float(active_sub["seller_name"].eq("CellphoneS").mean()), 1)
+
     return {
         "total_listings": total_listings,
         "retailer_count": retailer_count,
         "total_reviews": total_reviews,
         "usable_reviews": usable_reviews,
         "clean_listings": clean_listings,
+        "in_stock_listings": in_stock_listings,
+        "in_stock_cps_share_pct": in_stock_cps_share,
+        "crawl_window": "14/10 – 17/10/2026",
         "canonical_products": canonical_count,
         "flagged_anomalies": flagged_count,
         "blind_spots": blind_spots,
@@ -457,7 +468,10 @@ def load_bipartite_html(category: str) -> str | None:
 
 
 def load_tv6_lda_topics() -> pd.DataFrame:
-    return _safe_read_csv(TV6_DATA_DIR / "tables" / "table_4_1_lda_topics.csv")
+    df = _safe_read_csv(TV6_DATA_DIR / "tables" / "table_4_1_lda_topics.csv")
+    if not df.empty and "top_keywords" in df.columns:
+        df["top_keywords"] = df["top_keywords"].astype(str).str.replace("_", " ", regex=False)
+    return df
 
 
 def load_tv6_aspect_summary() -> pd.DataFrame:

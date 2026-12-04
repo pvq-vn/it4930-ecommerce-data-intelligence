@@ -748,7 +748,7 @@ Tỷ trọng cho tất cả phân khúc dùng số model duy nhất/whole-catego
 
 Cột Giá đề xuất tự dùng LightGBM TV5 đã huấn luyện cho ngành hàng và retailer đang chọn. Chỉ dự đoán các cấu hình đang xem; cache gồm cấu hình/target/snapshot/fingerprint model và bảng MdAPE. Adapter whitelist ngăn giá nguồn, community, hot/fit/review đối thủ thành feature. CSV giữ giá hợp lệ và lý do chưa định giá được. Giá đề xuất không tham gia lọc ngân sách hoặc chấm Fit, không phải giá nhập/lợi nhuận.
 
-Opportunity map giữ NA/median peer bằng 0 trong danh sách riêng, không gán Hot Score thiếu bằng 0. Heatmap dùng share model; scatter chỉ dùng CPU benchmark cùng metric; PyVis mô tả toàn ngành và không giả là graph đã lọc target/segment. [Hướng dẫn UI](../../src/evaluation_demo/README.md#cơ-hội-kinh-doanh-tv4), [kiểm chứng và giới hạn](../evaluation_demo/market_demo_validation.md).
+Opportunity map giữ NA/median peer bằng 0 trong danh sách riêng, không gán Hot Score thiếu bằng 0. Heatmap dùng share model; scatter chỉ dùng CPU benchmark cùng metric; PyVis mô tả toàn ngành và không giả là graph đã lọc target/segment. [Hướng dẫn UI](../../src/evaluation_demo/README.md#cơ-hội-kinh-doanh), [kiểm chứng và giới hạn](../evaluation_demo/market_demo_validation.md).
 
 Cache và chart theo tài liệu chính thức [Streamlit cache_data](https://docs.streamlit.io/develop/api-reference/caching-and-state/st.cache_data), [Streamlit Altair chart](https://docs.streamlit.io/develop/api-reference/charts/st.altair_chart); runtime kiểm tra dùng Streamlit 1.67.0, Altair 6.3.0, không thêm dependency.
 
@@ -761,4 +761,4 @@ Giao diện hiện tại thay thế luồng giá đề xuất ở §8.8: sáu ta
 
 Bản đồ dùng X = số dòng máy, Y = mức quan tâm /100 và kích thước = số nhà bán lẻ trên toàn thị trường. Khi giữ ngành hàng/khoảng giá, vị trí và kích thước điểm không đổi theo nhà bán lẻ; màu Cơ hội bổ sung phụ thuộc khoảng trống danh mục của nhà bán lẻ được chọn. Thiếu mức quan tâm được giữ riêng. Graph có bốn chế độ, đối chiếu nguồn trước sampling và phân biệt cạnh nơi đang bán với cạnh đề xuất bổ sung.
 
-Tài liệu chuyển sang `docs/market_graph/` theo main. Các số kiểm chứng ở §8.6–8.8 và báo cáo cũ thuộc snapshot/lượt chạy được ghi tại đó. Kết quả sau tích hợp được lưu riêng trong [biên bản tích hợp](../evaluation_demo/main_integration_validation.md), không dùng lại hash hoặc số đếm cũ để xác nhận dữ liệu mới. [Hướng dẫn demo](../../src/evaluation_demo/README.md#cơ-hội-kinh-doanh-tv4).
+Tài liệu chuyển sang `docs/market_graph/` theo main. Các số kiểm chứng ở §8.6–8.8 và báo cáo cũ thuộc snapshot/lượt chạy được ghi tại đó. Kết quả sau tích hợp được lưu riêng trong [biên bản tích hợp](../evaluation_demo/main_integration_validation.md), không dùng lại hash hoặc số đếm cũ để xác nhận dữ liệu mới. [Hướng dẫn demo](../../src/evaluation_demo/README.md#cơ-hội-kinh-doanh).

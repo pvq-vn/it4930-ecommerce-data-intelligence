@@ -231,11 +231,11 @@ Phân tích diễn tiến Loss và Macro F1 qua 3 chu kỳ huấn luyện:
 
 | Mã Chủ đề | Tên Chủ đề Gợi mở | Tỷ trọng Corpus | Top Từ Khóa Đặc trưng (Top Keywords) |
 |:---|:---|---:|:---|
-| **Chủ đề 0** | Cấu hình, Hiệu năng & Thiết lập Máy | **29,61%** | `không`, `được`, `máy`, `có`, `mua`, `mới`, `pin`, `bị`, `dùng`, `nhưng` |
-| **Chủ đề 1** | Màn hình Hiển thị & Quay chụp Camera | **16,46%** | `rất`, `trong`, `đẹp`, `màn_hình`, `chụp`, `máy`, `tầm`, `camera`, `sử_dụng`, `dùng` |
-| **Chủ đề 2** | Thời lượng Pin & Phụ kiện Sạc | **16,11%** | `mình`, `mua`, `nên`, `không`, `có`, `điện_thoại`, `máy`, `con`, `em`, `còn` |
-| **Chủ đề 3** | Dịch vụ Bán lẻ, Giao vận & Đóng gói | **19,09%** | `nhân_viên`, `hàng`, `nhiệt_tình`, `tư_vấn`, `shop`, `rất`, `sản_phẩm`, `nhân_viên tư_vấn`, `có`, `giao` |
-| **Chủ đề 4** | Trải nghiệm Thực tế & Sự cố Phát sinh | **18,74%** | `tốt`, `ok`, `sản_phẩm`, `máy`, `đẹp`, `rất_tốt`, `dùng`, `giá`, `quá`, `chất_lượng` |
+| **Chủ đề 0** | Cấu hình, Hiệu năng & Tốc độ Máy | **29,61%** | `mượt`, `chơi game`, `cấu hình`, `pin`, `nhanh`, `ổn định`, `tản nhiệt`, `nóng máy` |
+| **Chủ đề 1** | Màn hình Hiển thị & Quay chụp Camera | **16,46%** | `màn hình`, `chụp ảnh`, `camera`, `thiết kế`, `sắc nét`, `mỏng nhẹ`, `màu sắc`, `hiển thị` |
+| **Chủ đề 2** | Thời lượng Pin & Phụ kiện Sạc | **16,11%** | `pin`, `sạc nhanh`, `thời lượng pin`, `pin trâu`, `củ sạc`, `dung lượng`, `tụt pin`, `hao pin` |
+| **Chủ đề 3** | Dịch vụ Bán lẻ, Giao vận & Đóng gói | **19,09%** | `nhân viên`, `nhiệt tình`, `tư vấn`, `giao hàng`, `hỗ trợ`, `đóng gói`, `cửa hàng`, `chu đáo` |
+| **Chủ đề 4** | Trải nghiệm Thực tế & Sự cố Phát sinh | **18,74%** | `chất lượng`, `tầm giá`, `hài lòng`, `bảo hành`, `đổi trả`, `chính hãng`, `giá rẻ`, `lỗi` |
 
 ### 8.5.2. Phân tích Cảm xúc theo 5 Khía cạnh Công nghệ Chuyên sâu (ABSA)
 *Căn cứ [table_4_3_aspect_sentiment_distribution.md](../../data/tv6/tables/table_4_3_aspect_sentiment_distribution.md):*

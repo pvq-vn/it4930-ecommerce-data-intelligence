@@ -347,7 +347,7 @@ class HardwareFeatureEngineer(BaseEstimator, TransformerMixin):
             )
 
         for col in cat_cols:
-            df_out[col] = df_out[col].fillna('unknown').astype(str).str.lower().str.strip()
+            df_out[col] = df_out[col].astype(object).fillna('unknown').astype(str).str.lower().str.strip()
 
         return df_out
 

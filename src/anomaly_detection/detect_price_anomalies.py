@@ -82,7 +82,9 @@ def _isolation_features(group: pd.DataFrame, category: str) -> tuple[np.ndarray,
 
     for column in CATEGORICAL_FEATURES:
         values = (
-            group[column] if column in group else pd.Series("unknown", index=group.index)
+            group[column].astype(object)
+            if column in group
+            else pd.Series("unknown", index=group.index, dtype=object)
         ).fillna("unknown").astype(str).str.strip().replace("", "unknown")
         frequencies = values.map(values.value_counts(normalize=True))
         feature_name = f"{column}_frequency"

@@ -307,7 +307,74 @@ def test_app_renders_six_tabs_and_supports_both_fair_value_modes():
     next(button for button in app.button if button.label == "Dự đoán giá").click().run()
     assert not app.exception and not app.error
     sim_metrics = {metric.label: metric.value for metric in app.metric}
-    assert sim_metrics["Giá dự đoán"] == "22.642.018 đ"
+    assert sim_metrics["Giá dự đoán"] == "22.909.183 đ"
+
+
+def test_acer_aspire_go_15_lifecycle_label_and_segment_comparables(api, splits, models):
+    catalog = api.build_catalog(splits)
+    acer = catalog.loc[
+        catalog["category_clean"].eq("laptop")
+        & catalog["product_name"].fillna("").str.contains("AG15-72P-54GY", na=False)
+    ].iloc[0]
+    audit = api.audit_listing_fair_value(acer, splits["laptop"], models["laptop", "lgbm"], mdape_pct=7.92)
+    _, contrib = api.local_explanation(models["laptop", "lgbm"], "lgbm", audit["frame"], splits["laptop"].X_train)
+    oos_label = contrib.loc[contrib["feature"].eq("is_out_of_stock"), "label"].iloc[0]
+    assert "Đang mở bán" in oos_label and "Hết hàng" not in oos_label
+
+    comps = api.similar_listings(catalog, "laptop", acer.to_dict(), limit=5)
+    assert len(comps) == 5
+    assert acer["listing_record_id"] not in set(comps["listing_record_id"])
+    assert not comps["product_name"].str.contains("Nitro|Predator|ROG|TUF", case=False, na=False).any()
+
+
+def test_asus_d415da_simulation_enriches_benchmarks_and_flags_conditional_ood(api, splits, models):
+    p_base = {
+        "brand": "ASUS",
+        "model_clean": "D415DA",
+        "seller_name": "CellphoneS",
+        "cpu_model": "Ryzen 3 3250U",
+        "ram_gb": 4,
+        "storage_gb": 512,
+        "screen_size_inch": 14.0,
+        "battery_wh": 37.0,
+        "gpu_model": "AMD Radeon Graphics",
+    }
+    frame_base, meta = api.build_simulation_frame(p_base, "laptop", splits["laptop"], lifecycle_mode="auto")
+    pred_base = float(models["laptop", "lgbm"].predict(frame_base)[0])
+    assert meta["lifecycle_inferred"] == "eol_auto"
+    assert set(meta["enriched_benchmarks"]) == {"cpu_perf_rating", "gpu_perf_rating"}
+    assert 8_000_000 <= pred_base <= 9_800_000  # Actual CellphoneS listing is 8.99M (previously 13.35M)
+
+    p_ood = {**p_base, "ram_gb": 16, "storage_gb": 1024}
+    frame_ood, _ = api.build_simulation_frame(p_ood, "laptop", splits["laptop"], lifecycle_mode="auto")
+    pred_ood = float(models["laptop", "lgbm"].predict(frame_ood)[0])
+    assert pred_ood < 16_000_000  # Previously extrapolated to 26.05M
+    warnings = api.check_hardware_ood(p_ood, "laptop", splits["laptop"].X_train, splits["laptop"].y_train)
+    assert any("Conditional OOD" in w for w in warnings)
+
+
+def test_grouped_shap_eliminates_opposing_cpu_bars_and_clean_ux_labels(api, market_api, splits, models):
+    import re
+
+    tv_pat = re.compile(r"\bTV[1-8]\b")
+    assert not any(tv_pat.search(lbl) for lbl in api.DISPLAY_LABELS.values())
+    assert api.format_display_type("OLED|LED") == "OLED"
+    assert api.format_availability("in_stock") == "Đang mở bán"
+    assert api.format_availability("unknown") == "Đang niêm yết (chưa rõ tồn)"
+
+    catalog = api.build_catalog(splits)
+    phone = catalog.loc[catalog["category_clean"].eq("smartphone") & catalog["availability_status"].eq("in_stock")].iloc[0]
+    audit = api.audit_listing_fair_value(phone, splits["smartphone"], models["smartphone", "lgbm"], mdape_pct=10.99)
+    base, contrib = api.local_explanation(models["smartphone", "lgbm"], "lgbm", audit["frame"], splits["smartphone"].X_train)
+    assert "cpu_soc_composite" in set(contrib["feature"])
+    assert not {"cpu_benchmark_score", "cpu_passmark", "cpu_geekbench_5_multi"}.intersection(contrib["feature"])
+    assert base + contrib["delta_vnd"].sum() == pytest.approx(audit["fair_value_vnd"], rel=1e-7)
+
+    lda = market_api.load_tv6_lda_topics()
+    stopwords = {"không", "được", "máy", "có", "mua", "mình"}
+    for kw_str in lda["top_keywords"]:
+        tokens = {t.strip().casefold() for t in str(kw_str).split(",")}
+        assert stopwords.isdisjoint(tokens)
 
 
 def test_cross_platform_plot_figures_renders_300_dpi_pngs(tmp_path):

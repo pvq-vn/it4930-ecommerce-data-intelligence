@@ -23,11 +23,9 @@ MANIFEST_FILE = "market_opportunities_manifest.json"
 
 
 def file_hash(path):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    """Compute cross-platform SHA-256 normalizing CRLF -> LF for Git checkouts on Windows."""
+    raw = Path(path).read_bytes()
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
 
 
 def input_paths(work_dir, processed_dir):

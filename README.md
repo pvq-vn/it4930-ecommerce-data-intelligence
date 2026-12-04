@@ -70,11 +70,11 @@ python -m streamlit run src/evaluation_demo/app.py --server.address 127.0.0.1
 
 Ứng dụng mở tại `http://127.0.0.1:8501`, hỗ trợ **chuyển đổi Sáng / Tối (Light / Dark Mode)** ở góc trên bên phải, gồm **6 tab nghiệp vụ**:
 1. **Tổng quan & Quy luật giá**: KPI thị trường + 15 biểu đồ EDA kèm hộp diễn giải *Câu hỏi nghiệp vụ → Phát hiện định lượng → Ý nghĩa & Hành động*.
-2. **Cơ hội kinh doanh**: Chọn nhà bán lẻ, ngành hàng và khoảng giá để xem phân khúc có thể bổ sung vào danh mục, sản phẩm đề xuất với **giá tại nguồn** và mức phù hợp cấu hình. Bản đồ và Graph tương tác giúp đối chiếu cơ hội; thông tin nguồn, Jaccard và phương pháp nằm trong phần mở thêm. Xem [hướng dẫn cơ hội kinh doanh](src/evaluation_demo/README.md#cơ-hội-kinh-doanh-tv4).
-3. **Tiếng nói khách hàng**: Phân tích PhoBERT / LDA / ABSA.
+2. **Cơ hội kinh doanh**: Chọn nhà bán lẻ, ngành hàng và khoảng giá để xem phân khúc có thể bổ sung vào danh mục, sản phẩm đề xuất với **giá tại nguồn** và mức phù hợp cấu hình. Bản đồ và Graph tương tác giúp đối chiếu cơ hội; thông tin nguồn, Jaccard và phương pháp nằm trong phần mở thêm. Xem [hướng dẫn cơ hội kinh doanh](src/evaluation_demo/README.md#cơ-hội-kinh-doanh).
+3. **Tiếng nói khách hàng**: Phân tích PhoBERT / LDA (đã lọc stop-word tiếng Việt) / ABSA.
 4. **Thẩm định giá hợp lý**:
-   - *Chế độ 1 (Mặc định)*: **Thẩm định SKU thực tế đang niêm yết trên 5 sàn** — so sánh *Giá bán thực tế* với *Giá hợp lý theo cấu hình*, giải thích SHAP VNĐ, đối chiếu cờ kiểm toán TV7, review TV6 và các máy tương đương liên sàn.
-   - *Chế độ 2 (B2B)*: **Mô phỏng định giá SKU mới trong miền phần cứng tương thích** — khóa chặt tổ hợp linh kiện hợp lệ theo Hãng & Dòng máy.
+   - *Chế độ 1 (Mặc định)*: **Thẩm định SKU thực tế đang niêm yết trên 5 sàn** (mặc định mở sẵn SKU đang kinh doanh thực tế) — so sánh *Giá bán thực tế* với *Giá hợp lý theo cấu hình*, giải thích SHAP VNĐ gộp nhóm hiệu năng CPU/GPU rõ nghĩa, đối chiếu cờ kiểm toán bất thường, cảm xúc review và 5 máy tương đương cùng phân khúc liên sàn.
+   - *Chế độ 2 (B2B)*: **Mô phỏng định giá SKU mới trong miền phần cứng tương thích** — khóa chặt tổ hợp linh kiện hợp lệ theo Hãng & Dòng máy, tự động tra cứu điểm chuẩn phần cứng thực tế, kiểm soát vòng đời sản phẩm và cảnh báo ngoại suy có điều kiện (Conditional OOD).
 5. **Kiểm toán bất thường**: Phân tích 4 nhóm `anomaly_type`, khuyến nghị xử lý danh mục và tra cứu chi tiết từng bản ghi.
 6. **Đánh giá mô hình & XAI**: Benchmark 3 chiều, Ablation `S1–S4`, độ nhạy `S5a/S5b`, phân tích sai số lát cắt, Top-20 ca lệch lớn nhất và kiểm định tính đơn điệu TreeSHAP.
 

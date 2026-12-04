@@ -50,14 +50,20 @@ Dự án không thu hẹp phạm vi thành một bài toán dự đoán giá đ�
 
 ## 1.3. Đối tượng sử dụng, Đầu vào – Đầu ra và Kịch bản ứng dụng
 
-Hệ thống đầu cuối (*src/evaluation_demo/app.py*) được thiết kế gồm **6 Tab nghiệp vụ** (hỗ trợ nút chuyển đổi chế độ Sáng/Tối) phục vụ đồng thời hai nhóm đối tượng:
+Hệ thống đầu cuối (*src/evaluation_demo/app.py*) được thiết kế gồm **6 Tab nghiệp vụ** (hỗ trợ nút chuyển đổi chế độ Sáng/Tối) hướng trực tiếp tới **4 nhóm đối tượng người dùng cụ thể** với chức năng và giá trị định lượng rõ ràng:
 
-- **Kịch bản 1 — Người tiêu dùng cá nhân & Đơn vị thu mua thiết bị cũ (B2C):**
-  - *Đầu vào:* Chọn trực tiếp một trong **8.132 SKU thực tế** đang niêm yết trên 5 sàn theo bộ lọc ngành hàng, nhà bán lẻ, thương hiệu hoặc dòng máy.
-  - *Đầu ra:* Phiếu thẩm định giá hợp lý đối chiếu **Giá niêm yết thực tế** với **Giá hợp lý theo cấu hình** kèm biên độ sai số ±MdAPE, kết luận *Giá hời / Hợp lý / Cao hơn mặt bằng cấu hình*, biểu đồ phân rã từng triệu VNĐ (*SHAP VNĐ*), cờ kiểm toán bất thường, tóm tắt đánh giá theo khía cạnh và bảng 5 máy tương đương trên các sàn đối thủ.
-- **Kịch bản 2 — Quản trị ngành hàng & Bộ phận định giá bán lẻ (B2B Category Manager):**
-  - *Đầu vào:* Ngành hàng, nhà bán lẻ mục tiêu hoặc cấu hình dự kiến nhập kho mới.
-  - *Đầu ra:* Bảng vị thế cạnh tranh giá (tỷ lệ thắng giá đáy *Win Rate*, chênh lệch giá trung bình), danh mục **94 khoảng trống thị trường** kèm dải điểm chuẩn CPU/GPU khuyến nghị nhập hàng, danh sách **715 bản ghi gắn cờ kiểm toán** phân theo 4 hành động xử lý, và chế độ mô phỏng định giá SKU mới tích hợp **ràng buộc tương thích phần cứng theo tầng** (*Cascading Compatibility Constraints*) ngăn chặn 100% tổ hợp phi vật lý (như chọn hãng Apple với chip Snapdragon hoặc card rời RTX).
+- **Đối tượng 1 — Người tiêu dùng cá nhân mua sắm thiết bị mới (B2C Individual Buyer):**
+  - *Chức năng cụ thể:* Sử dụng **Tab 4 (Chế độ 1 — Thẩm định SKU thực tế)** chọn trực tiếp 1 trong **8.132 SKU** đang niêm yết trên 5 sàn, kết hợp **Tab 3 (Tiếng nói khách hàng)** và **Tab 1 (Quy luật giá)**.
+  - *Đầu ra & Ý nghĩa thực tiễn:* Nhận phiếu thẩm định đối chiếu **Giá niêm yết thực tế** với **Giá hợp lý theo cấu hình** kèm biên sai số ±MdAPE, kết luận *Giá hời / Hợp lý / Cao hơn mặt bằng cấu hình*, biểu đồ phân rã từng triệu VNĐ (*SHAP VNĐ*), bảng **5 máy tương đương cùng phân khúc** liên sàn và cảnh báo điểm đau hậu mãi thực tế (như **21,7% phàn nàn nóng máy/tản nhiệt** bị che lấp dưới 84,79% đánh giá 5 sao) — giúp người mua tránh bẫy "% giảm giá" so với MSRP cũ và thông số quảng cáo bão hòa (pin 5.000 mAh, camera 108 MP).
+- **Đối tượng 2 — Đơn vị thu mua, trao đổi thiết bị cũ / Trade-in (C2B Re-commerce Appraiser):**
+  - *Chức năng cụ thể:* Sử dụng **Tab 4 (Chế độ 1 & Chế độ 2)** với cơ chế tự động nhận diện trạng thái vòng đời (*Đang mở bán* vs. *Ngừng kinh doanh/EOL*) và tra cứu điểm chuẩn CPU/GPU thực tế.
+  - *Đầu ra & Ý nghĩa thực tiễn:* Tách bạch hiệu ứng trôi giá tồn kho (+39,6% ở Laptop, +50,9% ở Smartphone) để định giá thu hồi máy đời cũ sát giá trị linh kiện hiện hành (ví dụ định giá dòng máy ngừng kinh doanh *ASUS D415DA* ở **8,68 triệu VNĐ**, sát giá thực 8,99 triệu thay vì áp nhầm mặt bằng máy thế hệ mới 13,35 triệu).
+- **Đối tượng 3 — Quản trị ngành hàng & Bộ phận nhập hàng bán lẻ (B2B Category & Merchandising Manager):**
+  - *Chức năng cụ thể:* Sử dụng **Tab 2 (Cơ hội kinh doanh)** lọc theo nhà bán lẻ mục tiêu, ngành hàng, khoảng giá và **Tab 4 (Chế độ 2 — Mô phỏng định giá SKU mới)** tích hợp **khóa tương thích phần cứng theo tầng** (*Cascading Compatibility Constraints*) và cảnh báo ngoại suy có điều kiện (*Conditional OOD*).
+  - *Đầu ra & Ý nghĩa thực tiễn:* Nắm bắt vị thế giá (*Win Rate*, độ trùng lặp *Jaccard*), khai thác **94 khoảng trống thị trường** cùng các phân khúc cầu cao (*Hot Score ≥ 75*) để chọn Top-K dòng máy ứng viên đủ bằng chứng cấu hình (*Fit Score ≥ 70/100*) kèm giá ghi nhận tại nguồn đối thủ, đồng thời ước lượng khung giá niêm yết an toàn trước khi nhập kho mà không lo tổ hợp phi vật lý (như chọn hãng Apple với chip Snapdragon hoặc card rời RTX).
+- **Đối tượng 4 — Chuyên viên kiểm toán dữ liệu danh mục & vận hành sàn (B2B Catalog Hygiene & Pricing Auditor):**
+  - *Chức năng cụ thể:* Sử dụng **Tab 5 (Kiểm toán bất thường)** và **Tab 6 (Kiểm toán Top-20 ca lệch lớn nhất)** để tra cứu, lọc theo sàn và nhóm hành động trên toàn bộ 10.316 bản ghi.
+  - *Đầu ra & Ý nghĩa thực tiễn:* Tập trung xử lý đúng **715 bản ghi gắn cờ (6,93%)** đã được phân loại sẵn thành 4 hành động nghiệp vụ (tách riêng 401 phụ kiện/máy bàn gắn nhầm danh mục và 93 lỗi bóc tách thông số khỏi 65 siêu phẩm flagship hợp lệ và 156 ca lệch giá khuyến mãi/tồn kho), giúp tiết kiệm trên **93% khối lượng rà soát thủ công** và ngăn xóa nhầm sản phẩm cao cấp.
 
 ## 1.4. Phạm vi và Nguyên tắc triển khai
 
@@ -87,13 +93,13 @@ Các bộ dữ liệu công khai phổ biến như *Kaggle Laptop Price Dataset*
 | Khâu trong quy trình KHDL | Công cụ & Giải pháp kỹ thuật lựa chọn | Lý do lựa chọn phù hợp thực tế |
 | :--- | :--- | :--- |
 | 1. Phân tích nghiệp vụ & Thu thập | Python *Scrapy*, khai thác linh hoạt GraphQL / REST API / JSON-LD / SSR HTML, *JSONL* bất biến, *RunnerLock* | Thích ứng 5 kiến trúc web khác nhau nhưng bảo đảm một hợp đồng dữ liệu thô thống nhất và truy vết 100%. |
-| 2. Quản trị & Tích hợp dữ liệu | Pipeline 5 tầng (*raw → staging → silver_v2 → gold_v2 → processed*), Star Schema 5 bảng, 11 Quality Gates | Bảo toàn 100% dòng gốc (*flag-don't-drop*), tránh điền khuyết mù quáng và ngăn nhân bản dòng khi nối review. |
+| 2. Quản trị & Tích hợp dữ liệu | Pipeline 5 tầng (*raw → staging → silver_v2 → gold_v2 → processed*), Star Schema 5 bảng, 14 Quality Gates | Bảo toàn 100% dòng gốc (*flag-don't-drop*), tránh điền khuyết mù quáng và ngăn nhân bản dòng khi nối review. |
 | 3. Khám phá & Kiểm định (EDA) | *Pandas*, *SciPy*, *Seaborn/Matplotlib*, biến đổi logarithm, Spearman ρ, Kruskal-Wallis H, Mann-Whitney U, VIF | Phân phối giá lệch phải rất mạnh (Skewness tới +7,38), đòi hỏi thống kê phi tham số và thang log. |
 | 4. Đồ thị Thị trường & Khoảng trống | Chuẩn hóa thông số LLM có cache, điểm chuẩn Notebookcheck, SHA-256 7 trường, *NetworkX*, *Louvain*, *PyVis* | Khắc phục việc thiếu mã SKU chung liên sàn, lượng hóa Jaccard và phát hiện điểm mù nhập hàng theo hiệu năng thật. |
 | 5. Khai phá Văn bản (NLP) | Tiền xử lý tiếng Việt 7 bước (79 quy tắc teencode + 26 cụm đa nghĩa), *TF-IDF* đối sánh *PhoBERT*, *LDA*, *ABSA* | Giải mã điểm đau kỹ thuật sau 84,79% đánh giá 5 sao và xử lý an toàn 73,10% sản phẩm Cold-Start. |
 | 6. Kiểm toán Bất thường | Tổ hợp 3 tầng: Rule-based miền vật lý + *Log-IQR* theo hãng + *Isolation Forest* (300 cây), tách 4 *anomaly_type* | Phân tách rạch ròi lỗi dữ liệu/phụ kiện khỏi 65 siêu phẩm flagship hợp lệ để không xóa nhầm dữ liệu quý. |
 | 7. Mô hình Định giá Hợp lý | *HardwareFeatureEngineer* không rò rỉ, biến đổi mục tiêu *ln(1 + Giá)*, *GroupShuffleSplit*, *Ridge/RF/LightGBM* | Xây dựng thước đo Fair-Value độc lập cho Laptop và Smartphone với 4 chốt chặn chống rò rỉ dữ liệu. |
-| 8. Thẩm định, XAI & Ứng dụng | Đánh giá 3 chiều (Accuracy–Efficiency–Robustness), Ablation S1–S5, *TreeSHAP* VNĐ, *Streamlit* 6 Tab (Sáng/Tối), *pytest* | Hợp nhất trọn vẹn tri thức 7 phân hệ thượng nguồn thành công cụ quyết định trực quan cho B2C/B2B, có baseline 317 test tự động trên main trước tích hợp. |
+| 8. Thẩm định, XAI & Ứng dụng | Đánh giá 3 chiều (Accuracy–Efficiency–Robustness), Ablation S1–S5, *TreeSHAP* VNĐ gộp nhóm, *Streamlit* 6 Tab (Sáng/Tối), *pytest* | Hợp nhất trọn vẹn tri thức 7 phân hệ thượng nguồn thành công cụ quyết định trực quan cho B2C/B2B, kiểm chứng bằng **436 kiểm thử tự động** đạt chuẩn. |
 
 # 3. THU THẬP DỮ LIỆU ĐA NGUỒN BẤT BIẾN (Phạm Văn Quyết — 202416331)
 
@@ -131,6 +137,7 @@ Toàn bộ tệp thu thập đạt **100% PASS** kiểm định hợp đồng (*
 **Phát hiện quan trọng bàn giao cho hạ nguồn:**
 - **Giải mã tỷ trọng 76,07% của CellphoneS:** Không phản ánh quy mô cửa hàng lớn gấp 7 lần TGDĐ, mà do **kiến trúc quản lý danh mục web**: CellphoneS tách URL riêng theo từng màu sắc/cấu hình và giữ lại trang sản phẩm đã hết kho để duy trì SEO, trong khi TGDĐ và FPT Shop gộp biến thể và ẩn nhanh mẫu ngừng kinh doanh.
 - **Bất đối xứng dữ liệu đánh giá:** Smartphone thu hút lượng bình luận gấp gần 5 lần Laptop (**13.143** so với **2.662**); Hoàng Hà Mobile không công khai API review văn bản (**0** review) còn Viettel Store có **489** bản ghi chỉ lưu sao metadata — đặt nền tảng thiết kế cơ chế xử lý *Cold-Start* ở Phần 8.
+- **Ý nghĩa công việc đối với chu trình KHDL & người dùng:** Cung cấp bộ dữ liệu thực địa chính hãng cập nhật tại Việt Nam (khảo sát 14/10–17/10/2026) thay thế các bộ dữ liệu quốc tế lạc hậu thế hệ, đồng thời bảo toàn nguyên vẹn 100% bằng chứng gốc (*raw_payload*) để các phân hệ hạ nguồn truy nguyên giá ghi nhận tại nguồn và kiểm toán sai lệch niêm yết.
 
 # 4. QUẢN TRỊ CHẤT LƯỢNG, TÍCH HỢP VÀ CHUẨN HÓA DỮ LIỆU ĐA TẦNG (Hà Đức Anh — 20235001)
 
@@ -173,7 +180,7 @@ Pipeline thiết lập khóa tích hợp sản phẩm cha theo từng sàn ***so
 | *dim_source_parents* | 7.051 | 11 | Bảng chiều sản phẩm cha theo nguồn & ngành hàng |
 | *fact_review_replies* | 108 | 23 | Bảng phản hồi của quản trị viên / cửa hàng |
 
-**Kết quả kiểm toán chất lượng:** **11/11 Quality Gates đạt PASS** — 0 bản ghi trùng khóa *listing_record_id*, 0 trùng *review_record_id*, 0 mâu thuẫn giữa *rating_norm* và *has_rating*, 100% liên kết khóa ngoại hợp lệ. Đầu ra bàn giao tại *data/processed/products_processed.jsonl* (**10.316 dòng**) và *data/processed/reviews_processed.jsonl* (**15.805 dòng**).
+**Kết quả kiểm toán chất lượng & Ý nghĩa công việc:** **14/14 cổng kiểm soát chất lượng tự động (Quality Gates)** tại giai đoạn S9 đạt **PASS** — bảo toàn 100% số dòng gốc qua các tầng, 0 bản ghi trùng khóa *listing_record_id* và *review_record_id*, chuẩn miền giá trị *rating_normalized* thuộc khoảng (0; 5], 0 mâu thuẫn giữa *rating_norm* và *has_rating*, 100% khớp khóa liên kết giữa *fact_listings_features* với *fact_listings*. Đầu ra bàn giao tại *data/processed/products_processed.jsonl* (**10.316 dòng**) và *data/processed/reviews_processed.jsonl* (**15.805 dòng**) đóng vai trò "nguồn sự thật duy nhất" (*Single Source of Truth*) kết nối xuyên suốt 6 phân hệ hạ nguồn, ngăn chặn triệt để lỗi nhân bản dòng và bảo toàn cấu trúc khuyết thực tế để mô hình hóa không thiên lệch.
 
 # 5. PHÂN TÍCH KHÁM PHÁ DỮ LIỆU (EDA) VÀ QUY LUẬT GIÁ THỊ TRƯỜNG (Hoàng Phúc Hưng — 202416216)
 
@@ -211,9 +218,9 @@ Phân hệ Khám phá dữ liệu (EDA) thực hiện phân tích tự động h
 
 ## 5.3. Kiểm toán Đa cộng tuyến (VIF) và Khuyến nghị chống rò rỉ dữ liệu
 
-Toàn bộ biến số định lượng có **VIF ≤ 1,58 ở Laptop** và **tối đa 2,98 ở Smartphone** (< 5,0), xác nhận không có đa cộng tuyến phá hủy mô hình tuyến tính và giải thích SHAP. Bảng kiểm toán rò rỉ dữ liệu (*table_3_3_data_leakage_audit.csv*) khuyến nghị loại bỏ tuyệt đối *original_price_vnd* và *discount_rate* khỏi tập đầu vào X, đồng thời bổ sung *is_out_of_stock* và *charger_watt*.
+Toàn bộ biến số định lượng có **VIF ≤ 1,58 ở Laptop** và **tối đa 2,98 ở Smartphone** (< 5,0), xác nhận không có đa cộng tuyến phá hủy mô hình tuyến tính và giải thích SHAP. Bảng kiểm toán rò rỉ dữ liệu (*table_3_3_data_leakage_audit.csv*) khuyến nghị loại bỏ tuyệt đối *original_price_vnd* và *discount_rate* khỏi tập đầu vào X, đồng thời bổ sung *is_out_of_stock* và *charger_watt*. **Ý nghĩa công việc:** Vừa mang lại tri thức tiêu dùng trực tiếp giúp người mua tránh bẫy "% giảm giá" và thông số quảng cáo bão hòa (trình bày trực quan tại Tab 1), vừa cung cấp bằng chứng thống kê quyết định kiến trúc kỹ thuật của toàn dự án (tách đôi pipeline Laptop/Smartphone, biến đổi mục tiêu *ln(1 + Giá)* và kiểm soát trạng thái tồn kho).
 
-# 6. PHÂN TÍCH ĐỒ THỊ THỊ TRƯỜNG VÀ KHOẢNG TRỐNG CẠNH TRANH (Nguyễn Chính Minh — 202416293)
+# 6. PHÂN TÍCH MẠNG LƯỚI CẠNH TRANH VÀ KHAI PHÁ CƠ HỘI KINH DOANH DỰA TRÊN ĐỒ THỊ (Nguyễn Chính Minh — 202416293)
 
 ## 6.1. Mục tiêu và Kiến trúc Pipeline Đồ thị Thị trường
 
@@ -252,7 +259,7 @@ Sau khi gom **8.374 bản ghi có giá hợp lệ** về **4.414 sản phẩm ch
 
 ## 6.5. Bàn giao Đặc trưng Không Rò Rỉ Giá (Price-Free Handoff)
 
-Để triệt tiêu nguy cơ rò rỉ nhãn (*Target Leakage*), các nhãn cụm Louvain (có sử dụng thông tin giá) chỉ dùng cho phân tích chiến lược B2B và bị loại bỏ hoàn toàn khỏi mô hình định giá. Phân hệ Đồ thị Thị trường bàn giao riêng gói đặc trưng sạch hoàn toàn không chứa giá (gồm điểm chuẩn phần cứng CPU/GPU Notebookcheck và mật độ sàn bán cùng cấu hình *hw_seller_count*).
+Để triệt tiêu nguy cơ rò rỉ nhãn (*Target Leakage*), các nhãn cụm Louvain (có sử dụng thông tin giá) chỉ dùng cho phân tích chiến lược B2B và bị loại bỏ hoàn toàn khỏi mô hình định giá. Trên tầng ứng dụng B2B, module khai phá cơ hội V2 (*market_opportunities.py*) kết hợp chỉ số mức độ quan tâm từ đánh giá (*Hot Score*) với độ phù hợp cấu hình phần cứng quan sát (*Fit Score ≥ 70/100*) để đề xuất Top-K mẫu máy ứng viên kèm giá ghi nhận tại nguồn trên Tab 2. Đồng thời, phân hệ Đồ thị Thị trường bàn giao riêng gói đặc trưng sạch hoàn toàn không chứa giá (điểm chuẩn CPU/GPU Notebookcheck và mật độ sàn bán cùng cấu hình *hw_seller_count*). **Ý nghĩa công việc:** Xóa bỏ điểm mù thiếu mã SKU chung giữa 5 sàn để cung cấp bản đồ cạnh tranh và danh mục nhập hàng khả thi cho nhà quản trị ngành hàng, đồng thời đóng góp đặc trưng hiệu năng giúp giảm mạnh **−8,76% sai số MAE** cho mô hình định giá Laptop.
 
 # 7. MÔ HÌNH ĐỊNH GIÁ HỢP LÝ HEDONIC FAIR-VALUE (Đào Duy Anh — 20235000)
 
@@ -280,7 +287,7 @@ Trong hệ thống Khoa học Dữ liệu của Nhóm 12, phân hệ Định gi�
 | **Smartphone** (n=810) | Random Forest | 2.114.500 | 1.219.401 | 3.406.472 | 17,49% | 12,66% | 0,9476 |
 | **Smartphone** (n=810) | **LightGBM (Chốt)** | **1.864.361** | **948.307** | **3.022.930** | **16,72%** | **10,99%** | **0,9587** |
 
-**Đúc kết nghiệp vụ:** **LightGBM** vượt trội trên cả hai ngành hàng, giải thích tới **91,25% phương sai giá Laptop** (sai số tương đối trung vị MdAPE chỉ **7,92%**, giảm 18,5% MAE so với Ridge) và **95,87% phương sai giá Smartphone** (MdAPE = **10,99%**). Điều này chứng minh bất chấp nhiễu tín hiệu "% giảm giá", giá bán thực tế bám rất chặt vào giá trị cấu thành phần cứng và thương hiệu — đủ độ tin cậy làm thước đo thẩm định đắt/rẻ cho từng SKU.
+**Đúc kết nghiệp vụ & Ý nghĩa công việc:** **LightGBM** vượt trội trên cả hai ngành hàng, giải thích tới **91,25% phương sai giá Laptop** (sai số tương đối trung vị MdAPE chỉ **7,92%**, giảm 18,5% MAE so với Ridge) và **95,87% phương sai giá Smartphone** (MdAPE = **10,99%**). Đặc biệt, mô hình chốt không đứng tách rời mà là kết quả nâng cấp qua vòng lặp phản hồi trực tiếp từ khâu đánh giá (Mục 10.5): cắt bỏ biến nhiễu *charger_watt* khỏi Smartphone sau thực nghiệm S2A, nạp điểm chuẩn CPU/GPU và cảm xúc PhoBERT sau thực nghiệm S3–S4, và bảo toàn 65 siêu phẩm flagship sau kiểm định độ nhạy S5b. Nhờ đó, lý thuyết kinh tế lượng Hedonic được chuyển hóa thành thước đo tham chiếu khách quan trên từng SKU tại Tab 4, giúp người mua và đơn vị thu mua định lượng mức độ đắt/rẻ bằng tiền VNĐ.
 
 # 8. KHAI PHÁ TIẾNG NÓI KHÁCH HÀNG TIẾNG VIỆT BẰNG NLP (Nguyễn Trịnh Minh Hiếu — 20235078)
 
@@ -326,7 +333,7 @@ Mô hình chủ đề **LDA (5 chủ đề)** chỉ ra gần **1/5 bình luận 
 
 ## 8.5. Bàn giao Đặc trưng Cảm xúc Chống Rò Rỉ cho Mô hình Định giá
 
-Khâu trích xuất đặc trưng NLP tổng hợp 35 đặc trưng cấp *source_parent_id* (gồm *has_review_data, review_count_usable, avg_sentiment_score, sentiment_positive_ratio, sentiment_net_score* và điểm cảm xúc từng khía cạnh). Đối với 73,10% sản phẩm chưa có bình luận, đặc trưng tiên nghiệm theo hãng (*brand_sentiment_prior*) được ước lượng duy nhất trong tập huấn luyện của mô hình định giá để loại bỏ hoàn toàn rủi ro rò rỉ dữ liệu.
+Khâu trích xuất đặc trưng NLP tổng hợp 35 đặc trưng cấp *source_parent_id* (gồm *has_review_data, review_count_usable, avg_sentiment_score, sentiment_positive_ratio, sentiment_net_score* và điểm cảm xúc từng khía cạnh). Đối với 73,10% sản phẩm chưa có bình luận, đặc trưng tiên nghiệm theo hãng (*brand_sentiment_prior*) được ước lượng duy nhất trong tập huấn luyện của mô hình định giá để loại bỏ hoàn toàn rủi ro rò rỉ dữ liệu. **Ý nghĩa công việc:** Giúp người mua nhìn xuyên qua lớp vỏ lạm phát 84,79% đánh giá 5 sao để nhận diện trước rủi ro kỹ thuật hậu mãi (như tản nhiệt 21,7% tiêu cực tại Tab 3 & Tab 4), đồng thời bổ sung tín hiệu uy tín trải nghiệm giúp giảm sai số trên cả 3 mô hình định giá Smartphone (thực nghiệm S4).
 
 # 9. KIỂM TOÁN BẤT THƯỜNG DANH MỤC VÀ GIÁ BÁN (Nguyễn Tùng Dương — 20230024)
 
@@ -354,9 +361,9 @@ Hợp nhất cả 3 tầng gắn cờ **715 bản ghi (6,93%**, gồm 106 mức 
 
 ## 9.3. Phối hợp Kiểm định Độ nhạy với Phân hệ Định giá & Thẩm định
 
-Bằng chứng thực nghiệm tại thí nghiệm S5b (Phần 10) xác nhận: nếu xóa cơ học toàn bộ 715 dòng gắn cờ mà không tách nhãn *rare_valid_flagship*, tập huấn luyện Smartphone sẽ mất 10/13 mẫu siêu phẩm ≥ 80 triệu, khiến sai số định giá phân khúc cao cấp tăng gấp đôi.
+Bằng chứng thực nghiệm tại thí nghiệm S5b (Phần 10) xác nhận: nếu xóa cơ học toàn bộ 715 dòng gắn cờ mà không tách nhãn *rare_valid_flagship*, tập huấn luyện Smartphone sẽ mất 10/13 mẫu siêu phẩm ≥ 80 triệu, khiến sai số định giá phân khúc cao cấp tăng gấp đôi (từ 20,0 triệu lên 40,4 triệu VNĐ). **Ý nghĩa công việc:** Cung cấp công cụ vệ sinh danh mục có định hướng hành động cho đội ngũ vận hành sàn (Tab 5), vừa bảo vệ độ chính xác phân khúc cao cấp của mô hình định giá, vừa hiển thị cảnh báo trực tiếp trên phiếu thẩm định SKU ở Tab 4 khi sản phẩm có dấu hiệu sai thông số hoặc lệch giá bất thường.
 
-# 10. THẨM ĐỊNH ĐỘC LẬP, GIẢI THÍCH MÔ HÌNH (XAI) VÀ ỨNG DỤNG 5 TAB (Lê Trần Anh — 202416112)
+# 10. THẨM ĐỊNH ĐỘC LẬP, GIẢI THÍCH MÔ HÌNH (XAI) VÀ ỨNG DỤNG 6 TAB (Lê Trần Anh — 202416112)
 
 ## 10.1. Giao thức Đánh giá Độc lập 3 Chiều
 
@@ -400,20 +407,28 @@ Sử dụng *TreeExplainer* (*explainability.py*) biểu diễn đóng góp đ�
 
 *Hình 10.3: Biểu đồ TreeSHAP toàn cục xác định các nhân tố chi phối giá bán Smartphone.*
 
-## 10.5. Kiến trúc Ứng dụng Hỗ trợ Quyết định 6 Tab (Streamlit) và Kiểm thử Tự động
+## 10.5. Vòng lặp Phản hồi Khép kín: Từ Đánh giá Chẩn đoán đến Điều chỉnh và Nâng cấp Mô hình
+
+Điểm cốt lõi bảo đảm giá trị Khoa học Dữ liệu của dự án là quá trình đánh giá mô hình không dừng lại ở việc lập bảng chấm điểm tĩnh, mà đóng vai trò **cơ chế chẩn đoán phản hồi trực tiếp để điều chỉnh đặc trưng, chiến lược lọc dữ liệu, rào chắn suy luận và giải thích XAI** qua **5 vòng nâng cấp thực chứng**:
+
+1. **Đánh giá Ablation S2 → Cắt tỉa đặc trưng gây nhiễu theo ngành hàng (S2A):** Khi đánh giá bước S2, biến công suất sạc *charger_watt* (khuyết 90,41% toàn cục) giúp giảm **−2,90% MAE** ở Laptop (3,946M so với 4,064M do phân tách rõ máy văn phòng 65W và máy Gaming 180–240W), nhưng lại làm **tăng sai số LightGBM Smartphone từ 2,469M lên 2,519M (+2,02%)**. Từ phát hiện này, nhóm điều chỉnh tập đặc trưng thành **S2A**: loại bỏ *charger_watt* khỏi pipeline Smartphone nhưng giữ lại cho Laptop.
+2. **Chẩn đoán sai số lát cắt S2A → Bổ sung đặc trưng liên phân hệ & tinh chỉnh mô hình (S3 → S4 → Mô hình chốt):** Phân tích sai số của S2A chỉ ra mô hình vấp sai số cao trên các dòng vi xử lý hiếm/tên gọi không đồng nhất giữa 5 sàn (MAE Laptop = 4,074M) và nhóm sản phẩm thiếu đánh giá. Nhóm nâng cấp mô hình bằng cách ghép điểm chuẩn hiệu năng liên tục Notebookcheck & độ phủ liên sàn *hw_seller_count* (**S3: giảm mạnh −8,76% MAE Laptop xuống 3,717M**), tích hợp cảm xúc PhoBERT kèm tiên nghiệm *brand_sentiment_prior* xử lý 73,10% Cold-Start (**S4: giảm MAE cả 3 mô hình Smartphone xuống 2,398M** và cải thiện 6/6 mô hình ở nhóm có review), sau đó tinh chỉnh cấu hình rừng cây (*n_estimators = 500, colsample_bytree = 0,8*) để đạt mốc chốt **MAE = 3,489M / R² = 0,9125** (Laptop) và **MAE = 1,864M / R² = 0,9587** (Smartphone).
+3. **Kiểm định độ nhạy S5b → Điều chỉnh quy tắc lọc dữ liệu huấn luyện bảo toàn phân khúc cao cấp:** Đánh giá sai số trên lát cắt ≥ 80 triệu VNĐ phát hiện việc xóa mù toàn bộ cờ ngoại lai (S5b) làm mất 10/13 mẫu flagship điện thoại trên tập huấn luyện, khiến **MAE nhóm cao cấp tăng gấp đôi (20,0M → 40,4M, toàn tập xấu đi +11,90%)**. Nhóm cập nhật bộ lọc huấn luyện (*_is_corrupted_record*): chỉ loại bỏ nhiễu dưới giá sàn/sai danh mục và **bắt buộc giữ lại 65 siêu phẩm *rare_valid_flagship*** kết hợp biến đổi mục tiêu *ln(1 + Giá)*.
+4. **Kiểm thử biên đơn điệu & ca lỗi thực tế → Nâng cấp tầng suy luận có tra cứu điểm chuẩn và rào chắn OOD:** Kiểm thử biên phát hiện hai rủi ro khi vận hành thực tế: (i) mô hình tuyến tính Ridge vọt lên **1,81 tỷ VNĐ** ở ngưỡng 64 GB RAM điện thoại; (ii) ở chế độ mô phỏng B2B với dòng máy đời cũ ngừng kinh doanh (*ASUS D415DA Ryzen 3 3250U*), việc thiếu điểm benchmark đầu vào khiến mô hình rơi về trung vị hãng và gán nhầm trạng thái máy mới (định giá 13,35M so với giá thực 8,99M, lệch +48,5%; hoặc vọt lên 26,05M khi giả lập nâng lên 16 GB / 1 TB). Từ chẩn đoán này, nhóm nâng cấp tầng suy luận (*build_simulation_frame* và *check_hardware_ood*): tự động tra cứu điểm chuẩn CPU/GPU thực tế từ tập tham chiếu, suy luận đúng vòng đời ngừng kinh doanh (**kéo dự báo *ASUS D415DA* về 8,68M, chỉ lệch −3,4%**) và áp trần RAM/SSD theo cấp CPU kèm cảnh báo **Conditional OOD** (giữ mức 12,49M thay vì 26,05M).
+5. **Kiểm toán giải thích cục bộ → Nâng cấp gộp nhóm cộng tính TreeSHAP khử đa cộng tuyến:** Rà soát giải thích SHAP trên 810 mẫu kiểm thử Smartphone phát hiện **261/810 mẫu (32,2%)** xuất hiện xung đột dấu giữa tên chuỗi *cpu_model* và điểm số *cpu_benchmark_score* (một biến cộng tiền, một biến trừ tiền gây khó hiểu cho người mua). Nhóm nâng cấp thuật toán giải thích (*local_explanation*): gộp cộng tính trên thang log các đặc trưng đồng hướng thành cụm **Hiệu năng vi xử lý (CPU / SoC)** và **Hiệu năng đồ họa (GPU)** trước khi quy đổi sang VNĐ, triệt tiêu hoàn toàn hiện tượng ngược dấu mà vẫn bảo toàn 100% đẳng thức **Mức nền + ∑ ΔVNĐ(j) = Giá hợp lý**.
+
+## 10.6. Kiến trúc Ứng dụng Hỗ trợ Quyết định 6 Tab (Streamlit), Kiểm thử Tự động và Ý nghĩa Tích hợp
 
 Ứng dụng web tương tác (*src/evaluation_demo/app.py*, hỗ trợ bởi *market_data.py*, *demo_data.py* và trình vẽ đa nền tảng *plot_figures.py*) hợp nhất trọn vẹn tri thức của cả 8 phân hệ thành **6 Tab nghiệp vụ**, tích hợp **nút chuyển đổi nhanh Sáng / Tối (Light / Dark Mode)** ngay trên thanh tiêu đề cùng chủ đề kép trong *.streamlit/config.toml*:
 
-1. **Tab 1 — Tổng quan & Quy luật giá:** 4 nhóm chỉ số KPI kiểm toán toàn thị trường và đầy đủ **15 biểu đồ EDA 300 DPI** kèm khung kể chuyện 3 bước (*Câu hỏi nghiệp vụ → Phát hiện định lượng → Quyết định hành động*).
-2. **Tab 2 — Cơ hội kinh doanh:** Bộ lọc nhà bán lẻ/ngành hàng/giá, bảng cơ hội bổ sung danh mục, sản phẩm đề xuất với giá tại nguồn và mức phù hợp cấu hình; bản đồ và Graph tương tác đối chiếu nơi đang bán với đề xuất bổ sung. Mức quan tâm dựa trên review, không phải doanh số.
-3. **Tab 3 — Tiếng nói khách hàng:** Bảng đối chiếu PhoBERT, chủ đề LDA, cảm xúc theo khía cạnh ABSA và bộ chọn biểu đồ NLP.
-4. **Tab 4 — Thẩm định giá hợp lý:** Gồm **Chế độ 1 (Mặc định — B2C & B2B)** chọn trực tiếp 1 trong 8.132 SKU thực tế trên 5 sàn để thẩm định Giá bán vs. Giá hợp lý kèm SHAP VNĐ, cờ kiểm toán bất thường, cảm xúc review và 5 máy tương đương; cùng **Chế độ 2 (B2B)** mô phỏng định giá SKU mới tích hợp **khóa tương thích phần cứng theo tầng** (*build_compatibility_options*).
-5. **Tab 5 — Kiểm toán bất thường:** Phân rã 4 nhóm *anomaly_type*, biểu đồ *ln(giá)* theo RAM và bảng tra cứu toàn bộ 10.316 bản ghi.
-6. **Tab 6 — Đánh giá mô hình & XAI:** Benchmark 3 chiều, Ablation S1–S5, phân tích sai số lát cắt, Top-20 ca lệch lớn nhất, biểu đồ TreeSHAP toàn cục và kiểm định tính đơn điệu.
+1. **Tab 1 — Tổng quan & Quy luật giá:** 4 nhóm chỉ số KPI kiểm toán toàn thị trường (khảo sát thực địa **14/10 – 17/10/2026**, giải trình tỷ trọng CellphoneS 76,07% tổng lưu trữ vs. 36,2% trên 1.759 mẫu đang mở bán) và đầy đủ **15 biểu đồ EDA 300 DPI** kèm khung kể chuyện 3 bước (*Câu hỏi nghiệp vụ → Phát hiện định lượng → Quyết định hành động*).
+2. **Tab 2 — Cơ hội kinh doanh:** Bộ lọc nhà bán lẻ/ngành hàng/giá, bảng cơ hội bổ sung danh mục, sản phẩm đề xuất với **giá tại nguồn** và mức phù hợp cấu hình (/100); bản đồ và đồ thị tương tác cục bộ đối chiếu nơi đang bán với đề xuất bổ sung.
+3. **Tab 3 — Tiếng nói khách hàng:** Bảng đối chiếu PhoBERT, 5 chủ đề LDA (đã lọc stop-word hội thoại tiếng Việt), cảm xúc theo 5 khía cạnh ABSA và bộ chọn biểu đồ NLP chuyên sâu.
+4. **Tab 4 — Thẩm định giá hợp lý:** Gồm **Chế độ 1 (Mặc định — B2C & B2B)** mở mặc định trên SKU đang kinh doanh thực tế để thẩm định Giá bán vs. Giá hợp lý kèm SHAP VNĐ gộp nhóm hiệu năng CPU/GPU, nhãn vòng đời chính xác, cờ kiểm toán bất thường, cảm xúc review và 5 máy tương đương cùng phân khúc liên sàn; cùng **Chế độ 2 (B2B)** mô phỏng định giá SKU mới tích hợp **khóa tương thích phần cứng theo tầng**, tự động tra cứu điểm chuẩn CPU/GPU thực tế và cảnh báo **ngoại suy tổ hợp có điều kiện (*Conditional OOD*)**.
+5. **Tab 5 — Kiểm toán bất thường:** Phân rã 4 nhóm bản chất bất thường, biểu đồ *ln(giá)* theo RAM và bảng tra cứu toàn bộ 10.316 bản ghi.
+6. **Tab 6 — Đánh giá mô hình & XAI:** Benchmark 3 chiều (định dạng tiền tệ VNĐ chuẩn), Ablation S1–S5, phân tích sai số lát cắt, Top-20 ca lệch lớn nhất, biểu đồ TreeSHAP toàn cục và kiểm định tính đơn điệu.
 
-Bản main trước tích hợp ghi nhận **317/317 kiểm thử tự động (*pytest*) PASS**, bao phủ đầy đủ cả 8 phân hệ (kiểm tra hợp đồng dữ liệu, chuẩn hóa Silver/Gold, chống rò rỉ dữ liệu, đối sánh chip Apple, cộng tính SHAP VNĐ, khóa tương thích phần cứng, chuyển đổi Sáng/Tối và kết xuất không lỗi cả 5 tab của phiên bản baseline trên *AppTest*).
-
-Kết quả kiểm thử của demo sáu tab sau tích hợp được lưu riêng tại [biên bản tích hợp main](../evaluation_demo/main_integration_validation.md); số 317 ở trên là baseline lịch sử.
+Toàn bộ kho mã nguồn đạt **436 kiểm thử tự động (*pytest*) PASS** (11 skipped, 0 failed), bao phủ đầy đủ cả 8 phân hệ (kiểm tra hợp đồng dữ liệu, chuẩn hóa Silver/Gold, chống rò rỉ dữ liệu, đối sánh chip Apple, truy nguyên cơ hội nhập kho đa hệ điều hành, cộng tính SHAP VNĐ gộp nhóm, đối sánh cùng phân khúc, cảnh báo Conditional OOD, chuyển đổi Sáng/Tối và kết xuất không lỗi cả 6 tab trên *AppTest*).
 
 *Hình 10.4: Phân rã TreeSHAP cục bộ quy đổi sang triệu VNĐ cho 3 phân khúc tiêu biểu (Phổ thông, Trung cấp, Cao cấp), minh họa trực tiếp cơ chế giải thích cộng tính trên ứng dụng 6 Tab.*
 

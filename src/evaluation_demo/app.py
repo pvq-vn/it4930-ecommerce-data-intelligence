@@ -18,10 +18,13 @@ from demo_data import (
     audit_listing_fair_value,
     build_catalog,
     build_compatibility_options,
+    build_simulation_frame,
+    check_hardware_ood,
+    format_availability,
+    format_display_type,
     load_demo_data,
     load_demo_model,
     local_explanation,
-    prediction_frame,
     similar_listings,
 )
 from market_data import (
@@ -392,15 +395,23 @@ def example_row(train: pd.DataFrame, brand: str, device: str) -> dict:
 def overview_eda_tab() -> None:
     kpis = kpis_for_demo()
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Tổng sản phẩm thu thập", f"{kpis['total_listings']:,}".replace(",", "."), "Laptop & Smartphone")
+    c1.metric("Tổng sản phẩm thu thập", f"{kpis['total_listings']:,}".replace(",", "."), f"Khảo sát: {kpis['crawl_window']}")
     c2.metric("Hệ thống bán lẻ tích hợp", f"{kpis['retailer_count']} sàn", "CellphoneS · TGDĐ · FPT · Hoàng Hà · Viettel")
     c3.metric("Đánh giá khách hàng", f"{kpis['total_reviews']:,}".replace(",", "."), f"{kpis['usable_reviews']:,} review có văn bản".replace(",", "."))
     c4.metric("Bản ghi sạch phân tích giá", f"{kpis['clean_listings']:,}".replace(",", "."), f"{kpis['canonical_products']:,} sản phẩm chuẩn".replace(",", "."))
 
     st.caption(
-        "Quy trình Khoa học Dữ liệu khép kín: Thu thập đa nguồn bất biến → Chuẩn hóa 5 tầng Staging/Silver/Gold "
-        "→ Khám phá quy luật thị trường & kiểm định giả thuyết thống kê (EDA)."
+        f"Ảnh chụp dữ liệu thực địa cố định ({kpis['crawl_window']}) · Quy trình Khoa học Dữ liệu khép kín: "
+        "Thu thập đa nguồn bất biến → Chuẩn hóa 5 tầng Staging/Silver/Gold → Khám phá quy luật thị trường & kiểm định thống kê (EDA)."
     )
+    with st.expander("Giải trình tính đại diện dữ liệu: Ảnh chụp tĩnh & Tỷ trọng nguồn CellphoneS (76,07%)"):
+        st.markdown(
+            f"- **Thời điểm thu thập (Snapshot):** Dữ liệu được thu thập thực địa trong khung **{kpis['crawl_window']}** trên 5 chuỗi bán lẻ chính hãng lớn nhất Việt Nam "
+            "(phản ánh mặt bằng giá tại thời điểm khảo sát, không tự động cào thời gian thực).\n"
+            f"- **Vì sao CellphoneS chiếm 76,07% dòng niêm yết thô?** CellphoneS tách URL riêng cho từng màu sắc và giữ lưu trữ dài hạn hàng ngàn trang sản phẩm cũ đã ngừng kinh doanh, "
+            f"trong khi TGDĐ/FPT/Hoàng Hà/Viettel ẩn nhanh mẫu hết hàng. Khi xét riêng **{kpis['in_stock_listings']:,} mẫu đang mở bán thực tế**, tỷ trọng của CellphoneS giảm về "
+            f"**{kpis['in_stock_cps_share_pct']:.1f}%**, và toàn bộ phân tích cạnh tranh đều quy chiếu về **{kpis['canonical_products']:,} sản phẩm chuẩn** để triệt tiêu thiên lệch cỡ mẫu.".replace(",", ".")
+        )
 
     theme_key = st.selectbox(
         "Chọn nhóm câu hỏi nghiên cứu EDA",
@@ -462,7 +473,15 @@ def customer_reviews_tab() -> None:
     with col_r:
         st.markdown("**Phân tích cảm xúc theo 5 khía cạnh kỹ thuật (ABSA)**")
         if not aspect.empty:
-            st.dataframe(aspect.round(2), hide_index=True, **_STRETCH_KW)
+            aspect_disp = aspect.drop(columns=["aspect_key"], errors="ignore").rename(columns={
+                "aspect_name": "Khía cạnh đánh giá",
+                "total_mentions": "Lượt đề cập",
+                "mention_rate_pct": "Tỷ lệ đề cập (%)",
+                "positive_pct": "Tích cực (%)",
+                "neutral_pct": "Trung tính (%)",
+                "negative_pct": "Tiêu cực (%)",
+            })
+            st.dataframe(aspect_disp.round(2), hide_index=True, **_STRETCH_KW)
 
     tv6_charts = get_tv6_charts()
     chosen_idx = st.selectbox(
@@ -488,15 +507,27 @@ def customer_reviews_tab() -> None:
 # TAB 4: TV5 + TV8 (Hedonic Fair-Value Audit & Hardware-Compatible Simulator)
 # ---------------------------------------------------------------------------
 def _default_audit_row(cat_df: pd.DataFrame, category: str) -> pd.Series:
+    active_clean = cat_df.loc[
+        cat_df["availability_status"].fillna("").eq("in_stock")
+        & cat_df["anomaly_type"].fillna("none").eq("none")
+    ]
     if category == "smartphone":
         mask = (
-            cat_df["brand"].fillna("").str.casefold().eq("apple")
-            & cat_df["model_clean"].fillna("").str.casefold().eq("iphone 15 pro max")
-            & cat_df["seller_name"].fillna("").str.casefold().eq("fpt")
-            & pd.to_numeric(cat_df["storage_gb"], errors="coerce").eq(256)
+            active_clean["brand"].fillna("").str.casefold().eq("apple")
+            & active_clean["model_clean"].fillna("").str.casefold().eq("iphone 16")
+            & pd.to_numeric(active_clean["storage_gb"], errors="coerce").eq(256)
         )
         if mask.any():
-            return cat_df.loc[mask].iloc[0]
+            return active_clean.loc[mask].iloc[0]
+    else:
+        mask = (
+            active_clean["brand"].fillna("").str.casefold().eq("dell")
+            & active_clean["model_clean"].fillna("").str.casefold().eq("dell 15 dc15250")
+        )
+        if mask.any():
+            return active_clean.loc[mask].iloc[0]
+    if not active_clean.empty:
+        return active_clean.iloc[0]
     return cat_df.iloc[0]
 
 
@@ -534,7 +565,7 @@ def _render_real_sku_audit_mode(splits: dict, catalog: pd.DataFrame) -> None:
         r = sku_df.iloc[idx]
         ram = f"{int(r['ram_gb'])}GB" if pd.notna(r.get("ram_gb")) else "?GB"
         rom = f"{int(r['storage_gb'])}GB" if pd.notna(r.get("storage_gb")) else "?GB"
-        stock = "Còn hàng" if r.get("availability_status") == "in_stock" else "Hết/Ngừng KD"
+        stock = format_availability(r.get("availability_status"))
         return f"{r['product_name']} | {r['seller_name']} | {ram}/{rom} | {money(float(r['price_vnd']))} ({stock})"
 
     default_sku_idx = 0
@@ -585,6 +616,11 @@ def _render_real_sku_audit_mode(splits: dict, catalog: pd.DataFrame) -> None:
             f"**Kết luận thẩm định:** {audit['verdict_label']} · Dải tham chiếu: "
             f"**{money(audit['low_fair_vnd'])} – {money(audit['high_fair_vnd'])}**."
         )
+    if audit.get("is_out_of_stock") == 1:
+        st.caption(
+            f"Lưu ý vòng đời: Bản ghi này đang ở trạng thái **Ngừng kinh doanh / Tạm hết hàng**, nên mức Giá hợp lý {money(audit['fair_value_vnd'])} "
+            f"được tính theo mặt bằng sản phẩm cuối vòng đời (EOL). Nếu cấu hình tương đương mở bán mới trên thị trường hiện hành, mức tham chiếu là khoảng {money(audit['active_fair_value_vnd'])}."
+        )
 
     left_col, right_col = st.columns([1.15, 1], gap="large")
     with left_col:
@@ -602,9 +638,10 @@ def _render_real_sku_audit_mode(splits: dict, catalog: pd.DataFrame) -> None:
             a_type = str(row.get("anomaly_type", "none"))
             a_act = str(row.get("recommended_action", "none"))
             a_sev = SEVERITIES.get(str(row.get("anomaly_severity", "none")), "Không rõ")
-            st.markdown(f"- **Mức cờ kiểm toán bất thường:** `{a_sev}`")
-            st.markdown(f"- **Phân loại bản chất (`anomaly_type`):** {ANOMALY_TYPE_LABELS.get(a_type, a_type)}")
-            st.markdown(f"- **Khuyến nghị xử lý (`recommended_action`):** {RECOMMENDED_ACTION_LABELS.get(a_act, a_act)}")
+            st.markdown(f"- **Tình trạng niêm yết:** {format_availability(row.get('availability_status'))}")
+            st.markdown(f"- **Mức cờ kiểm toán:** {a_sev}")
+            st.markdown(f"- **Phân loại kiểm toán:** {ANOMALY_TYPE_LABELS.get(a_type, a_type)}")
+            st.markdown(f"- **Khuyến nghị xử lý:** {RECOMMENDED_ACTION_LABELS.get(a_act, a_act)}")
             if row.get("anomaly_reasons"):
                 st.markdown(f"- **Lý do chi tiết:** {row['anomaly_reasons']}")
             st.divider()
@@ -614,20 +651,21 @@ def _render_real_sku_audit_mode(splits: dict, catalog: pd.DataFrame) -> None:
                 avg_sent = float(row.get("avg_sentiment_score", 0.0) or 0.0)
                 pos_ratio = float(row.get("sentiment_positive_ratio", 0.0) or 0.0) * 100.0
                 avg_rat = row.get("avg_rating")
-                rat_str = f"{float(avg_rat):.2f}★" if pd.notna(avg_rat) else "N/A"
+                rat_str = f"{float(avg_rat):.2f}★" if pd.notna(avg_rat) else "Chưa có"
                 st.markdown(
-                    f"- **Đánh giá khách hàng (NLP):** Có **{rev_cnt}** review hợp lệ · Sao TB: **{rat_str}** · "
-                    f"Tích cực PhoBERT: **{pos_ratio:.1f}%** (Điểm cảm xúc: `{avg_sent:+.3f}`)"
+                    f"- **Tiếng nói khách hàng:** Có **{rev_cnt}** đánh giá hợp lệ · Sao TB: **{rat_str}** · "
+                    f"Tích cực PhoBERT: **{pos_ratio:.1f}%** (Điểm cảm xúc: {avg_sent:+.3f})"
                 )
             else:
                 st.markdown(
-                    "- **Đánh giá khách hàng (NLP):** Sản phẩm thuộc nhóm Cold-Start (chưa có bình luận văn bản); "
-                    "mô hình sử dụng chỉ số uy tín cảm xúc thương hiệu (`brand_sentiment_prior`)."
+                    "- **Tiếng nói khách hàng:** Sản phẩm mới / chưa có bình luận văn bản (Cold-Start); "
+                    "mô hình sử dụng chỉ số uy tín cảm xúc của thương hiệu học từ tập huấn luyện."
                 )
 
-    st.markdown("**Đối chiếu giá niêm yết của các cấu hình tương đương trên 5 sàn**")
+    st.markdown("**Đối chiếu giá niêm yết của các cấu hình cùng phân khúc trên 5 sàn**")
     examples = similar_listings(catalog, category, row.to_dict(), limit=5)
-    display = examples[["product_name", "seller_name", "ram_gb", "storage_gb", "price_vnd", "anomaly_type", "anomaly_severity"]].copy()
+    display = examples[["product_name", "seller_name", "ram_gb", "storage_gb", "availability_status", "price_vnd", "anomaly_type", "anomaly_severity"]].copy()
+    display["availability_status"] = display["availability_status"].map(format_availability)
     display["price_vnd"] = display["price_vnd"].map(money)
     display["anomaly_type"] = display["anomaly_type"].map(ANOMALY_TYPE_LABELS).fillna("Bình thường")
     display["anomaly_severity"] = display["anomaly_severity"].map(SEVERITIES).fillna("Không có cờ")
@@ -637,6 +675,7 @@ def _render_real_sku_audit_mode(splits: dict, catalog: pd.DataFrame) -> None:
             "seller_name": "Nhà bán lẻ",
             "ram_gb": "RAM (GB)",
             "storage_gb": "Bộ nhớ (GB)",
+            "availability_status": "Trạng thái",
             "price_vnd": "Giá niêm yết",
             "anomaly_type": "Phân loại bất thường",
             "anomaly_severity": "Mức cờ",
@@ -706,10 +745,10 @@ def _render_compatible_simulator_mode(splits: dict, catalog: pd.DataFrame) -> No
                     key=f"{form_key}_seller",
                 )
                 if allow_custom:
-                    ram_max = 24 if category == "smartphone" else 128
+                    ram_max = int(compat.get("tier_ram_max", 24 if category == "smartphone" else 64))
                     raw_ram = sample.get("ram_gb")
                     def_ram = int(raw_ram) if pd.notna(raw_ram) and 2 <= float(raw_ram) <= ram_max else None
-                    ram = st.number_input("RAM (GB)", min_value=2, max_value=ram_max, value=def_ram, step=1)
+                    ram = st.number_input("RAM (GB)", min_value=2, max_value=ram_max, value=def_ram, step=2)
                 else:
                     ram_opts = [None, *compat["ram_gb_options"]]
                     ram_sample = int(round(float(sample["ram_gb"]))) if pd.notna(sample.get("ram_gb")) else None
@@ -731,9 +770,10 @@ def _render_compatible_simulator_mode(splits: dict, catalog: pd.DataFrame) -> No
                     pin = st.number_input(pin_label, min_value=1, max_value=20_000, value=def_pin, step=1)
             with b:
                 if allow_custom:
+                    rom_max = int(compat.get("tier_storage_max", 1024 if category == "smartphone" else 4096))
                     raw_rom = sample.get("storage_gb")
-                    def_rom = int(raw_rom) if pd.notna(raw_rom) and 32 <= float(raw_rom) <= 8192 else None
-                    storage = st.number_input("Bộ nhớ (GB)", min_value=32, max_value=8192, value=def_rom, step=32)
+                    def_rom = int(raw_rom) if pd.notna(raw_rom) and 32 <= float(raw_rom) <= rom_max else None
+                    storage = st.number_input("Bộ nhớ (GB)", min_value=32, max_value=rom_max, step=32, value=def_rom)
                 else:
                     rom_opts = [None, *compat["storage_gb_options"]]
                     rom_sample = int(round(float(sample["storage_gb"]))) if pd.notna(sample.get("storage_gb")) else None
@@ -791,7 +831,7 @@ def _render_compatible_simulator_mode(splits: dict, catalog: pd.DataFrame) -> No
                         "Công nghệ màn hình",
                         disp_opts,
                         index=preferred(disp_opts, sample.get("display_type_norm")),
-                        format_func=lambda v: "Không rõ" if v is None else v,
+                        format_func=format_display_type,
                         key=f"{form_key}_display",
                     )
                     raw_cam = sample.get("camera_mp")
@@ -807,6 +847,16 @@ def _render_compatible_simulator_mode(splits: dict, catalog: pd.DataFrame) -> No
                         key=f"{form_key}_network",
                     )
 
+            lifecycle_choice = st.selectbox(
+                "Bối cảnh vòng đời định giá",
+                ["auto", "active", "eol"],
+                format_func={
+                    "auto": "Tự động theo thế hệ thực tế của dòng máy (Khuyến nghị)",
+                    "active": "Định giá theo mặt bằng mở bán mới hiện hành",
+                    "eol": "Định giá theo mặt bằng xả kho / cuối vòng đời (EOL)",
+                }.get,
+                key=f"{form_key}_lifecycle",
+            )
             submitted = st.form_submit_button("Dự đoán giá", type="primary", disabled=device is None, **_STRETCH_KW)
 
     request = (category, key, brand, device)
@@ -815,7 +865,7 @@ def _render_compatible_simulator_mode(splits: dict, catalog: pd.DataFrame) -> No
             st.session_state.pop("prediction_result", None)
             with st.spinner("Đang ước lượng Giá trị Hợp lý theo cấu hình…"):
                 try:
-                    frame = prediction_frame(product, category, split)
+                    frame, sim_meta = build_simulation_frame(product, category, split, lifecycle_mode=lifecycle_choice)
                     model = cached_model(category, key)
                     price = float(model.predict(frame)[0])
                     if not np.isfinite(price) or price <= 0:
@@ -825,7 +875,7 @@ def _render_compatible_simulator_mode(splits: dict, catalog: pd.DataFrame) -> No
                         explanation_error = None
                     except (ImportError, ValueError, RuntimeError) as exc:
                         base, contributions, explanation_error = None, None, str(exc)
-                    st.session_state["prediction_result"] = (request, product, price, base, contributions, explanation_error)
+                    st.session_state["prediction_result"] = (request, product, price, base, contributions, explanation_error, sim_meta)
                 except (OSError, ValueError, SystemExit) as exc:
                     st.error(f"Chưa thể dự đoán. {exc}")
 
@@ -836,7 +886,7 @@ def _render_compatible_simulator_mode(splits: dict, catalog: pd.DataFrame) -> No
                 st.write("Chọn cấu hình tương thích rồi bấm **Dự đoán giá** để xem mức định giá tham chiếu và giải thích SHAP.")
             return
 
-        _, used, price, base, contributions, explanation_error = result
+        _, used, price, base, contributions, explanation_error, sim_meta = result
         with st.container(border=True):
             st.metric("Giá dự đoán", money(price))
             row = table(1).query("category == @category and model == @key")
@@ -844,13 +894,14 @@ def _render_compatible_simulator_mode(splits: dict, catalog: pd.DataFrame) -> No
                 typical = float(row.iloc[0]["mdape_pct"]) / 100
                 st.write(f"**Dải tham chiếu:** {money(max(0, price * (1 - typical)))} đến {money(price * (1 + typical))}")
                 st.caption(f"Dùng sai số phần trăm trung vị trên test ({typical:.1%}). Dải này không mang mức độ bao phủ xác suất.")
+            if sim_meta.get("lifecycle_inferred") == "eol_auto":
+                st.caption(
+                    "Hệ thống phát hiện dòng máy / vi xử lý này là thế hệ cũ đã ngừng kinh doanh (100% mẫu quan sát ở trạng thái EOL), "
+                    "nên tự động định giá theo mặt bằng cuối vòng đời để không cộng nhầm phần bù thế hệ mới."
+                )
 
-        unsupported = [
-            label for field, label in (("ram_gb", "RAM"), ("storage_gb", "bộ nhớ"))
-            if used[field] is not None and not pd.to_numeric(train[field], errors="coerce").eq(float(used[field])).any()
-        ]
-        if unsupported:
-            st.warning(f"Tập huấn luyện chưa từng xuất hiện mức {' và '.join(unsupported)} đã nhập. Đây là ngoại suy ngoài phân phối dữ liệu.")
+        for ood_msg in check_hardware_ood(used, category, train, split.y_train):
+            st.warning(ood_msg)
 
         st.subheader("Yếu tố kéo giá lên hoặc xuống")
         if explanation_error:
@@ -924,8 +975,8 @@ def anomaly_audit_tab() -> None:
     a1, a2, a3, a4 = st.columns(4)
     a1.metric("Tổng bản ghi kiểm toán", f"{total_rows:,}".replace(",", "."), f"{valid_price_rows:,} bản ghi có giá dương".replace(",", "."))
     a2.metric("Tổng listing gắn cờ (Hợp 3 PP)", f"{flagged_rows:,}".replace(",", "."), f"{100 * flagged_rows / total_rows:.2f}% toàn bộ dữ liệu")
-    a3.metric("Đồng thuận ≥ 2 phương pháp", f"{int((flags['methods_agree'] >= 2).sum())}", "Ưu tiên rà soát cao (Extreme)")
-    a4.metric("Siêu phẩm hợp lệ cần bảo toàn", f"{flagship_rows}", "rare_valid_flagship (Giữ lại)")
+    a3.metric("Đồng thuận ≥ 2 phương pháp", f"{int((flags['methods_agree'] >= 2).sum())}", "Ưu tiên rà soát cao")
+    a4.metric("Siêu phẩm hợp lệ cần bảo toàn", f"{flagship_rows}", "Flagship / Workstation hiếm (Giữ lại)")
 
     col_m, col_t = st.columns([1, 1.45])
     with col_m:
@@ -937,7 +988,7 @@ def anomaly_audit_tab() -> None:
                 **_STRETCH_KW,
             )
     with col_t:
-        st.markdown("**Phân rã theo 4 nhóm bản chất nghiệp vụ (`anomaly_type`)**")
+        st.markdown("**Phân rã theo 4 nhóm bản chất nghiệp vụ**")
         type_summary = summarize_tv7_types(flags)
         if not type_summary.empty:
             st.dataframe(
@@ -1021,15 +1072,15 @@ def anomaly_audit_tab() -> None:
         "Phân bố Log(Giá bán) theo RAM và mức độ bất thường trên 2 ngành hàng",
     )
     render_insight_box(
-        question="Vì sao trong Khoa học Dữ liệu không được xóa mù toàn bộ điểm ngoại lai (combined_flag) trước khi phân tích và mô hình hóa?",
+        question="Vì sao trong Khoa học Dữ liệu không được xóa mù toàn bộ điểm ngoại lai trước khi phân tích và mô hình hóa?",
         finding=(
             "Trong 715 bản ghi gắn cờ có 401 lỗi giá thấp/sai danh mục (như cáp sạc 189k, Galaxy Z Fold giá 390k hay 105 máy bàn iMac nằm trong mục laptop) "
-            "nhưng đồng thời có 65 siêu phẩm hợp lệ (rare_valid_flagship như MacBook Pro 128GB/8TB, ROG Strix SCAR, MSI Titan). "
-            "Thực nghiệm độ nhạy S5b chứng minh: xóa mù toàn bộ combined_flag làm mất 10/13 smartphone >=80M trong tập train và khiến MAE phân khúc cao tăng vọt gấp đôi từ 20,0M lên 40,4M."
+            "nhưng đồng thời có 65 siêu phẩm hợp lệ (như MacBook Pro 128GB/8TB, ROG Strix SCAR, MSI Titan). "
+            "Thực nghiệm độ nhạy S5b chứng minh: xóa cơ học toàn bộ bản ghi có cờ làm mất 10/13 smartphone >=80M trong tập train và khiến MAE phân khúc cao tăng vọt gấp đôi từ 20,0M lên 40,4M."
         ),
         action=(
-            "Áp dụng cơ chế xử lý phân tầng theo anomaly_type: chỉ loại bỏ nhóm lỗi danh mục/giá dưới sàn (filter_before_modeling), "
-            "sửa thông số bẩn (verify_or_correct_specs), và giữ nguyên nhóm siêu phẩm hợp lệ với biến đổi log-price."
+            "Áp dụng cơ chế xử lý phân tầng theo bản chất bất thường: chỉ loại bỏ nhóm lỗi danh mục/giá dưới sàn, "
+            "chuẩn hóa lại thông số bẩn, và giữ nguyên nhóm siêu phẩm hợp lệ với biến đổi log-price."
         ),
     )
 
@@ -1042,17 +1093,25 @@ def _render_benchmark_and_ablation() -> None:
     category = st.selectbox("Loại thiết bị", list(CATEGORIES), format_func=CATEGORIES.get, key="benchmark_category")
     benchmark = table(1).query("category == @category").copy()
     benchmark["Mô hình"] = benchmark["model"].map(MODELS)
+    bench_disp = benchmark[["Mô hình", "mae_vnd", "rmse_vnd", "mdape_pct", "r2", "latency_ms_per_sample", "model_size_mb", "mae_change_pct"]].copy()
+    bench_disp["mae_vnd"] = bench_disp["mae_vnd"].map(money)
+    bench_disp["rmse_vnd"] = bench_disp["rmse_vnd"].map(money)
+    bench_disp["mdape_pct"] = bench_disp["mdape_pct"].round(2)
+    bench_disp["r2"] = bench_disp["r2"].round(4)
+    bench_disp["latency_ms_per_sample"] = bench_disp["latency_ms_per_sample"].round(3)
+    bench_disp["model_size_mb"] = bench_disp["model_size_mb"].round(2)
+    bench_disp["mae_change_pct"] = bench_disp["mae_change_pct"].map(lambda v: f"{v:+.2f}%")
     names = {
-        "mae_vnd": "MAE (đ)",
-        "rmse_vnd": "RMSE (đ)",
+        "mae_vnd": "MAE",
+        "rmse_vnd": "RMSE",
         "mdape_pct": "MdAPE (%)",
         "r2": "R²",
         "latency_ms_per_sample": "Thời gian (ms/mẫu)",
         "model_size_mb": "Tệp (MB)",
-        "mae_change_pct": "MAE tăng khi che 20% RAM/bộ nhớ (%)",
+        "mae_change_pct": "MAE tăng khi che 20% RAM/bộ nhớ",
     }
-    st.caption("Đánh giá trên tập kiểm thử độc lập phân tách theo source_parent_id (Zero Data Leakage).")
-    st.dataframe(benchmark[["Mô hình", *names]].rename(columns=names).round(2), hide_index=True, **_STRETCH_KW)
+    st.caption("Đánh giá trên tập kiểm thử độc lập phân tách theo nhóm sản phẩm gốc (chống rò rỉ biến thể màu/dung lượng).")
+    st.dataframe(bench_disp.rename(columns=names), hide_index=True, **_STRETCH_KW)
     with st.expander("Xem bảng chỉ số đầy đủ (Bảng 10.1)"):
         st.dataframe(benchmark.drop(columns=["model", "category"], errors="ignore"), hide_index=True, **_STRETCH_KW)
 
@@ -1105,7 +1164,10 @@ def _render_benchmark_and_ablation() -> None:
         "mae_vnd": "MAE (đ)",
         "mae_change_vs_s4_pct": "MAE đổi so với S4 (%)",
     }
-    st.dataframe(sensitivity[list(s5_names)].rename(columns=s5_names).round(2), hide_index=True, **_STRETCH_KW)
+    s5_disp = sensitivity[list(s5_names)].copy()
+    s5_disp["mae_vnd"] = s5_disp["mae_vnd"].map(money)
+    s5_disp["mae_change_vs_s4_pct"] = s5_disp["mae_change_vs_s4_pct"].map(lambda v: f"{v:+.2f}%")
+    st.dataframe(s5_disp.rename(columns=s5_names), hide_index=True, **_STRETCH_KW)
     with st.expander("Xem Hình 10.3 tổng hợp Ablation & Độ nhạy lọc bất thường"):
         show_figure("fig_10_3_ablation_and_sensitivity_chart.png", "Hình 10.3 · Ablation S1–S4 và Độ nhạy lọc cờ bất thường")
 
@@ -1145,7 +1207,11 @@ def _render_error_diagnostics() -> None:
         "mape_pct": "MAPE (%)",
         "mean_signed_error_vnd": "Sai lệch có dấu TB (đ)",
     }
-    st.dataframe(slice_data[list(slice_names)].rename(columns=slice_names).round(2), hide_index=True, **_STRETCH_KW)
+    slice_disp = slice_data[list(slice_names)].copy()
+    slice_disp["mae_vnd"] = slice_disp["mae_vnd"].map(money)
+    slice_disp["mape_pct"] = slice_disp["mape_pct"].round(2)
+    slice_disp["mean_signed_error_vnd"] = slice_disp["mean_signed_error_vnd"].map(signed_money)
+    st.dataframe(slice_disp.rename(columns=slice_names), hide_index=True, **_STRETCH_KW)
 
     st.markdown("#### Kiểm toán 20 ca chênh lệch lớn nhất toàn tập kiểm thử (Bảng 10.7)")
     cases = table(7).query("category == @category").copy()
@@ -1156,13 +1222,16 @@ def _render_error_diagnostics() -> None:
         "product_name": "Sản phẩm",
         "seller_name": "Nhà bán lẻ",
         "model": "Mô hình lệch lớn nhất",
-        "recorded_price_vnd": "Giá ghi nhận (đ)",
-        "predicted_price_vnd": "Giá hợp lý dự đoán (đ)",
-        "absolute_error_vnd": "Độ lệch tuyệt đối (đ)",
+        "recorded_price_vnd": "Giá ghi nhận",
+        "predicted_price_vnd": "Giá hợp lý dự đoán",
+        "absolute_error_vnd": "Độ lệch tuyệt đối",
         "anomaly_severity": "Cờ kiểm toán",
         "anomaly_reasons": "Lý do gắn cờ",
     }
-    st.dataframe(cases[list(case_names)].rename(columns=case_names).round(0), hide_index=True, **_STRETCH_KW)
+    cases_disp = cases[list(case_names)].copy()
+    for col in ("recorded_price_vnd", "predicted_price_vnd", "absolute_error_vnd"):
+        cases_disp[col] = cases_disp[col].map(money)
+    st.dataframe(cases_disp.rename(columns=case_names), hide_index=True, **_STRETCH_KW)
     with st.expander("Xem Hình 10.1 & Hình 10.2 (300 DPI) trong báo cáo"):
         show_figure("fig_10_1_residual_and_actual_vs_pred.png", "Hình 10.1 · Giá dự đoán và phân phối phần dư")
         show_figure("fig_10_2_error_by_price_tier_and_seller.png", "Hình 10.2 · MAE theo phân khúc giá và nhà bán lẻ")
@@ -1226,9 +1295,9 @@ def main() -> None:
     st.html(
         """
         <section class="ds-banner" aria-label="Nền tảng Khoa học Dữ liệu Thị trường Công nghệ Đa sàn">
-          <span class="ds-tag">IT4930 · NHÓM 12 · DATA SCIENCE PLATFORM</span>
+          <span class="ds-tag">IT4930 · NHÓM 12 · KHẢO SÁT THỰC ĐỊA 14/10 – 17/10/2026</span>
           <h1>Phân tích Thị trường &amp; Thẩm định Giá Công nghệ Đa sàn</h1>
-          <p>Tích hợp dữ liệu từ 5 hệ thống bán lẻ Việt Nam: Khám phá quy luật định giá (EDA), Đồ thị cạnh tranh &amp; Điểm mù thị trường, Tiếng nói khách hàng (NLP), Kiểm toán bất thường danh mục và Thẩm định giá hợp lý giải thích được (XAI).</p>
+          <p>Tích hợp dữ liệu thực địa từ 5 hệ thống bán lẻ Việt Nam: Khám phá quy luật định giá (EDA), Cơ hội kinh doanh &amp; Đồ thị cạnh tranh, Tiếng nói khách hàng (NLP), Thẩm định giá hợp lý giải thích được (XAI) và Kiểm toán bất thường danh mục.</p>
         </section>
         """,
     )
