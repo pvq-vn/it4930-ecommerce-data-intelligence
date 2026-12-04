@@ -27,16 +27,15 @@ from demo_data import (
 )
 from market_data import (
     ANOMALY_TYPE_LABELS,
-    EDA_THEMES,
     RECOMMENDED_ACTION_LABELS,
     TV7_OUT_DIR,
-    get_eda_items,
+    get_slide_overview_items,
     get_tv6_charts,
     load_bipartite_html,
-    load_eda_table,
     load_jaccard_matrix,
     load_louvain_segments,
     load_platform_kpis,
+    load_retailer_price_position_summary,
     load_retailer_stats,
     load_structural_holes,
     load_tv6_aspect_by_category,
@@ -407,21 +406,15 @@ def overview_eda_tab() -> None:
         "→ Khám phá quy luật thị trường & kiểm định giả thuyết thống kê (EDA)."
     )
 
-    theme_key = st.selectbox(
-        "Chọn nhóm câu hỏi nghiên cứu EDA",
-        list(EDA_THEMES),
-        format_func=EDA_THEMES.get,
-        key="eda_theme_selector",
-    )
-    items = get_eda_items(theme_key)
-    for item in items:
+    for item in get_slide_overview_items():
         st.subheader(item["title"])
+        if item["key"] == "sku_density_heatmap":
+            pos_df = load_retailer_price_position_summary()
+            if not pos_df.empty:
+                st.markdown("**Năng lực cạnh tranh giá trên sản phẩm đối đầu trực tiếp (5 sàn)**")
+                st.dataframe(pos_df, hide_index=True, **_STRETCH_KW)
         show_image_path(item["figure_path"], item["title"])
         render_insight_box(item["question"], item["finding"], item["action"])
-        df_tbl = load_eda_table(item["table"])
-        if not df_tbl.empty:
-            with st.expander(f"Xem bảng thống kê gốc ({item['table']})"):
-                st.dataframe(df_tbl, hide_index=True, **_STRETCH_KW)
 
     st.info(
         "Lưu ý phương pháp luận EDA: Mọi hệ số tương quan (Pearson r, Spearman ρ) và kiểm định (ANOVA F, Kruskal-Wallis H, Mann-Whitney U) "

@@ -273,6 +273,73 @@ EDA_CHART_GUIDE: list[dict[str, str]] = [
 ]
 
 
+SLIDE_OVERVIEW_ITEMS: list[dict[str, Any]] = [
+    {
+        "key": "pricing_drivers",
+        "title": "1. Đối lập cấu trúc định giá Laptop vs. Smartphone & 3 Nghịch lý phần cứng",
+        "figure_path": EDA_FIG_DIR / "fig_2_2_pricing_drivers_comparison.png",
+        "question": "Thông số nào thực sự quyết định giá bán ở Laptop so với Smartphone, và đâu là 3 nghịch lý dễ khiến người mua đánh giá nhầm?",
+        "finding": (
+            "Laptop định giá theo năng lực tính toán: RAM dẫn đầu (ρ = +0,744, tăng 5,12× từ 18,99M → 97,14M), "
+            "CPU (H = 2.099,48), Pin Wh (+0,665) và GPU rời. Smartphone định giá theo phân tầng trải nghiệm & thương hiệu: "
+            "ROM (ρ = +0,703, tăng 11,97× từ 3,49M → 41,79M), màn OLED đắt gấp 4,21× LCD và Brand (H = 2.336). "
+            "Ba nghịch lý cần cảnh báo: Pin 5.000 mAh bão hòa mọi tầm giá (ρ = +0,036); Camera MP tương quan yếu (ρ = +0,179) "
+            "do máy rẻ đua 108MP; Màn hình Laptop 13–14 inch Ultrabook đắt hơn 15,6 inch (ρ = +0,143)."
+        ),
+        "action": (
+            "Tách đôi pipeline độc lập cho Laptop & Smartphone (do battery_wh khuyết 99,94% ở Smartphone), "
+            "biến đổi log(1+y) giảm độ lệch phân phối (+7,38 → −0,58), và đảm bảo đa cộng tuyến an toàn (VIF ≤ 2,98) "
+            "cho mô hình tuyến tính & SHAP."
+        ),
+    },
+    {
+        "key": "price_drift",
+        "title": "2. Trôi giá theo vòng đời tồn kho (Price Drift)",
+        "figure_path": EDA_FIG_DIR / "fig_3_3_availability_price_comparison.png",
+        "question": "Giá niêm yết của sản phẩm đang mở bán (in_stock) khác biệt ra sao so với hàng hết kho / ngừng kinh doanh (out_of_stock)?",
+        "finding": (
+            "Kiểm định Mann-Whitney U khẳng định hàng đang bán (in_stock) đắt hơn rõ rệt hàng hết kho (out_of_stock): "
+            "Laptop chênh +9,50 triệu VNĐ (+39,6%, p = 3,98 × 10⁻³⁷); Smartphone chênh +3,30 triệu VNĐ (+50,9%, p = 1,02 × 10⁻¹⁷)."
+        ),
+        "action": (
+            "Hàng hết kho thường là máy đời cũ (EOL) còn lưu giá xả kho lạc hậu. Bắt buộc đưa cờ is_out_of_stock vào mô hình định giá "
+            "để giá xả kho cũ không kéo tụt Fair Value của máy đời mới."
+        ),
+    },
+    {
+        "key": "jaccard_overlap",
+        "title": "3. Ma trận Jaccard Trùng lặp Danh mục giữa 5 Nhà bán lẻ",
+        "figure_path": MARKET_GRAPH_DIR / "reports" / "jaccard_similarity_heatmap.png",
+        "question": "Sau khi đồng nhất thực thể phần cứng về 4.414 sản phẩm chuẩn, mức độ bán trùng danh mục giữa 5 hệ thống bán lẻ khác nhau ra sao giữa Laptop và Smartphone?",
+        "finding": (
+            "Xuất hiện hai hình thái cạnh tranh đối lập: Laptop có độ trùng lặp cực thấp (tối đa chỉ 9,62% giữa FPT–TGDĐ) "
+            "do các hãng chia mã SKU riêng theo từng chuỗi để tránh đối đầu giá; ngược lại Smartphone đối đầu trực diện khốc liệt "
+            "(FPT–Viettel 27,16%, FPT–Hoàng Hà 23,23%, Hoàng Hà–Viettel 21,78%)."
+        ),
+        "action": (
+            "So sánh giá trực tiếp giữa nhiều sàn hiệu quả nhất ở nhóm Smartphone bán trùng; với Laptop cần kết hợp mô hình định giá "
+            "hợp lý theo cấu hình (Tab 3) vì phần lớn mã máy bán độc quyền theo từng chuỗi."
+        ),
+    },
+    {
+        "key": "sku_density_heatmap",
+        "title": "4. Vị thế giá 5 sàn & Bản đồ nhiệt mật độ SKU theo dải giá",
+        "figure_path": MARKET_GRAPH_DIR / "reports" / "segment_price_heatmap.png",
+        "question": "Vị thế cạnh tranh giá và độ phủ danh mục theo từng dải giá giữa 5 nhà bán lẻ đang phân bổ và bỏ trống ở đâu?",
+        "finding": (
+            "Trên sản phẩm đối đầu trực tiếp, Hoàng Hà dẫn đầu tỷ lệ thắng giá đáy (75,86% Laptop; 64,44% Smartphone), "
+            "còn CellphoneS áp đảo về độ rộng danh mục (2.350 Laptop; 1.039 Smartphone). Đồ thị hiệu năng (≤ 15%) & giá (≤ 20%) "
+            "phân cụm thành 63 phân khúc Louvain, phát hiện 94 khoảng trống thị trường: 72 điểm mù danh mục "
+            "(FPT/TGDĐ thiếu Laptop 6–17M ASUS/HP; Hoàng Hà thiếu 46–110M Apple/Lenovo) và 22 phân khúc cầu cao – ít sàn bán (độ phủ ≤ 1,25 sàn)."
+        ),
+        "action": (
+            "Định hướng nhập hàng B2B trực tiếp vào 94 khoảng trống ở Tab 2; đồng thời chỉ xuất gói đặc trưng không chứa giá "
+            "(điểm chuẩn CPU/GPU & hw_seller_count) sang mô hình định giá, tuyệt đối không đưa cụm Louvain có giá vào huấn luyện để chống rò rỉ dữ liệu."
+        ),
+    },
+]
+
+
 TV6_CHART_GUIDE: list[dict[str, str]] = [
     {
         "figure": "fig_4_2_topic_distribution.png",
@@ -391,6 +458,45 @@ def load_platform_kpis(catalog: pd.DataFrame | None = None) -> dict[str, Any]:
         "blind_spots": blind_spots,
         "underserved_segments": underserved,
     }
+
+
+def get_slide_overview_items() -> list[dict[str, Any]]:
+    return [dict(item) for item in SLIDE_OVERVIEW_ITEMS]
+
+
+def load_retailer_price_position_summary() -> pd.DataFrame:
+    laptop = load_retailer_stats("laptop")
+    smartphone = load_retailer_stats("smartphone")
+    if laptop.empty or smartphone.empty:
+        return pd.DataFrame()
+
+    lap_sub = laptop[["retailer", "total_canonical_products", "price_leader_win_rate_pct"]].rename(
+        columns={
+            "total_canonical_products": "Lap. SP",
+            "price_leader_win_rate_pct": "Lap. Win (%)",
+        }
+    )
+    ph_sub = smartphone[["retailer", "total_canonical_products", "price_leader_win_rate_pct"]].rename(
+        columns={
+            "total_canonical_products": "Ph. SP",
+            "price_leader_win_rate_pct": "Ph. Win (%)",
+        }
+    )
+    merged = pd.merge(lap_sub, ph_sub, on="retailer", how="outer")
+    label_map = {
+        "FPT": "FPT Shop",
+        "Viettel": "Viettel Store",
+        "Hoàng Hà": "Hoàng Hà",
+        "CellphoneS": "CellphoneS",
+        "TGDĐ": "TGDĐ",
+    }
+    merged["Nhà bán lẻ"] = merged["retailer"].map(lambda x: label_map.get(x, x))
+    merged["Lap. SP"] = pd.to_numeric(merged["Lap. SP"], errors="coerce").fillna(0).astype(int)
+    merged["Ph. SP"] = pd.to_numeric(merged["Ph. SP"], errors="coerce").fillna(0).astype(int)
+    merged["Lap. Win (%)"] = pd.to_numeric(merged["Lap. Win (%)"], errors="coerce").round(2)
+    merged["Ph. Win (%)"] = pd.to_numeric(merged["Ph. Win (%)"], errors="coerce").round(2)
+    merged = merged.sort_values("Lap. Win (%)", ascending=False).reset_index(drop=True)
+    return merged[["Nhà bán lẻ", "Lap. SP", "Lap. Win (%)", "Ph. SP", "Ph. Win (%)"]]
 
 
 def get_eda_items(theme_key: str | None = None) -> list[dict[str, Any]]:
