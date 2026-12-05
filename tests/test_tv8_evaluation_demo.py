@@ -214,6 +214,20 @@ def test_market_data_loaders_cover_all_tv1_to_tv7_pillars(market_api):
         assert item["figure_path"].is_file()
         assert item["question"] and item["finding"] and item["action"]
 
+    slide_items = market_api.get_slide_overview_items()
+    assert len(slide_items) == 4
+    for item in slide_items:
+        assert item["figure_path"].is_file()
+        assert item["question"] and item["finding"] and item["action"]
+        assert "Tab 3" not in item["action"]
+    assert "Tab 4" in next(i["action"] for i in slide_items if i["key"] == "jaccard_overlap")
+
+    pos_df = market_api.load_retailer_price_position_summary()
+    assert list(pos_df.columns) == ["Nhà bán lẻ", "Lap. SP", "Lap. Win (%)", "Ph. SP", "Ph. Win (%)"]
+    assert len(pos_df) == 5
+    assert pos_df.iloc[0]["Nhà bán lẻ"] == "Hoàng Hà"
+    assert pos_df.iloc[0]["Lap. Win (%)"] == pytest.approx(75.86, abs=0.01)
+
     holes = market_api.load_structural_holes()
     assert len(holes) == 94
     assert int(holes["gap_type"].eq("retailer_blind_spot").sum()) == 72
@@ -263,6 +277,8 @@ def test_app_renders_six_tabs_and_supports_both_fair_value_modes():
     app = AppTest.from_file(str(DEMO / "app.py"), default_timeout=90).run()
     assert [tab.label for tab in app.tabs] == EXPECTED_TABS
     assert not app.exception and not app.error
+    assert app.tabs[0].radio(key="tab1_overview_mode").value == "slide_highlights"
+    assert len(app.tabs[0].subheader) == 4
     assert app.tabs[1].selectbox(key="market_target").value == "Viettel"
 
     graph_tab, review_tab = app.tabs[1], app.tabs[2]
@@ -287,6 +303,13 @@ def test_app_renders_six_tabs_and_supports_both_fair_value_modes():
     for el in [*app.tabs, *app.metric, *app.subheader]:
         txt = getattr(el, "label", "") or getattr(el, "value", "")
         assert not tv_pat.search(str(txt)), f"Unexpected TV tag in UI element: {txt}"
+
+    # Verify Tab 1 can switch from 4-chart slide highlights to full 15-chart EDA drill-down
+    app.radio(key="tab1_overview_mode").set_value("full_eda").run()
+    assert not app.exception and not app.error
+    assert app.tabs[0].selectbox(key="eda_theme_selector").value == "market_price_discount"
+    app.radio(key="tab1_overview_mode").set_value("slide_highlights").run()
+    assert not app.exception and not app.error
 
     # Verify Light <-> Dark mode toggle works cleanly in both directions
     app.toggle(key="dark_mode_toggle").set_value(True).run()

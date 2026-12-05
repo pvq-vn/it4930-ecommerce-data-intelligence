@@ -23,7 +23,7 @@ Mở địa chỉ `http://127.0.0.1:8501` trên trình duyệt nếu chưa tự 
 
 1. **Tab 1 — Tổng quan & Quy luật giá**
    - Hiển thị các chỉ số KPI toàn cảnh thị trường đọc trực tiếp từ dữ liệu đã kiểm toán (`10.316` dòng niêm yết, `15.805` đánh giá với `14.869` văn bản hợp lệ, `4.414` sản phẩm chuẩn hóa liên sàn, `8.132` bản ghi sạch đủ điều kiện định giá).
-   - Trình bày đầy đủ **15 biểu đồ EDA chuẩn 300 DPI** chia theo 4 chủ đề lớn. Mỗi biểu đồ đi kèm khung diễn giải 3 bước bắt buộc: **Câu hỏi nghiệp vụ → Phát hiện định lượng → Ý nghĩa kinh doanh & Quyết định phân tích**, cùng bảng CSV gốc thu gọn bên dưới.
+   - Cung cấp công tắc 2 chế độ xem ngay đầu tab: chế độ mặc định **Tổng hợp cốt lõi** trình bày nhanh 4 biểu đồ trọng tâm (đối lập cấu trúc định giá & 3 nghịch lý, trôi giá tồn kho, ma trận trùng lặp Jaccard, bản đồ nhiệt mật độ SKU kèm **bảng vị thế cạnh tranh giá 5 sàn**); chế độ **Khám phá đầy đủ 15 biểu đồ EDA** cho phép lọc theo 4 nhóm câu hỏi nghiên cứu cùng toàn bộ bảng CSV gốc. Mỗi biểu đồ đi kèm khung diễn giải 3 bước: **Câu hỏi nghiệp vụ → Phát hiện định lượng → Ý nghĩa kinh doanh & Quyết định phân tích**.
 
 2. **Tab 2 — `Cơ hội kinh doanh`**
    - Tìm cơ hội bổ sung danh mục và dòng máy/cấu hình phù hợp; bảng chỉ dùng giá ghi nhận tại nguồn. Bản đồ, đồ thị quan hệ và thông tin nơi bán hỗ trợ đối chiếu. Nhãn hiển thị tiếng Việt; thông tin nguồn nằm trong phần mở thêm. Luồng sử dụng chi tiết ở phần dưới.
@@ -63,7 +63,7 @@ Mở địa chỉ `http://127.0.0.1:8501` trên trình duyệt nếu chưa tự 
 | `market_graph_embed.py` | Nhúng tài nguyên PyVis cục bộ, không phụ thuộc CDN bên ngoài |
 | `market_labels.py`, `streamlit_compat.py` | Nhãn tiếng Việt và tham số độ rộng theo API Streamlit đang cài |
 | `market_opportunity_data.py` | Loader schema cơ hội, adapter cấu hình quan sát sang mô hình định giá và xuất CSV an toàn |
-| `market_data.py` | Tầng nạp dữ liệu an toàn và từ điển diễn giải nghiệp vụ 3 bước cho EDA, Đồ thị, NLP và Kiểm toán |
+| `market_data.py` | Tầng nạp dữ liệu an toàn, gói tổng hợp 4 biểu đồ cốt lõi + bảng vị thế giá 5 sàn (`get_slide_overview_items`, `load_retailer_price_position_summary`) và từ điển diễn giải nghiệp vụ 3 bước cho 15 biểu đồ EDA, Đồ thị, NLP và Kiểm toán |
 | `demo_data.py` | Tầng phục vụ mô hình định giá, làm giàu catalog 8.132 dòng, kiểm toán `audit_listing_fair_value()`, mô phỏng có tra cứu benchmark `build_simulation_frame()`, cảnh báo ngoại suy có điều kiện `check_hardware_ood()`, đối sánh cùng phân khúc `similar_listings()` và giải thích SHAP VNĐ gộp nhóm |
 | `model_loader.py` | Nạp an toàn 6 pipeline `.pkl` và chuẩn hóa bí danh nhãn đầu vào (`canonicalize_input`) |
 | `prepare_test_data.py` | Tái tạo phép chia `GroupShuffleSplit` theo `source_parent_id` đồng bộ `listing_id_crosswalk.csv` |

@@ -69,7 +69,7 @@ python -m streamlit run src/evaluation_demo/app.py --server.address 127.0.0.1
 ```
 
 Ứng dụng mở tại `http://127.0.0.1:8501`, hỗ trợ **chuyển đổi Sáng / Tối (Light / Dark Mode)** ở góc trên bên phải, gồm **6 tab nghiệp vụ**:
-1. **Tổng quan & Quy luật giá**: KPI thị trường + 15 biểu đồ EDA kèm hộp diễn giải *Câu hỏi nghiệp vụ → Phát hiện định lượng → Ý nghĩa & Hành động*.
+1. **Tổng quan & Quy luật giá**: KPI thị trường (khảo sát `14/10 – 17/10/2026`), chế độ mặc định hiển thị **4 biểu đồ cốt lõi & bảng vị thế giá 5 sàn** kèm công tắc chuyển nhanh sang đầy đủ **15 biểu đồ EDA 300 DPI** và bảng thống kê gốc theo khung *Câu hỏi nghiệp vụ → Phát hiện định lượng → Ý nghĩa & Hành động*.
 2. **Cơ hội kinh doanh**: Chọn nhà bán lẻ, ngành hàng và khoảng giá để xem phân khúc có thể bổ sung vào danh mục, sản phẩm đề xuất với **giá tại nguồn** và mức phù hợp cấu hình. Bản đồ và Graph tương tác giúp đối chiếu cơ hội; thông tin nguồn, Jaccard và phương pháp nằm trong phần mở thêm. Xem [hướng dẫn cơ hội kinh doanh](src/evaluation_demo/README.md#cơ-hội-kinh-doanh).
 3. **Tiếng nói khách hàng**: Phân tích PhoBERT / LDA (đã lọc stop-word tiếng Việt) / ABSA.
 4. **Thẩm định giá hợp lý**:

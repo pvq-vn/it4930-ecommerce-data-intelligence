@@ -33,9 +33,11 @@ from market_data import (
     RECOMMENDED_ACTION_LABELS,
     TV7_OUT_DIR,
     get_eda_items,
+    get_slide_overview_items,
     get_tv6_charts,
     load_eda_table,
     load_platform_kpis,
+    load_retailer_price_position_summary,
     load_tv6_aspect_by_category,
     load_tv6_aspect_summary,
     load_tv6_lda_topics,
@@ -413,21 +415,50 @@ def overview_eda_tab() -> None:
             f"**{kpis['in_stock_cps_share_pct']:.1f}%**, và toàn bộ phân tích cạnh tranh đều quy chiếu về **{kpis['canonical_products']:,} sản phẩm chuẩn** để triệt tiêu thiên lệch cỡ mẫu.".replace(",", ".")
         )
 
-    theme_key = st.selectbox(
-        "Chọn nhóm câu hỏi nghiên cứu EDA",
-        list(EDA_THEMES),
-        format_func=EDA_THEMES.get,
-        key="eda_theme_selector",
+    overview_mode = st.radio(
+        "Chế độ xem Tổng quan & EDA",
+        options=("slide_highlights", "full_eda"),
+        format_func=lambda key: (
+            "Tổng hợp cốt lõi (4 biểu đồ trọng tâm & Bảng vị thế giá 5 sàn)"
+            if key == "slide_highlights"
+            else "Khám phá đầy đủ 15 biểu đồ EDA & bảng số liệu gốc"
+        ),
+        horizontal=True,
+        key="tab1_overview_mode",
     )
-    items = get_eda_items(theme_key)
-    for item in items:
-        st.subheader(item["title"])
-        show_image_path(item["figure_path"], item["title"])
-        render_insight_box(item["question"], item["finding"], item["action"])
-        df_tbl = load_eda_table(item["table"])
-        if not df_tbl.empty:
-            with st.expander(f"Xem bảng thống kê gốc ({item['table']})"):
-                st.dataframe(df_tbl, hide_index=True, **_STRETCH_KW)
+
+    if overview_mode == "slide_highlights":
+        for item in get_slide_overview_items():
+            st.subheader(item["title"])
+            if item["key"] == "sku_density_heatmap":
+                pos_df = load_retailer_price_position_summary()
+                if not pos_df.empty:
+                    st.markdown("**Năng lực cạnh tranh giá trên sản phẩm đối đầu trực tiếp (5 sàn)**")
+                    st.dataframe(pos_df, hide_index=True, **_STRETCH_KW)
+            show_image_path(item["figure_path"], item["title"])
+            render_insight_box(item["question"], item["finding"], item["action"])
+            table_name = item.get("table")
+            if table_name:
+                df_tbl = load_eda_table(table_name)
+                if not df_tbl.empty:
+                    with st.expander(f"Xem bảng thống kê gốc ({table_name})"):
+                        st.dataframe(df_tbl, hide_index=True, **_STRETCH_KW)
+    else:
+        theme_key = st.selectbox(
+            "Chọn nhóm câu hỏi nghiên cứu EDA",
+            list(EDA_THEMES),
+            format_func=EDA_THEMES.get,
+            key="eda_theme_selector",
+        )
+        items = get_eda_items(theme_key)
+        for item in items:
+            st.subheader(item["title"])
+            show_image_path(item["figure_path"], item["title"])
+            render_insight_box(item["question"], item["finding"], item["action"])
+            df_tbl = load_eda_table(item["table"])
+            if not df_tbl.empty:
+                with st.expander(f"Xem bảng thống kê gốc ({item['table']})"):
+                    st.dataframe(df_tbl, hide_index=True, **_STRETCH_KW)
 
     st.info(
         "Lưu ý phương pháp luận EDA: Mọi hệ số tương quan (Pearson r, Spearman ρ) và kiểm định (ANOVA F, Kruskal-Wallis H, Mann-Whitney U) "
