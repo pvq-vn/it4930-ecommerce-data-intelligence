@@ -1,0 +1,110 @@
+{
+  "source_commit": "5b8d0e70885cd963a78960910261b1f0aeb1f15a",
+  "snapshot_id": "f51707f9cb1c0101485f",
+  "input_sha256": {
+    "market/canonical_products_segmented.csv": "0665bfa63bccca75b0c377fa8e346ce49f5e82b08cafa278bbe3b73a99bb890d",
+    "market/canonical_listings.jsonl": "063fbcf9c7f21db5bcb1d90ec6f14f200a74e8086835a39276959d7984c8f8ee",
+    "market/laptop_benchmarks.jsonl": "076a2d70799404e8036046bcfd8778aa6c02aacda0aaff06bf94d48b7b682818",
+    "market/smartphone_benchmarks.jsonl": "e4198e5b949ca4ebfc6b364ffc514e29e3b200a83eaddbf21f9fcf8481880b8c",
+    "processed/products_cleaned.jsonl": "2cd52dcd0897167f82bee09421ed495ef5943bfc54691addf87a4179faf835a7",
+    "processed/products_processed.jsonl": "df919e14648889b203d7921bc667e3169d76baed27b72ff0ffdf4d03e1532cd9",
+    "processed/listing_id_crosswalk.csv": "d0011b144e4745e0fca4fb4a2db680e52663c91ab04e048118d12bf2cae7221f"
+  },
+  "context": {
+    "audience": "retailer",
+    "target_retailer": "Viettel",
+    "top_k": 5,
+    "budget": null
+  },
+  "categories": {
+    "laptop": {
+      "groups": {
+        "hot": {
+          "ready_opportunities": 5,
+          "recommendation_rows": 23,
+          "unique_models": 23,
+          "maximum_rows": 25,
+          "per_opportunity": {
+            "4f8929f8cd69322546f1": 3,
+            "5d492bb05c3f4b940e9d": 5,
+            "9e1121769b02d6d3d73f": 5,
+            "b7b4ed406628d60fceb2": 5,
+            "ca8a772b289a20be0df3": 5
+          }
+        },
+        "gap": {
+          "ready_opportunities": 3,
+          "recommendation_rows": 13,
+          "unique_models": 13,
+          "maximum_rows": 15,
+          "per_opportunity": {
+            "0dcf799719337ef87f17": 3,
+            "2920ad2d26721016bf40": 5,
+            "cdbdf14774c5e7de9391": 5
+          }
+        }
+      },
+      "total_recommendation_rows": 36,
+      "total_unique_models": 23
+    },
+    "smartphone": {
+      "groups": {
+        "hot": {
+          "ready_opportunities": 7,
+          "recommendation_rows": 31,
+          "unique_models": 30,
+          "maximum_rows": 35,
+          "per_opportunity": {
+            "47a9e6d759ace223dd39": 5,
+            "73ca34c6ad268758a8be": 5,
+            "7ef7304fa7de82b0373b": 5,
+            "9d8e9598a09caf576e1c": 1,
+            "afbba8879cc57bc2ac81": 5,
+            "dcb8889e2b24fbbae627": 5,
+            "e6a2f3b9f11b3c78fe02": 5
+          }
+        },
+        "gap": {
+          "ready_opportunities": 1,
+          "recommendation_rows": 1,
+          "unique_models": 1,
+          "maximum_rows": 5,
+          "per_opportunity": {
+            "4226e673839f253d559e": 1
+          }
+        }
+      },
+      "total_recommendation_rows": 32,
+      "total_unique_models": 30
+    }
+  },
+  "macbook_case": {
+    "listing_record_id": "4028f51e4ca9a55276e9012f96e945ec6b675c5abf85fb6f9d5304dceffa7c39",
+    "opportunity_type": "hot",
+    "community_id": "laptop_c10",
+    "price_vnd": 57990000.0,
+    "cpu_score": 64.1,
+    "ram_gb": 24.0,
+    "storage_gb": 1024.0,
+    "price_reference": 58240000.0,
+    "cpu_reference": 64.1,
+    "ram_reference": 24.0,
+    "storage_reference": 1024.0,
+    "gpu_reference": null,
+    "price_fit": 0.9957074175824175,
+    "cpu_fit": 1.0,
+    "gpu_fit": null,
+    "ram_fit": 1.0,
+    "storage_fit": 1.0,
+    "fit_score": 99.84849709114415,
+    "evidence_coverage": 0.85,
+    "weights": {
+      "cpu": 0.3,
+      "gpu": 0.15,
+      "price": 0.3,
+      "ram": 0.15,
+      "storage": 0.1
+    },
+    "recomputed_fit": 99.84849709114415
+  }
+}
