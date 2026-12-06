@@ -63,10 +63,10 @@ def render_ablation_figure(
     for row in charger_df.to_dict(orient="records"):
         lookup[("S2A", row["category"], row["model"])] = row
 
-    fig, axes = plt.subplots(2, 2, figsize=(9.0, 5.6), dpi=DPI, constrained_layout=True)
+    fig, axes = plt.subplots(2, 2, figsize=(9.4, 5.8), dpi=DPI, constrained_layout=True)
     fig.suptitle(
-        "Figure 10.3   Model ablation and anomaly sensitivity",
-        fontsize=13,
+        "Model ablation and anomaly flag filtering",
+        fontsize=12.5,
         fontweight="bold",
         color=INK,
         x=0.02,
@@ -90,29 +90,58 @@ def render_ablation_figure(
                 x_line,
                 vals,
                 marker="o",
-                linewidth=2.2,
+                linewidth=2.4,
+                markersize=6,
                 color=PALETTE[model],
                 label=MODEL_NAMES[model] if row_idx == 0 else None,
             )
+            if model == "lgbm":
+                for xi, yi in zip(x_line, vals):
+                    dy = -14 if (category == "laptop" and xi < 2) else 7
+                    ax_line.annotate(
+                        f"{yi:.2f}",
+                        (xi, yi),
+                        textcoords="offset points",
+                        xytext=(0, dy),
+                        ha="center",
+                        fontsize=8.5,
+                        fontweight="bold",
+                        color=PALETTE[model],
+                    )
+        ax_line.margins(y=0.16)
         ax_line.set_xticks(x_line, stages)
-        ax_line.set_ylabel("MAE (million VND)", color=MUTED, fontsize=9)
-        ax_line.set_title(f"{label} | Feature ablation", color=INK, fontweight="bold", fontsize=10, loc="left")
+        ax_line.set_ylabel("MAE (million VND)", color=MUTED, fontsize=9.5)
+        ax_line.set_title(f"{label} | Feature ablation", color=INK, fontweight="bold", fontsize=10.5, loc="left")
 
-        sens_stages = ["S5a", "S5b"]
+        sens_stages = ["S5a (Selective)", "S5b (Drop all)"]
         x_bar = np.arange(len(sens_stages))
         width = 0.24
         for m_idx, model in enumerate(("ridge", "rf", "lgbm")):
-            vals = [float(lookup[(st, category, model)]["mae_change_vs_s4_pct"]) for st in sens_stages]
-            ax_bar.bar(
+            vals = [float(lookup[(st, category, model)]["mae_change_vs_s4_pct"]) for st in ("S5a", "S5b")]
+            bars = ax_bar.bar(
                 x_bar + (m_idx - 1) * width,
                 vals,
                 width=width,
                 color=PALETTE[model],
             )
+            if model == "lgbm":
+                for b, v in zip(bars, vals):
+                    offset_y = 3 if v >= 0 else -10
+                    ax_bar.annotate(
+                        f"{v:+.1f}%",
+                        (b.get_x() + b.get_width() / 2, v),
+                        textcoords="offset points",
+                        xytext=(0, offset_y),
+                        ha="center",
+                        fontsize=8,
+                        fontweight="bold",
+                        color=PALETTE[model],
+                    )
+        ax_bar.margins(y=0.16)
         ax_bar.axhline(0.0, color=MUTED, linewidth=0.9)
         ax_bar.set_xticks(x_bar, sens_stages)
-        ax_bar.set_ylabel("MAE change vs S4 (%)", color=MUTED, fontsize=9)
-        ax_bar.set_title(f"{label} | Anomaly sensitivity", color=INK, fontweight="bold", fontsize=10, loc="left")
+        ax_bar.set_ylabel("MAE change vs S4 (%)", color=MUTED, fontsize=9.5)
+        ax_bar.set_title(f"{label} | Anomaly flag filtering", color=INK, fontweight="bold", fontsize=10.5, loc="left")
 
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper right", frameon=False, ncol=3, fontsize=9)
@@ -136,7 +165,7 @@ def render_error_diagnostic_figures(
     # Figure 10.1
     fig1, axes1 = plt.subplots(2, 2, figsize=(9.0, 5.7), dpi=DPI, constrained_layout=True)
     fig1.suptitle(
-        "Figure 10.1   Price predictions and residuals",
+        "Price predictions and relative residuals",
         fontsize=13,
         fontweight="bold",
         color=INK,
@@ -186,7 +215,7 @@ def render_error_diagnostic_figures(
     # Figure 10.2
     fig2, axes2 = plt.subplots(2, 2, figsize=(9.0, 5.7), dpi=DPI, constrained_layout=True)
     fig2.suptitle(
-        "Figure 10.2   MAE by price tier and retailer",
+        "MAE by price tier and retailer",
         fontsize=13,
         fontweight="bold",
         color=INK,
@@ -257,66 +286,132 @@ def render_explainability_figures(
         means = [float(f["mean_abs"]) for f in features][::-1]
 
         fig, (ax_bee, ax_bar) = plt.subplots(
-            1, 2, figsize=(9.0, 5.0), dpi=DPI, gridspec_kw={"width_ratios": [1.8, 1.0]}, constrained_layout=True
+            1, 2, figsize=(9.6, 5.5), dpi=DPI, gridspec_kw={"width_ratios": [1.85, 1.0]}
         )
         fig.suptitle(
-            f"Figure 10.{fig_num}   SHAP summary | {cat.title()} (n={summary['n_test']})",
-            fontsize=12.5,
+            f"Global TreeSHAP summary | {cat.title()} (n={summary['n_test']})",
+            fontsize=13,
             fontweight="bold",
             color=INK,
             x=0.02,
+            y=0.965,
             ha="left",
         )
         _style_axis(ax_bee)
         _style_axis(ax_bar)
         y_pos = np.arange(len(features))
+        sc_mappable = None
         for idx, feat in enumerate(features[::-1]):
             pts = feat.get("points", [])
-            xs = [float(p["shap"]) for p in pts]
-            ys = np.full(len(xs), idx, dtype=float) + np.linspace(-0.22, 0.22, max(len(xs), 1))[: len(xs)]
-            cs = [float(p["value"]) if p.get("value") is not None else 0.5 for p in pts]
-            ax_bee.scatter(xs, ys, c=cs, cmap="coolwarm", s=8, alpha=0.65, vmin=0, vmax=1)
+            num_x, num_y, num_c = [], [], []
+            cat_x, cat_y = [], []
+            for j, p in enumerate(pts):
+                xv = float(p["shap"])
+                off = float(p["offset"]) if p.get("offset") is not None else (-0.22 + 0.44 * (j / max(len(pts) - 1, 1)))
+                yv = idx + off * 0.72
+                cv = p.get("color_value", p.get("value"))
+                if cv is None:
+                    cat_x.append(xv)
+                    cat_y.append(yv)
+                else:
+                    num_x.append(xv)
+                    num_y.append(yv)
+                    num_c.append(float(cv))
+            if cat_x:
+                ax_bee.scatter(cat_x, cat_y, color="#8D9EAE", s=8, alpha=0.55, edgecolors="none")
+            if num_x:
+                sc_mappable = ax_bee.scatter(
+                    num_x, num_y, c=num_c, cmap="coolwarm", s=9, alpha=0.72, vmin=0, vmax=1, edgecolors="none"
+                )
         ax_bee.axvline(0.0, color=MUTED, linewidth=0.9)
         ax_bee.set_yticks(y_pos, labels)
         ax_bee.set_xlabel("SHAP value (log1p space)", color=MUTED, fontsize=8.5)
-        ax_bee.set_title("SHAP values by listing", color=INK, fontweight="bold", fontsize=9.5, loc="left")
+        ax_bee.set_title("SHAP values by listing (blue=low, red=high, grey=categorical)", color=INK, fontweight="bold", fontsize=9.2, loc="left", pad=8)
+        if sc_mappable is not None:
+            cbar = fig.colorbar(sc_mappable, ax=ax_bee, fraction=0.03, pad=0.02)
+            cbar.set_ticks([0.0, 1.0])
+            cbar.set_ticklabels(["Low", "High"])
+            cbar.ax.tick_params(labelsize=8, colors=MUTED)
 
         ax_bar.barh(y_pos, means, color=PALETTE["lgbm"], height=0.6)
         ax_bar.set_yticks(y_pos, [])
         ax_bar.set_xlabel("Mean |SHAP|", color=MUTED, fontsize=8.5)
-        ax_bar.set_title("Mean absolute SHAP", color=INK, fontweight="bold", fontsize=9.5, loc="left")
+        ax_bar.set_title("Mean absolute SHAP", color=INK, fontweight="bold", fontsize=9.5, loc="left", pad=8)
 
+        fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.91])
         out = figure_dir / f"fig_10_{fig_num}_shap_summary_{cat}.png"
-        fig.savefig(out, dpi=DPI, facecolor="white")
+        fig.savefig(out, dpi=DPI, facecolor="white", bbox_inches="tight", pad_inches=0.18)
         plt.close(fig)
         outputs.append(out)
 
-    # Figure 10.6 (Local Waterfall examples)
-    locals_list = data["local"]
-    fig_w, axes_w = plt.subplots(1, len(locals_list), figsize=(9.6, 4.6), dpi=DPI, constrained_layout=True)
+    # Figure 10.6 (Local Grouped TreeSHAP Waterfall examples)
+    locals_list = data.get("local_grouped", data["local"])
+    fig_w, axes_w = plt.subplots(1, len(locals_list), figsize=(13.2, 5.4), dpi=DPI)
     if len(locals_list) == 1:
         axes_w = [axes_w]
-    fig_w.suptitle("Figure 10.6   Local SHAP explanations (VND)", fontsize=12.5, fontweight="bold", color=INK, x=0.02, ha="left")
+    fig_w.suptitle(
+        "Local grouped TreeSHAP explanations (CPU/GPU composite, million VND)",
+        fontsize=13,
+        fontweight="bold",
+        color=INK,
+        x=0.015,
+        y=0.97,
+        ha="left",
+    )
     for ax, case in zip(axes_w, locals_list):
         _style_axis(ax)
         steps = case["steps"][::-1]
         y_pos = np.arange(len(steps))
         deltas = [float(s["delta_vnd"]) / 1e6 for s in steps]
         colors = ["#CE572E" if d >= 0 else "#196A9F" for d in deltas]
-        ax.barh(y_pos, deltas, color=colors, height=0.6)
+        bars = ax.barh(y_pos, deltas, color=colors, height=0.58)
         ax.axvline(0.0, color=MUTED, linewidth=0.9)
-        ax.set_yticks(y_pos, [s["label"] for s in steps], fontsize=7.5)
-        ax.set_xlabel("Contribution (M VND)", color=MUTED, fontsize=8)
-        ax.set_title(f"{case['tier']} ({case['category']})", color=INK, fontweight="bold", fontsize=9, loc="left")
+        ax.set_yticks(y_pos, [s["label"] for s in steps], fontsize=8.3)
+        ax.set_xlabel("Contribution (million VND)", color=MUTED, fontsize=8.8)
+        actual_m = f"{float(case['actual_vnd']) / 1e6:.1f}".replace(".", ",")
+        base_m = f"{float(case['baseline_vnd']) / 1e6:.1f}".replace(".", ",")
+        pred_m = f"{float(case['predicted_vnd']) / 1e6:.1f}".replace(".", ",")
+        short_name = str(case.get("name", ""))
+        if len(short_name) > 26:
+            short_name = short_name[:24].rstrip() + "…"
+        ax.set_title(
+            f"{case['tier']} ({case['category'].title()})\n{short_name}\nThực tế {actual_m}M | Nền {base_m}M → Dự báo {pred_m}M",
+            color=INK,
+            fontweight="bold",
+            fontsize=8.4,
+            loc="left",
+            pad=8,
+        )
+        lo = min(0.0, min(deltas))
+        hi = max(0.0, max(deltas))
+        span = max(hi - lo, 1.0)
+        left_pad = span * 0.52 if lo < 0 else span * 0.08
+        right_pad = span * 0.42 if hi > 0 else span * 0.12
+        ax.set_xlim(lo - left_pad, hi + right_pad)
+        for b, d in zip(bars, deltas):
+            ha = "left" if d >= 0 else "right"
+            dx = span * 0.04 if d >= 0 else -span * 0.04
+            lbl = f"{d:+.2f}M".replace(".", ",")
+            ax.text(
+                d + dx,
+                b.get_y() + b.get_height() / 2,
+                lbl,
+                va="center",
+                ha=ha,
+                fontsize=7.9,
+                fontweight="bold",
+                color=INK,
+            )
+    fig_w.tight_layout(rect=[0.0, 0.0, 1.0, 0.90], w_pad=2.4)
     out6 = figure_dir / "fig_10_6_shap_waterfall_examples.png"
-    fig_w.savefig(out6, dpi=DPI, facecolor="white")
+    fig_w.savefig(out6, dpi=DPI, facecolor="white", bbox_inches="tight", pad_inches=0.18)
     plt.close(fig_w)
     outputs.append(out6)
 
     # Figure 10.7 (Monotonicity sweeps)
     sweeps = data["sweeps"]
     fig_m, axes_m = plt.subplots(2, 2, figsize=(9.0, 5.4), dpi=DPI, constrained_layout=True)
-    fig_m.suptitle("Figure 10.7   Monotonicity sanity check (RAM & Storage)", fontsize=12.5, fontweight="bold", color=INK, x=0.02, ha="left")
+    fig_m.suptitle("Monotonicity sanity check (RAM & Storage)", fontsize=12.5, fontweight="bold", color=INK, x=0.02, ha="left")
     for idx, (ax, sw) in enumerate(zip(axes_m.flat, sweeps)):
         _style_axis(ax)
         grid = sw["grid"]

@@ -450,12 +450,26 @@ def load_platform_kpis(catalog: pd.DataFrame | None = None) -> dict[str, Any]:
     underserved = int(holes["gap_type"].eq("underserved_high_demand").sum()) if not holes.empty else 22
 
     in_stock_listings = 1_759
-    in_stock_cps_share = 36.2
+    in_stock_cps_share = 3.6
+    cps_in_stock_count = 63
+    cps_unknown_qty_ge2_count = 752
+    effective_in_stock_listings = 2_511
+    effective_in_stock_cps_share = 32.5
     if catalog is not None and "availability_status" in catalog.columns:
         active_sub = catalog.loc[catalog["availability_status"].eq("in_stock")]
         in_stock_listings = int(len(active_sub))
         if in_stock_listings > 0 and "seller_name" in active_sub.columns:
-            in_stock_cps_share = round(100.0 * float(active_sub["seller_name"].eq("CellphoneS").mean()), 1)
+            cps_in_stock_count = int(active_sub["seller_name"].eq("CellphoneS").sum())
+            in_stock_cps_share = round(100.0 * cps_in_stock_count / in_stock_listings, 1)
+            # CellphoneS GraphQL returns integer stock quantity; Silver mapped '1'->in_stock and '>=2'->unknown
+            cps_unknown_qty_ge2_count = int(
+                (catalog["seller_name"].eq("CellphoneS") & catalog["availability_status"].eq("unknown")).sum()
+            )
+            effective_in_stock_listings = in_stock_listings + cps_unknown_qty_ge2_count
+            effective_in_stock_cps_share = round(
+                100.0 * (cps_in_stock_count + cps_unknown_qty_ge2_count) / max(1, effective_in_stock_listings),
+                1,
+            )
 
     return {
         "total_listings": total_listings,
@@ -465,6 +479,10 @@ def load_platform_kpis(catalog: pd.DataFrame | None = None) -> dict[str, Any]:
         "clean_listings": clean_listings,
         "in_stock_listings": in_stock_listings,
         "in_stock_cps_share_pct": in_stock_cps_share,
+        "cps_in_stock_count": cps_in_stock_count,
+        "cps_unknown_qty_ge2_count": cps_unknown_qty_ge2_count,
+        "effective_in_stock_listings": effective_in_stock_listings,
+        "effective_in_stock_cps_share_pct": effective_in_stock_cps_share,
         "crawl_window": "14/10 – 17/10/2026",
         "canonical_products": canonical_count,
         "flagged_anomalies": flagged_count,

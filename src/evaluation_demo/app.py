@@ -11,8 +11,10 @@ import pandas as pd
 import streamlit as st
 
 _THIS_DIR = str(Path(__file__).resolve().parent)
-if _THIS_DIR not in sys.path:
-    sys.path.insert(0, _THIS_DIR)
+_REPO_ROOT = str(Path(__file__).resolve().parents[2])
+for _p in (_REPO_ROOT, _THIS_DIR):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from demo_data import (
     audit_listing_fair_value,
@@ -407,12 +409,20 @@ def overview_eda_tab() -> None:
         "Thu thập đa nguồn bất biến → Chuẩn hóa 5 tầng Staging/Silver/Gold → Khám phá quy luật thị trường & kiểm định thống kê (EDA)."
     )
     with st.expander("Giải trình tính đại diện dữ liệu: Ảnh chụp tĩnh & Tỷ trọng nguồn CellphoneS (76,07%)"):
+        _eff_in = f"{kpis['effective_in_stock_listings']:,}".replace(",", ".")
+        _strict_in = f"{kpis['in_stock_listings']:,}".replace(",", ".")
+        _canon_n = f"{kpis['canonical_products']:,}".replace(",", ".")
+        _eff_pct = f"{kpis['effective_in_stock_cps_share_pct']:.1f}".replace(".", ",")
+        _strict_pct = f"{kpis['in_stock_cps_share_pct']:.1f}".replace(".", ",")
         st.markdown(
             f"- **Thời điểm thu thập (Snapshot):** Dữ liệu được thu thập thực địa trong khung **{kpis['crawl_window']}** trên 5 chuỗi bán lẻ chính hãng lớn nhất Việt Nam "
             "(phản ánh mặt bằng giá tại thời điểm khảo sát, không tự động cào thời gian thực).\n"
-            f"- **Vì sao CellphoneS chiếm 76,07% dòng niêm yết thô?** CellphoneS tách URL riêng cho từng màu sắc và giữ lưu trữ dài hạn hàng ngàn trang sản phẩm cũ đã ngừng kinh doanh, "
-            f"trong khi TGDĐ/FPT/Hoàng Hà/Viettel ẩn nhanh mẫu hết hàng. Khi xét riêng **{kpis['in_stock_listings']:,} mẫu đang mở bán thực tế**, tỷ trọng của CellphoneS giảm về "
-            f"**{kpis['in_stock_cps_share_pct']:.1f}%**, và toàn bộ phân tích cạnh tranh đều quy chiếu về **{kpis['canonical_products']:,} sản phẩm chuẩn** để triệt tiêu thiên lệch cỡ mẫu.".replace(",", ".")
+            "- **Vì sao CellphoneS chiếm 76,07% dòng niêm yết thô?** CellphoneS duy trì chính sách lưu trữ danh mục vòng đời dài "
+            "(89,0% dòng thô và 86,0% dòng sạch là hàng hết kho `out_of_stock`), bên cạnh cơ cấu ngành hàng và cách tách biến thể màu sắc, "
+            f"trong khi TGDĐ/FPT/Hoàng Hà/Viettel ẩn nhanh mẫu ngừng bán. Khi xét riêng **{_eff_in} dòng niêm yết có tồn kho dương thực tế** "
+            f"trong tập 8.132 dòng sạch (gồm {_strict_in} dòng gắn nhãn tường minh `in_stock` — CellphoneS có {kpis['cps_in_stock_count']} dòng = {_strict_pct}% — "
+            f"cộng {kpis['cps_unknown_qty_ge2_count']} dòng CellphoneS có số lượng tồn 2–2.068 chiếc mang nhãn `unknown` tại tầng Silver), tỷ trọng của CellphoneS chỉ còn "
+            f"**{_eff_pct}%** (815/2.511), và toàn bộ phân tích cạnh tranh đều quy chiếu về **{_canon_n} sản phẩm chuẩn** để triệt tiêu thiên lệch cỡ mẫu."
         )
 
     overview_mode = st.radio(
@@ -1314,7 +1324,7 @@ def main() -> None:
 
     top_left, top_right = st.columns([5.2, 1.3], vertical_alignment="center")
     with top_left:
-        st.caption("IT4930 · Nhóm 12 · Hệ thống Trí tuệ Dữ liệu Thị trường & Thẩm định Giá Hợp lý Đa sàn")
+        st.caption("IT4930 · Nhóm 12 · Hệ thống Phân tích Dữ liệu Thị trường & Thẩm định Giá Hợp lý Đa sàn")
     with top_right:
         dark = st.toggle(
             ":material/dark_mode: Chế độ tối",

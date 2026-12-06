@@ -552,7 +552,7 @@ def generate_phobert_figures(
     ax2.set_ylim(0.4, 1.0)
     ax2.legend()
 
-    plt.suptitle("Hình 3.4: Đường cong Huấn luyện Mô hình PhoBERT (NVIDIA GPU Mixed Precision)", fontsize=13, fontweight="bold")
+    plt.suptitle("Đường cong Huấn luyện Mô hình PhoBERT (NVIDIA GPU Mixed Precision)", fontsize=13, fontweight="bold")
     plt.tight_layout()
     plt.savefig(output_dir / "fig_3_4_phobert_training_curves.png", dpi=300)
     plt.close()
@@ -592,11 +592,11 @@ def generate_phobert_figures(
     ax.bar(x + width, neg_f1s, width, label="Negative F1 (Class 0 Sensitivity)", color="#ef4444")
 
     ax.set_ylabel("F1 Score")
-    ax.set_title("Hình 3.5: Đối sánh Toàn diện Giữa PhoBERT SOTA và Các Mô Hình TF-IDF Baseline", fontsize=12, fontweight="bold")
+    ax.set_title("Đối sánh Toàn diện Giữa PhoBERT và Các Mô hình TF-IDF Baseline", fontsize=12.5, fontweight="bold")
     ax.set_xticks(x)
     ax.set_xticklabels(models, fontsize=9)
-    ax.set_ylim(0, 1.05)
-    ax.legend(loc="lower right")
+    ax.set_ylim(0, 1.16)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.01), ncol=3, frameon=True, fontsize=9.5)
 
     for i in x:
         ax.annotate(f"{macro_f1s[i]:.2f}", (i - width, macro_f1s[i] + 0.02), ha="center", fontsize=8)

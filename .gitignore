@@ -73,10 +73,11 @@ data/market_graph/benchmarks/*.html
 !data/market_graph/benchmarks/notebookcheck_cpu_phone.html
 data/market_graph/benchmarks/*.js
 
-# LaTeX / Beamer slides & build artifacts (delivered separately outside Git repo)
-Slide/
+# Separate LaTeX report clone & LaTeX build artifacts
+Latex/
 *.aux
 *.bbl
+*.bbl-SAVE-ERROR
 *.bcf
 *.blg
 *.fdb_latexmk

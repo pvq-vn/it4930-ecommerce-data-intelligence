@@ -280,43 +280,55 @@ def plot_price_distribution_and_log_transform(df: pd.DataFrame, output_path: str
 
 def plot_discount_rate_by_source(df: pd.DataFrame, output_path: str):
     """
-    Vẽ biểu đồ phân phối Tỷ lệ chiết khấu (%) theo từng Nguồn bán.
+    Vẽ biểu đồ phân phối Tỷ lệ chiết khấu (%) theo từng Chuỗi bán lẻ.
     """
     set_plotting_theme()
     valid_discount = df[df["discount_rate"].notna()].copy()
     valid_discount["discount_pct"] = valid_discount["discount_rate"] * 100
+    source_labels = {
+        "cellphones": "CellphoneS",
+        "fptshop": "FPT Shop",
+        "tgdd": "TGDĐ",
+        "hoanghamobile": "Hoàng Hà",
+        "viettelstore": "Viettel Store",
+    }
+    valid_discount["retailer_label"] = (
+        valid_discount["source"].astype(str).str.lower().map(source_labels).fillna(valid_discount["source"])
+    )
 
     fig, ax = plt.subplots(figsize=(10, 6))
-    order = valid_discount["source"].value_counts().index
+    order = valid_discount["retailer_label"].value_counts().index
 
     sns.boxplot(
         data=valid_discount,
-        x="source",
+        x="retailer_label",
         y="discount_pct",
-        hue="source",
+        hue="retailer_label",
         order=order,
         palette="Spectral",
         legend=False,
         showmeans=True,
-        meanprops={"marker": "D", "markerfacecolor": "yellow", "markeredgecolor": "black", "markersize": "6"},
+        meanprops={"marker": "D", "markerfacecolor": "yellow", "markeredgecolor": "black", "markersize": "6.5"},
         ax=ax
     )
 
-    # Thêm đường trung vị toàn thị trường
+    # Thêm đường trung vị toàn thị trường (chuẩn dấu phẩy thập phân tiếng Việt)
     overall_median = valid_discount["discount_pct"].median()
+    median_vi = f"{overall_median:.1f}".replace(".", ",")
     ax.axhline(
         overall_median,
         color="red",
         linestyle="--",
-        linewidth=1.5,
-        label=f"Trung vị thị trường: {overall_median:.1f}%"
+        linewidth=1.7,
+        label=f"Trung vị toàn thị trường: {median_vi}%"
     )
 
-    ax.set_title("Phân bố Tỷ lệ Giảm giá (%) theo từng Nguồn sàn (Source)", pad=15)
-    ax.set_xlabel("Nguồn cào (Source)", labelpad=10)
-    ax.set_ylabel("Tỷ lệ giảm giá (%)", labelpad=10)
+    ax.set_title("Phân bố Tỷ lệ Giảm giá (%) so với Giá gốc gạch ngang (MSRP) theo Chuỗi bán lẻ", pad=14, fontsize=12.5, fontweight="bold")
+    ax.set_xlabel("Chuỗi bán lẻ", labelpad=10, fontsize=11.5, fontweight="bold")
+    ax.set_ylabel("Tỷ lệ giảm giá (%)", labelpad=10, fontsize=11.5, fontweight="bold")
+    ax.tick_params(axis="both", labelsize=10.5)
     ax.set_ylim(-2, 70)  # Cắt outlier cực đoan >70% để nhìn rõ hộp chính
-    ax.legend(loc="upper right", frameon=True)
+    ax.legend(loc="upper right", frameon=True, fontsize=10.5)
 
     plt.tight_layout()
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
@@ -829,7 +841,7 @@ def plot_pricing_drivers_comparison(df: pd.DataFrame, output_path: str):
     - Panel C: Độ mạnh phân tầng của các biến danh mục qua ANOVA F-statistic.
     """
     set_plotting_theme()
-    fig, axes = plt.subplots(1, 3, figsize=(20, 6.5))
+    fig, axes = plt.subplots(1, 3, figsize=(21, 6.8))
 
     # --- PANEL A: SPEARMAN CORRELATION COMPARISON ---
     corr_features = [
@@ -874,56 +886,61 @@ def plot_pricing_drivers_comparison(df: pd.DataFrame, output_path: str):
     rects2 = ax1.barh(y_pos - bar_height/2, phone_rhos, bar_height, label="Smartphone", color="#d95f02", alpha=0.9)
 
     ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(corr_features, fontsize=10, fontweight="bold")
+    ax1.set_yticklabels(corr_features, fontsize=11, fontweight="bold")
     ax1.invert_yaxis()  # Đi từ trên xuống dưới
-    ax1.set_xlabel("Hệ số tương quan Spearman (ρ) với Giá bán", fontsize=10.5, fontweight="bold")
+    ax1.set_xlabel("Hệ số tương quan Spearman (ρ) với Giá bán", fontsize=11, fontweight="bold")
+    ax1.tick_params(axis="x", labelsize=10.5)
     ax1.set_xlim(-0.05, 1.0)
-    ax1.set_title("A. So sánh Tương quan Cấu hình - Giá bán (Spearman ρ)", pad=12, fontsize=11.5, fontweight="bold")
-    ax1.legend(loc="lower right", frameon=True, fontsize=10)
+    ax1.set_title("A. Tương quan Cấu hình – Giá bán (Spearman ρ)", pad=12, fontsize=12.5, fontweight="bold")
+    ax1.legend(loc="lower right", frameon=True, fontsize=10.5)
     ax1.axvline(0, color="gray", linestyle="--", alpha=0.7)
 
     # Thêm nhãn số trên các thanh
     for rect in rects1:
         w = rect.get_width()
         if not np.isnan(w):
-            ax1.annotate(f"{w:+.2f}", (w + 0.02, rect.get_y() + rect.get_height()/2),
-                         va="center", fontsize=8.5, fontweight="bold", color="#2b5c8f")
+            lbl = f"{w:+.2f}".replace(".", ",")
+            ax1.annotate(lbl, (w + 0.02, rect.get_y() + rect.get_height()/2),
+                         va="center", fontsize=9.5, fontweight="bold", color="#2b5c8f")
         else:
             ax1.annotate("N/A", (0.02, rect.get_y() + rect.get_height()/2),
-                         va="center", fontsize=8.5, color="gray", fontstyle="italic")
+                         va="center", fontsize=9.5, color="gray", fontstyle="italic")
 
     for rect in rects2:
         w = rect.get_width()
         if not np.isnan(w):
-            ax1.annotate(f"{w:+.2f}", (w + 0.02, rect.get_y() + rect.get_height()/2),
-                         va="center", fontsize=8.5, fontweight="bold", color="#d95f02")
+            lbl = f"{w:+.2f}".replace(".", ",")
+            ax1.annotate(lbl, (w + 0.02, rect.get_y() + rect.get_height()/2),
+                         va="center", fontsize=9.5, fontweight="bold", color="#d95f02")
 
     # --- PANEL B: PRICE MULTIPLIER (MAX TIER / MIN TIER) ---
     ax2 = axes[1]
     multiplier_data = [
-        {"Factor": "ROM Smartphone (1TB vs 64GB)", "Multiplier": 11.97, "Category": "Smartphone"},
-        {"Factor": "RAM Smartphone (>=16GB vs <=4GB)", "Multiplier": 7.65, "Category": "Smartphone"},
-        {"Factor": "Thương hiệu Phone (Apple vs Android entry)", "Multiplier": 7.28, "Category": "Smartphone"},
-        {"Factor": "Ổ cứng Laptop (>=2TB vs 256GB)", "Multiplier": 6.38, "Category": "Laptop"},
-        {"Factor": "RAM Laptop (>=64GB vs 8GB)", "Multiplier": 5.12, "Category": "Laptop"},
-        {"Factor": "CPU Laptop (i9 vs Core i3)", "Multiplier": 4.60, "Category": "Laptop"},
+        {"Factor": "ROM Smartphone (1TB vs ≤64GB)", "Multiplier": 11.97, "Category": "Smartphone"},
+        {"Factor": "RAM Smartphone (≥16GB vs ≤4GB)", "Multiplier": 7.65, "Category": "Smartphone"},
+        {"Factor": "Thương hiệu Phone (Apple vs phổ thông)", "Multiplier": 7.28, "Category": "Smartphone"},
+        {"Factor": "Ổ cứng Laptop (≥2TB vs 256GB)", "Multiplier": 6.38, "Category": "Laptop"},
+        {"Factor": "RAM Laptop (≥64GB vs 8GB)", "Multiplier": 5.12, "Category": "Laptop"},
+        {"Factor": "CPU Laptop (Core i9 vs Core i3)", "Multiplier": 4.60, "Category": "Laptop"},
         {"Factor": "Màn hình Phone (OLED vs IPS)", "Multiplier": 4.21, "Category": "Smartphone"},
         {"Factor": "Pin Laptop (>75Wh vs <45Wh)", "Multiplier": 2.85, "Category": "Laptop"},
-        {"Factor": "GPU Laptop (Apple/Discrete vs Onboard)", "Multiplier": 2.05, "Category": "Laptop"},
+        {"Factor": "GPU Laptop (Rời/Apple vs Onboard)", "Multiplier": 2.05, "Category": "Laptop"},
     ]
     mult_df = pd.DataFrame(multiplier_data).sort_values(by="Multiplier", ascending=True)
 
     colors_b = ["#d95f02" if cat == "Smartphone" else "#2b5c8f" for cat in mult_df["Category"]]
     bars_b = ax2.barh(mult_df["Factor"], mult_df["Multiplier"], color=colors_b, alpha=0.88, height=0.6)
 
-    ax2.set_xlabel("Hệ số Chênh lệch Giá (Median Max Tier / Median Min Tier)", fontsize=10.5, fontweight="bold")
+    ax2.set_xlabel("Hệ số Chênh lệch Giá (Trung vị cao nhất / thấp nhất)", fontsize=11, fontweight="bold")
+    ax2.tick_params(axis="both", labelsize=10.5)
     ax2.set_xlim(0, 14.5)
-    ax2.set_title("B. Biên độ Đòn bẩy Giá giữa Phân khúc Cao & Thấp", pad=12, fontsize=11.5, fontweight="bold")
+    ax2.set_title("B. Biên độ Đòn bẩy Giá giữa Phân khúc Cao & Thấp", pad=12, fontsize=12.5, fontweight="bold")
 
     for bar in bars_b:
         w = bar.get_width()
-        ax2.annotate(f"{w:.2f}x", (w + 0.2, bar.get_y() + bar.get_height()/2),
-                     va="center", fontsize=9, fontweight="bold", color="#333333")
+        lbl = f"{w:.2f}x".replace(".", ",")
+        ax2.annotate(lbl, (w + 0.2, bar.get_y() + bar.get_height()/2),
+                     va="center", fontsize=9.5, fontweight="bold", color="#333333")
 
     # Custom legend for panel B
     from matplotlib.patches import Patch
@@ -931,44 +948,46 @@ def plot_pricing_drivers_comparison(df: pd.DataFrame, output_path: str):
         Patch(facecolor="#2b5c8f", label="Laptop"),
         Patch(facecolor="#d95f02", label="Smartphone")
     ]
-    ax2.legend(handles=legend_elements_b, loc="lower right", frameon=True, fontsize=10)
+    ax2.legend(handles=legend_elements_b, loc="lower right", frameon=True, fontsize=10.5)
 
     # --- PANEL C: ANOVA F-STATISTIC COMPARISON ---
     ax3 = axes[2]
     anova_data = [
         {"Factor": "Màn hình OLED/IPS (Phone)", "F": 2903.0, "Category": "Smartphone"},
-        {"Factor": "RAM Group (Laptop)", "F": 1577.9, "Category": "Laptop"},
-        {"Factor": "Storage Group (Phone)", "F": 780.7, "Category": "Smartphone"},
-        {"Factor": "CPU Tier (Laptop)", "F": 764.3, "Category": "Laptop"},
-        {"Factor": "Storage Group (Laptop)", "F": 739.4, "Category": "Laptop"},
-        {"Factor": "RAM Group (Phone)", "F": 651.4, "Category": "Smartphone"},
-        {"Factor": "GPU Type (Laptop)", "F": 439.1, "Category": "Laptop"},
-        {"Factor": "Brand Segment (Phone)", "F": 210.2, "Category": "Smartphone"},
-        {"Factor": "Brand Segment (Laptop)", "F": 88.3, "Category": "Laptop"}
+        {"Factor": "Nhóm RAM (Laptop)", "F": 1577.9, "Category": "Laptop"},
+        {"Factor": "Nhóm Bộ nhớ (Phone)", "F": 780.7, "Category": "Smartphone"},
+        {"Factor": "Phân cấp CPU (Laptop)", "F": 764.3, "Category": "Laptop"},
+        {"Factor": "Nhóm Ổ cứng (Laptop)", "F": 739.4, "Category": "Laptop"},
+        {"Factor": "Nhóm RAM (Phone)", "F": 651.4, "Category": "Smartphone"},
+        {"Factor": "Loại GPU (Laptop)", "F": 439.1, "Category": "Laptop"},
+        {"Factor": "Phân khúc Hãng (Phone)", "F": 210.2, "Category": "Smartphone"},
+        {"Factor": "Phân khúc Hãng (Laptop)", "F": 88.3, "Category": "Laptop"}
     ]
     anova_df = pd.DataFrame(anova_data).sort_values(by="F", ascending=True)
 
     colors_c = ["#d95f02" if cat == "Smartphone" else "#2b5c8f" for cat in anova_df["Category"]]
     bars_c = ax3.barh(anova_df["Factor"], anova_df["F"], color=colors_c, alpha=0.88, height=0.6)
 
-    ax3.set_xlabel("Chỉ số ANOVA F-statistic (Độ phân tách phân phối log-price)", fontsize=10.5, fontweight="bold")
-    ax3.set_xlim(0, 3350)
-    ax3.set_title("C. Độ mạnh Phân hóa của các Biến Danh mục (ANOVA F)", pad=12, fontsize=11.5, fontweight="bold")
+    ax3.set_xlabel("Chỉ số ANOVA F (Phân tách phân phối giá thang log)", fontsize=11, fontweight="bold")
+    ax3.tick_params(axis="both", labelsize=10.5)
+    ax3.set_xlim(0, 3850)
+    ax3.set_title("C. Độ mạnh Phân hóa các Biến Danh mục (ANOVA F)", pad=12, fontsize=12.5, fontweight="bold")
 
     for bar in bars_c:
         w = bar.get_width()
-        ax3.annotate(f"F = {w:,.1f}", (w + 40, bar.get_y() + bar.get_height()/2),
-                     va="center", fontsize=9, fontweight="bold", color="#333333")
+        f_vi = f"{w:,.1f}".replace(",", "_").replace(".", ",").replace("_", ".")
+        ax3.annotate(f"F = {f_vi}", (w + 45, bar.get_y() + bar.get_height()/2),
+                     va="center", fontsize=9.5, fontweight="bold", color="#333333")
 
-    ax3.legend(handles=legend_elements_b, loc="lower right", frameon=True, fontsize=10)
+    ax3.legend(handles=legend_elements_b, loc="lower right", frameon=True, fontsize=10.5)
 
     fig.suptitle(
-        "Nhiệm vụ 2.2: So sánh Đối đầu Cấu trúc Quyết định Giá bán (Pricing Decision Structure): Laptop vs. Smartphone\n(Màu Xanh: Laptop - Hướng Tài nguyên Xử lý | Màu Cam: Smartphone - Hướng Trải nghiệm & Thương hiệu)",
-        fontsize=13,
+        "Đối lập Cấu trúc Quyết định Giá bán giữa Laptop và Smartphone\n(Xanh: Laptop — Hướng hiệu năng xử lý | Cam: Smartphone — Hướng lưu trữ, màn hình & thương hiệu)",
+        fontsize=14,
         fontweight="bold",
         y=0.985
     )
-    plt.tight_layout(rect=[0, 0.03, 1, 0.93])
+    plt.tight_layout(rect=[0, 0.02, 1, 0.92])
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
     plt.close()
@@ -1213,39 +1232,40 @@ def plot_availability_price_comparison(df: pd.DataFrame, output_path: str):
     # Vẽ KDE cho Laptop
     sns.kdeplot(
         data=valid_df[(valid_df["category"] == "laptop") & (valid_df["availability_status"] == "in_stock")]["log_price"],
-        color="#2ca02c", linewidth=2.2, linestyle="-", label="Laptop: in_stock (Median: 33.49M)", ax=ax2
+        color="#2ca02c", linewidth=2.2, linestyle="-", label="Laptop: Còn hàng (Trung vị: 33,49M)", ax=ax2
     )
     sns.kdeplot(
         data=valid_df[(valid_df["category"] == "laptop") & (valid_df["availability_status"] == "out_of_stock")]["log_price"],
-        color="#2b5c8f", linewidth=2.0, linestyle="--", label="Laptop: out_of_stock (Median: 23.99M)", ax=ax2
+        color="#2b5c8f", linewidth=2.0, linestyle="--", label="Laptop: Hết hàng (Trung vị: 23,99M)", ax=ax2
     )
 
     # Vẽ KDE cho Smartphone
     sns.kdeplot(
         data=valid_df[(valid_df["category"] == "smartphone") & (valid_df["availability_status"] == "in_stock")]["log_price"],
-        color="#ff7f0e", linewidth=2.2, linestyle="-", label="Phone: in_stock (Median: 9.79M)", ax=ax2
+        color="#ff7f0e", linewidth=2.2, linestyle="-", label="Smartphone: Còn hàng (Trung vị: 9,79M)", ax=ax2
     )
     sns.kdeplot(
         data=valid_df[(valid_df["category"] == "smartphone") & (valid_df["availability_status"] == "out_of_stock")]["log_price"],
-        color="#d62728", linewidth=2.0, linestyle="--", label="Phone: out_of_stock (Median: 6.49M)", ax=ax2
+        color="#d62728", linewidth=2.0, linestyle="--", label="Smartphone: Hết hàng (Trung vị: 6,49M)", ax=ax2
     )
 
     log_ticks = [6.0, 6.699, 7.0, 7.301, 7.699, 8.0]
     tick_labels = ["1M", "5M", "10M", "20M", "50M", "100M"]
     ax2.set_xticks(log_ticks)
-    ax2.set_xticklabels(tick_labels, fontsize=9.5)
-    ax2.set_xlabel("Mức giá niêm yết (Quy đổi thang Log)", fontsize=10.5, fontweight="bold")
-    ax2.set_ylabel("Mật độ phân phối xác suất (KDE Density)", fontsize=10.5, fontweight="bold")
-    ax2.set_title("B. Hiện tượng Lệch Giá (Price Drift): Hàng hết tồn kho dịch về vùng giá thấp\n(Chứng minh sản phẩm out_of_stock lưu giữ mức giá EOL lạc hậu)", pad=12, fontsize=11, fontweight="bold")
-    ax2.legend(loc="upper right", frameon=True, fontsize=9)
+    ax2.set_xticklabels(tick_labels, fontsize=10)
+    ax2.set_xlabel(r"Mức giá niêm yết (Thang $\log_{10}$)", fontsize=11, fontweight="bold")
+    ax2.set_ylabel("Mật độ phân phối xác suất (KDE)", fontsize=11, fontweight="bold")
+    ax2.set_title("B. Dịch chuyển phân phối mật độ (Lifecycle Price Drift)\n(Nhóm hết hàng dịch về vùng giá cũ thấp hơn)", pad=12, fontsize=11.5, fontweight="bold")
+    ax2.legend(loc="upper right", frameon=True, fontsize=9.5)
 
     fig.suptitle(
-        "Nhiệm vụ 3.4: Đánh giá Tác động của Trạng thái Tồn kho (availability_status) đến Giá niêm yết\n(Khuyến nghị TV5: Hàng out_of_stock có giá rẻ hơn 28-34% do là máy đời cũ EOL, cần thêm cờ nhị phân is_out_of_stock)",
+        "Ảnh hưởng của Trạng thái Tồn kho đến Mặt bằng Giá niêm yết (Trôi giá Vòng đời)\n"
+        r"(Hàng đang mở bán cao hơn nhóm hết hàng +39,6% ở Laptop và +50,9% ở Smartphone — Mann-Whitney U, $p < 10^{-16}$)",
         fontsize=13,
         fontweight="bold",
         y=0.985
     )
-    plt.tight_layout(rect=[0, 0.03, 1, 0.93])
+    plt.tight_layout(rect=[0, 0.02, 1, 0.92])
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
     plt.close()

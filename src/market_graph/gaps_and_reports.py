@@ -300,7 +300,7 @@ def plot_jaccard_heatmap(
     )
     plt.tight_layout()
     out_path = reports_dir / "jaccard_similarity_heatmap.png"
-    plt.savefig(out_path, dpi=180, bbox_inches="tight")
+    plt.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return out_path
 
@@ -334,7 +334,7 @@ def plot_segment_price_heatmap(df_seg: pd.DataFrame, reports_dir: Path) -> Path:
             fmt="d",
             cmap="OrRd",
             linewidths=0.5,
-            cbar_kws={"label": "Số lượng Canonical Products"},
+            cbar_kws={"label": "Số lượng sản phẩm chuẩn"},
             ax=ax,
         )
         ax.set_title(title, fontsize=12, fontweight="bold")
@@ -343,7 +343,7 @@ def plot_segment_price_heatmap(df_seg: pd.DataFrame, reports_dir: Path) -> Path:
 
     plt.tight_layout()
     out_path = reports_dir / "segment_price_heatmap.png"
-    plt.savefig(out_path, dpi=180, bbox_inches="tight")
+    plt.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return out_path
 
