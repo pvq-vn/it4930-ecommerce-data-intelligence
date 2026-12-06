@@ -189,7 +189,22 @@ def is_dark_mode() -> bool:
 
 def style_altair_chart(chart: alt.Chart, dark: bool) -> alt.Chart:
     if not dark:
-        return chart.configure_view(stroke=None)
+        return (
+            chart.configure(background="#FFFFFF")
+            .configure_view(stroke=None, fill="#FFFFFF")
+            .configure_axis(
+                labelColor="#334155",
+                titleColor="#152C47",
+                gridColor="#E2E8F0",
+                domainColor="#CBD5E1",
+                tickColor="#CBD5E1",
+            )
+            .configure_legend(
+                labelColor="#334155",
+                titleColor="#152C47",
+            )
+            .configure_title(color="#152C47")
+        )
     return (
         chart.configure(background="#131E33")
         .configure_view(stroke=None, fill="#131E33")
@@ -215,7 +230,11 @@ def render_theme_css(dark: bool) -> None:
             ""
             if native_dark
             else """
-          [data-testid="stDataFrame"] { filter: invert(0.90) hue-rotate(180deg); border-radius: .65rem; overflow: hidden; }
+          [data-testid="stDataFrame"], [data-testid="stJson"] {
+            filter: invert(0.90) hue-rotate(180deg);
+            border-radius: .65rem;
+            overflow: hidden;
+          }
             """
         )
         css = f"""
@@ -231,12 +250,16 @@ def render_theme_css(dark: bool) -> None:
             --ds-banner-bg: linear-gradient(112deg, #101C32, #0F172A 60%, #0D262B);
             color-scheme: dark;
           }}
-          html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stHeader"],
-          [data-testid="stToolbar"], [data-testid="stBottom"] {{
+          html, body, [data-testid="stApp"], [data-testid="stAppViewContainer"], [data-testid="stMain"],
+          [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stBottom"] {{
             background-color: var(--ds-bg) !important;
             color: var(--ds-ink) !important;
           }}
-          .block-container {{ max-width: 1320px; padding-top: 1.5rem; padding-bottom: 3rem; }}
+          [data-testid="stHeader"] button, [data-testid="stHeader"] svg,
+          [data-testid="stTooltipHoverTarget"] svg {{
+            color: var(--ds-muted) !important;
+          }}
+          .block-container {{ max-width: 1320px; }}
           .ds-banner {{
             padding: clamp(1.05rem,2.4vw,1.7rem) clamp(1.15rem,2.6vw,2rem);
             margin-bottom: .9rem;
@@ -245,19 +268,23 @@ def render_theme_css(dark: bool) -> None:
             color: #F8FAFC;
             background: var(--ds-banner-bg);
           }}
-          .ds-banner h1 {{ font-size: clamp(1.55rem,3.4vw,2.45rem); margin: .25rem 0; padding: 0; color: #F8FAFC; }}
-          .ds-banner p {{ color: #CBD5E1; font-size: .96rem; margin: .4rem 0 0; line-height: 1.5; }}
-          .ds-tag {{ color: var(--ds-blue); font-size: .78rem; font-weight: 750; letter-spacing: .09em; }}
-          h1, h2, h3, h4, h5, h6, p, li, label, span, [data-testid="stMarkdownContainer"] {{
-            color: var(--ds-ink);
+          .ds-banner h1 {{ font-size: clamp(1.55rem,3.4vw,2.45rem); margin: .25rem 0; padding: 0; color: #F8FAFC !important; }}
+          .ds-banner p {{ color: #CBD5E1 !important; font-size: .96rem; margin: .4rem 0 0; line-height: 1.5; }}
+          .ds-tag {{ color: var(--ds-blue) !important; font-size: .78rem; font-weight: 750; letter-spacing: .09em; }}
+          h1, h2, h3, h4, h5, h6, p, li, label, [data-testid="stMarkdownContainer"],
+          [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label,
+          [data-testid="stRadio"] label, [data-testid="stRadio"] p,
+          [data-testid="stCheckbox"] label, [data-testid="stCheckbox"] p,
+          [data-testid="stToggle"] label, [data-testid="stToggle"] p {{
+            color: var(--ds-ink) !important;
           }}
           [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
           [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {{
             color: var(--ds-muted) !important;
           }}
-          [data-testid="stMetricValue"] {{ color: #F8FAFC !important; }}
+          [data-testid="stMetricValue"], [data-testid="stMetricValue"] div {{ color: #F8FAFC !important; }}
           [data-testid="stVerticalBlockBorderWrapper"], [data-testid="stExpander"],
-          [data-testid="stMetric"] {{
+          [data-testid="stMetric"], [data-testid="stForm"] {{
             background-color: var(--ds-surface);
             border-color: var(--ds-line) !important;
             border-radius: .75rem;
@@ -266,28 +293,62 @@ def render_theme_css(dark: bool) -> None:
             padding: .75rem .9rem;
             border: 1px solid var(--ds-line);
           }}
-          [data-testid="stExpander"] summary, [data-testid="stExpander"] details {{
+          [data-testid="stExpander"] summary, [data-testid="stExpander"] details,
+          [data-testid="stExpanderDetails"] {{
             background-color: var(--ds-surface) !important;
             color: var(--ds-ink) !important;
             border-color: var(--ds-line) !important;
           }}
           [data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="base-input"],
           [data-testid="stSelectbox"] [role="group"], [data-testid="stNumberInputContainer"],
-          [data-baseweb="popover"] ul, [data-baseweb="menu"], [role="listbox"], [role="option"] {{
+          [data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"],
+          [data-baseweb="popover"] > div, [data-baseweb="popover"] ul, [data-baseweb="menu"],
+          [role="listbox"], [role="option"], [role="dialog"], [role="dialog"] > div {{
             background-color: var(--ds-surface-alt) !important;
             color: var(--ds-ink) !important;
             border-color: var(--ds-line) !important;
+          }}
+          [data-baseweb="select"] span, [data-baseweb="select"] div {{
+            color: var(--ds-ink) !important;
           }}
           [role="option"]:hover, [aria-selected="true"][role="option"] {{
             background-color: #24395E !important;
             color: #F8FAFC !important;
           }}
           [data-testid="stSelectbox"] [role="group"] svg,
-          [data-testid="stNumberInputContainer"] button {{ color: var(--ds-ink) !important; }}
+          [data-testid="stNumberInputContainer"] button,
+          [data-testid="stNumberInputContainer"] svg,
+          [data-testid="stExpander"] svg {{ color: var(--ds-ink) !important; fill: currentColor; }}
           input, textarea {{ color: var(--ds-ink) !important; -webkit-text-fill-color: var(--ds-ink) !important; }}
+          .stButton button, .stDownloadButton button, .stFormSubmitButton button {{
+            min-height: 44px;
+            background-color: var(--ds-surface-alt) !important;
+            color: var(--ds-ink) !important;
+            border: 1px solid var(--ds-line) !important;
+          }}
+          .stButton button p, .stDownloadButton button p, .stFormSubmitButton button p {{
+            color: inherit !important;
+          }}
+          .stButton button:hover, .stDownloadButton button:hover, .stFormSubmitButton button:hover {{
+            background-color: #24395E !important;
+            border-color: var(--ds-blue) !important;
+            color: #F8FAFC !important;
+          }}
+          [data-testid="stBaseButton-primary"], .stFormSubmitButton button[kind="primary"] {{
+            background-color: #2563EB !important;
+            color: #FFFFFF !important;
+            border-color: #2563EB !important;
+          }}
+          [data-testid="stBaseButton-primary"] p, [data-testid="stBaseButton-primary"] span {{
+            color: #FFFFFF !important;
+          }}
           [data-testid="stAlert"] {{
             background-color: #16233A !important;
             border: 1px solid var(--ds-line) !important;
+            border-radius: .65rem;
+            color: var(--ds-ink) !important;
+          }}
+          [data-testid="stAlert"] p, [data-testid="stAlert"] div, [data-testid="stAlert"] span {{
             color: var(--ds-ink) !important;
           }}
           [data-testid="stImage"] img {{
@@ -296,9 +357,12 @@ def render_theme_css(dark: bool) -> None:
             border-radius: .75rem;
             border: 1px solid var(--ds-line);
           }}
+          hr {{ border-color: var(--ds-line) !important; }}
+          [data-baseweb="tab-border"] {{ background-color: var(--ds-line) !important; }}
+          [data-baseweb="tab-highlight"] {{ background-color: var(--ds-blue) !important; }}
           [role='tab'] {{ min-height: 44px; padding-inline: .65rem; color: var(--ds-muted) !important; }}
+          [role='tab'] p {{ color: inherit !important; }}
           [role='tab'][aria-selected='true'] {{ color: var(--ds-blue) !important; }}
-          .stButton button, .stFormSubmitButton button {{ min-height: 44px; }}
           button:focus-visible, [role='tab']:focus-visible {{ outline: 2px solid var(--ds-blue); outline-offset: 2px; }}
           code {{ background-color: var(--ds-surface-alt) !important; color: #93C5FD !important; }}
           {df_invert}
@@ -308,10 +372,17 @@ def render_theme_css(dark: bool) -> None:
     else:
         df_invert = (
             """
-          [data-testid="stDataFrame"] { filter: invert(0.90) hue-rotate(180deg); border-radius: .65rem; overflow: hidden; }
+          [data-testid="stDataFrame"], [data-testid="stJson"] {
+            filter: invert(0.92) hue-rotate(180deg) contrast(1.04);
+            border: 1px solid #CBD5E1;
+            border-radius: .65rem;
+            overflow: hidden;
+          }
             """
             if native_dark
-            else ""
+            else """
+          [data-testid="stDataFrame"] { border: 1px solid #E2E8F0; border-radius: .65rem; overflow: hidden; }
+            """
         )
         css = f"""
         <style>
@@ -322,35 +393,133 @@ def render_theme_css(dark: bool) -> None:
             --ds-ink: #152C47;
             --ds-muted: #475569;
             --ds-blue: #1E40AF;
-            --ds-line: #DBEAFE;
+            --ds-line: #CBD5E1;
             --ds-banner-bg: linear-gradient(112deg,#EFF6FF,#F8FAFC 60%,#EDF8F7);
             color-scheme: light;
           }}
-          html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stHeader"] {{
+          html, body, [data-testid="stApp"], [data-testid="stAppViewContainer"], [data-testid="stMain"],
+          [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stBottom"] {{
             background-color: var(--ds-bg) !important;
             color: var(--ds-ink) !important;
           }}
-          .block-container {{ max-width: 1320px; padding-top: 1.5rem; padding-bottom: 3rem; }}
+          [data-testid="stHeader"] button, [data-testid="stHeader"] svg,
+          [data-testid="stTooltipHoverTarget"] svg {{
+            color: #334155 !important;
+          }}
+          .block-container {{ max-width: 1320px; }}
           .ds-banner {{
             padding: clamp(1.05rem,2.4vw,1.7rem) clamp(1.15rem,2.6vw,2rem);
             margin-bottom: .9rem;
-            border: 1px solid var(--ds-line);
+            border: 1px solid #BFDBFE;
             border-radius: 1rem;
             color: var(--ds-ink);
             background: var(--ds-banner-bg);
           }}
-          .ds-banner h1 {{ font-size: clamp(1.55rem,3.4vw,2.45rem); margin: .25rem 0; padding: 0; color: inherit; }}
-          .ds-banner p {{ color: #3B5269; font-size: .96rem; margin: .4rem 0 0; line-height: 1.5; }}
-          .ds-tag {{ color: var(--ds-blue); font-size: .78rem; font-weight: 750; letter-spacing: .09em; }}
-          [data-testid="stMetric"] {{
+          .ds-banner h1 {{ font-size: clamp(1.55rem,3.4vw,2.45rem); margin: .25rem 0; padding: 0; color: #0F2340 !important; }}
+          .ds-banner p {{ color: #3B5269 !important; font-size: .96rem; margin: .4rem 0 0; line-height: 1.5; }}
+          .ds-tag {{ color: var(--ds-blue) !important; font-size: .78rem; font-weight: 750; letter-spacing: .09em; }}
+          h1, h2, h3, h4, h5, h6, p, li, label, [data-testid="stMarkdownContainer"],
+          [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label,
+          [data-testid="stRadio"] label, [data-testid="stRadio"] p,
+          [data-testid="stCheckbox"] label, [data-testid="stCheckbox"] p,
+          [data-testid="stToggle"] label, [data-testid="stToggle"] p {{
+            color: var(--ds-ink) !important;
+          }}
+          [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
+          [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {{
+            color: var(--ds-muted) !important;
+          }}
+          [data-testid="stMetricValue"], [data-testid="stMetricValue"] div {{
+            color: #0F172A !important;
+          }}
+          [data-testid="stVerticalBlockBorderWrapper"], [data-testid="stExpander"],
+          [data-testid="stMetric"], [data-testid="stForm"] {{
             background-color: var(--ds-surface);
-            padding: .75rem .9rem;
-            border: 1px solid #E2E8F0;
+            border-color: var(--ds-line) !important;
             border-radius: .75rem;
           }}
-          [role='tab'] {{ min-height: 44px; padding-inline: .65rem; }}
-          .stButton button, .stFormSubmitButton button {{ min-height: 44px; }}
+          [data-testid="stMetric"] {{
+            padding: .75rem .9rem;
+            border: 1px solid #E2E8F0;
+          }}
+          [data-testid="stExpander"] summary, [data-testid="stExpander"] details,
+          [data-testid="stExpanderDetails"] {{
+            background-color: var(--ds-surface) !important;
+            color: var(--ds-ink) !important;
+            border-color: var(--ds-line) !important;
+          }}
+          [data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="base-input"],
+          [data-testid="stSelectbox"] [role="group"], [data-testid="stNumberInputContainer"],
+          [data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"],
+          [data-baseweb="popover"] > div, [data-baseweb="popover"] ul, [data-baseweb="menu"],
+          [role="listbox"], [role="option"], [role="dialog"], [role="dialog"] > div {{
+            background-color: var(--ds-surface) !important;
+            color: var(--ds-ink) !important;
+            border-color: var(--ds-line) !important;
+          }}
+          [data-baseweb="select"] span, [data-baseweb="select"] div {{
+            color: var(--ds-ink) !important;
+          }}
+          [role="option"]:hover, [aria-selected="true"][role="option"] {{
+            background-color: #E0ECFF !important;
+            color: #1E3A8A !important;
+          }}
+          [data-testid="stSelectbox"] [role="group"] svg,
+          [data-testid="stNumberInputContainer"] button,
+          [data-testid="stNumberInputContainer"] svg,
+          [data-testid="stExpander"] svg {{
+            color: #334155 !important;
+            fill: currentColor;
+          }}
+          input, textarea {{
+            color: var(--ds-ink) !important;
+            -webkit-text-fill-color: var(--ds-ink) !important;
+            caret-color: var(--ds-blue) !important;
+          }}
+          .stButton button, .stDownloadButton button, .stFormSubmitButton button {{
+            min-height: 44px;
+            background-color: var(--ds-surface) !important;
+            color: var(--ds-ink) !important;
+            border: 1px solid var(--ds-line) !important;
+          }}
+          .stButton button p, .stDownloadButton button p, .stFormSubmitButton button p {{
+            color: inherit !important;
+          }}
+          .stButton button:hover, .stDownloadButton button:hover, .stFormSubmitButton button:hover {{
+            background-color: #EFF6FF !important;
+            border-color: #93C5FD !important;
+            color: var(--ds-blue) !important;
+          }}
+          [data-testid="stBaseButton-primary"], .stFormSubmitButton button[kind="primary"] {{
+            background-color: #1E40AF !important;
+            color: #FFFFFF !important;
+            border-color: #1E40AF !important;
+          }}
+          [data-testid="stBaseButton-primary"] p, [data-testid="stBaseButton-primary"] span {{
+            color: #FFFFFF !important;
+          }}
+          [data-testid="stAlertContainer"] {{
+            border: 1px solid #CBD5E1;
+            border-radius: .65rem;
+          }}
+          [data-testid="stAlert"] p, [data-testid="stAlert"] div, [data-testid="stAlert"] span {{
+            color: var(--ds-ink) !important;
+          }}
+          [data-testid="stImage"] img {{
+            background-color: #FFFFFF;
+            padding: .35rem;
+            border-radius: .75rem;
+            border: 1px solid #E2E8F0;
+          }}
+          hr {{ border-color: var(--ds-line) !important; }}
+          [data-baseweb="tab-border"] {{ background-color: var(--ds-line) !important; }}
+          [data-baseweb="tab-highlight"] {{ background-color: var(--ds-blue) !important; }}
+          [role='tab'] {{ min-height: 44px; padding-inline: .65rem; color: var(--ds-muted) !important; }}
+          [role='tab'] p {{ color: inherit !important; }}
+          [role='tab'][aria-selected='true'] {{ color: var(--ds-blue) !important; }}
+          [role='tab']:hover {{ color: var(--ds-blue) !important; }}
           button:focus-visible, [role='tab']:focus-visible {{ outline: 2px solid var(--ds-blue); outline-offset: 2px; }}
+          code {{ background-color: #E9EEF6 !important; color: #1E3A8A !important; }}
           {df_invert}
           @media (max-width:640px) {{ .block-container {{ padding: 1.1rem .9rem 2rem; }} }}
         </style>
@@ -374,7 +543,7 @@ def plot_contributions(contribution: pd.DataFrame) -> None:
         color=alt.Color("Hướng:N", scale=alt.Scale(domain=["Tăng", "Giảm"], range=bar_colors), legend=None),
         tooltip=[alt.Tooltip("label:N", title="Yếu tố"), alt.Tooltip("Đóng góp:N")],
     ).properties(height=240)
-    st.altair_chart(style_altair_chart(chart, dark), **_STRETCH_KW)
+    st.altair_chart(style_altair_chart(chart, dark), theme=None, **_STRETCH_KW)
 
 
 def example_row(train: pd.DataFrame, brand: str, device: str) -> dict:
@@ -1170,7 +1339,7 @@ def _render_benchmark_and_ablation() -> None:
         color=alt.Color("Mô hình:N", scale=alt.Scale(domain=MODEL_ORDER, range=MODEL_COLORS)),
         tooltip=[alt.Tooltip("stage:N", title="Giai đoạn"), "Mô hình:N", alt.Tooltip("MAE:Q", format=".3f")],
     ).properties(height=280)
-    st.altair_chart(style_altair_chart(ablation_chart, dark), **_STRETCH_KW)
+    st.altair_chart(style_altair_chart(ablation_chart, dark), theme=None, **_STRETCH_KW)
     st.caption("S1: Đặc trưng cơ sở · S2A: +Tồn kho & Chuẩn màn hình (EDA) · S3: +Benchmark & Độ phủ sàn (Đồ thị Thị trường) · S4: +Cảm xúc Review (NLP).")
 
     st.markdown("#### Phân tích độ nhạy lọc ngoại lai (S5a vs S5b)")
@@ -1196,7 +1365,7 @@ def _render_benchmark_and_ablation() -> None:
             alt.Tooltip("mae_change_vs_s4_pct:Q", title="MAE thay đổi (%)", format="+.2f"),
         ],
     ).properties(height=230)
-    st.altair_chart(style_altair_chart(sens_chart, dark), **_STRETCH_KW)
+    st.altair_chart(style_altair_chart(sens_chart, dark), theme=None, **_STRETCH_KW)
     s5_names = {
         "stage": "Kịch bản",
         "model": "Mô hình",
@@ -1234,7 +1403,7 @@ def _render_error_diagnostics() -> None:
         ],
     )
     zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color=rule_color, strokeDash=[4, 3]).encode(y="y:Q")
-    st.altair_chart(style_altair_chart((residual + zero).properties(height=290), dark), **_STRETCH_KW)
+    st.altair_chart(style_altair_chart((residual + zero).properties(height=290), dark), theme=None, **_STRETCH_KW)
 
     cuts = pd.concat([table(n) for n in (3, 4, 5, 6)], ignore_index=True).query("category == @category and model == @key")
     dims = cuts["dimension"].unique().tolist()
@@ -1319,8 +1488,13 @@ def main() -> None:
         page_title="IT4930 · Phân tích Thị trường & Thẩm định Giá Công nghệ Đa sàn",
         layout="wide",
     )
+    native_dark = _is_native_dark()
     if "dark_mode_toggle" not in st.session_state:
-        st.session_state["dark_mode_toggle"] = _is_native_dark()
+        st.session_state["dark_mode_toggle"] = native_dark
+        st.session_state["_last_native_dark"] = native_dark
+    elif st.session_state.get("_last_native_dark") != native_dark:
+        st.session_state["dark_mode_toggle"] = native_dark
+        st.session_state["_last_native_dark"] = native_dark
 
     top_left, top_right = st.columns([5.2, 1.3], vertical_alignment="center")
     with top_left:

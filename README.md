@@ -1,8 +1,8 @@
-# IT4930 — Hệ thống Trí tuệ Dữ liệu Thị trường & Thẩm định Giá Hợp lý Sản phẩm Công nghệ Đa sàn
+# IT4930 — Hệ thống Phân tích Dữ liệu Thị trường & Thẩm định Giá Hợp lý Sản phẩm Công nghệ Đa sàn
 *(E-Commerce Tech Market Intelligence & Fair-Value Analytics Platform)*
 
 > **Học phần**: IT4930 — Nhập môn Khoa học Dữ liệu (Đại học Bách Khoa Hà Nội)  
-> **Giảng viên hướng dẫn**: Nguyễn Văn Sơn  
+> **Mã lớp**: `172911` · **Giảng viên hướng dẫn**: Nguyễn Văn Sơn  
 > **Nhóm thực hiện**: Nhóm 12 (8 thành viên)
 
 ---
@@ -29,15 +29,16 @@ Khác với một đồ án Học máy thuần túy (chỉ tập trung huấn lu
 | **2** | Hà Đức Anh (`20235001`) | Quản trị chất lượng dữ liệu & Tích hợp 5 tầng (*Data Governance & Star Schema*) | Pipeline 11 bước `raw → staging → silver_v2 → gold_v2 → processed`, nguyên lý *flag-don't-drop*, `listing_id_crosswalk.csv` |
 | **3** | Hoàng Phúc Hưng (`202416216`) | Phân tích khám phá & Kiểm định thống kê (*EDA & Hypothesis Testing*) | `15` biểu đồ 300 DPI, `36+` bảng kiểm định Spearman / Kruskal-Wallis / Mann-Whitney / VIF (`src/eda/outputs/`) |
 | **4** | Nguyễn Chính Minh (`202416293`) | Phân tích liên kết đồ thị thị trường & Khoảng trống danh mục (*Market Graph*) | `4.414` sản phẩm chuẩn, ma trận Jaccard, `63` cụm Louvain, `94` khoảng trống thị trường (`72` điểm mù + `22` cầu cao), điểm chuẩn CPU/GPU price-free (`data/market_graph/`) |
-| **5** | Đào Duy Anh (`20235000`) | Mô hình định giá hưởng lạc không rò rỉ (*Hedonic Fair-Value Modeling*) | 6 pipeline tự đóng gói (`Ridge`, `RF`, `LightGBM`) trên `8.132` mẫu sạch; LightGBM đạt `R² = 0,9125` (Laptop) & `R² = 0,9587` (Smartphone) |
-| **6** | Nguyễn Trịnh Minh Hiếu (`20235078`) | Khai phá văn bản đánh giá tiếng Việt (*PhoBERT Sentiment, LDA & ABSA*) | `14.869` review hợp lệ, PhoBERT `Macro F1 = 0,6491`, 5 chủ đề LDA, 5 khía cạnh ABSA, 35 đặc trưng cấp `source_parent_id` (`data/tv6/`) |
-| **7** | Nguyễn Tùng Dương (`20230024`) | Kiểm toán bất thường đa phương pháp (*Catalog & Price Anomaly Audit*) | Tổ hợp Rule + Log-IQR + Isolation Forest phát hiện `715` bản ghi (`6,93%`), tách 4 `anomaly_type` & `recommended_action` (`src/anomaly_detection/`) |
+| **5** | Nguyễn Trịnh Minh Hiếu (`20235078`) | Khai phá văn bản đánh giá tiếng Việt (*PhoBERT Sentiment, LDA & ABSA*) | `14.869` review hợp lệ, PhoBERT `Macro F1 = 0,6491`, 5 chủ đề LDA, 5 khía cạnh ABSA, 35 đặc trưng cấp `source_parent_id` (`data/tv6/`) |
+| **6** | Nguyễn Tùng Dương (`20230024`) | Kiểm toán bất thường đa phương pháp (*Catalog & Price Anomaly Audit*) | Tổ hợp Rule + Log-IQR + Isolation Forest phát hiện `715` bản ghi (`6,93%`), tách 4 `anomaly_type` & `recommended_action` (`src/anomaly_detection/`) |
+| **7** | Đào Duy Anh (`20235000`) | Mô hình định giá hưởng lạc không rò rỉ (*Hedonic Fair-Value Modeling*) | 6 pipeline tự đóng gói (`Ridge`, `RF`, `LightGBM`) trên `8.132` mẫu sạch; LightGBM đạt `R² = 0,9125` (Laptop) & `R² = 0,9587` (Smartphone) |
 | **8** | Lê Trần Anh (`202416112`) | Thẩm định 3 chiều, Ablation/Sensitivity, XAI SHAP & Nền tảng 6 Tab (*Decision App*) | Chuỗi thực nghiệm `S1–S5`, 7 bảng + 7 hình 300 DPI, giải thích SHAP VNĐ & ứng dụng 6 tab `src/evaluation_demo/app.py` |
 
 ---
 
 ## 3. Hệ thống Tài liệu Báo cáo & Phân hệ Kỹ thuật (`docs/`)
 
+- 📦 **[Hướng dẫn tải Kho Dữ liệu Dự án (`data/README.md`)](data/README.md)** — Đường dẫn Google Drive và hướng dẫn đặt đúng 7 thư mục dữ liệu trước khi chạy Demo hoặc kiểm thử.
 - 📄 **[Báo cáo Khoa học Dữ liệu Tổng hợp nộp Giảng viên (Nhóm 12)](docs/reports/BAO_CAO_KHOA_HOC_DU_LIEU_IT4930_NHOM12.md)** — Báo cáo đầy đủ theo sườn học phần IT4930, tập trung vào bài toán nghiệp vụ, phương pháp thực hiện và tri thức rút ra xuyên suốt quy trình Khoa học Dữ liệu.
 - 📊 **Tài liệu kỹ thuật chuyên sâu từng phân hệ (thống nhất trong `docs/`)**:
   - Quản trị & Tích hợp dữ liệu (`docs/data_engineering/`): [Data Contract](docs/data_engineering/data_contract_tv2_v1.md) · [Data Quality Report](docs/data_engineering/data_quality_report_tv2_v1.md) · [Gold Handoff](docs/data_engineering/gold_handoff.md) · [Feature Contracts](docs/data_engineering/feature_contracts_tv3_tv8.md) · [Decision Matrix](docs/data_engineering/data_field_decision_matrix.md) · [Pipeline Execution](docs/data_engineering/pipeline_execution_v1.md)
@@ -50,9 +51,19 @@ Khác với một đồ án Học máy thuần túy (chỉ tập trung huấn lu
 
 ---
 
-## 4. Cài đặt Môi trường & Chạy Ứng dụng Demo 6 Tab
+## 4. Tải Dữ liệu, Cài đặt Môi trường & Chạy Ứng dụng Demo 6 Tab
 
-### 4.1. Cài đặt phụ thuộc (`requirements.txt` & `requirements-nlp.txt`)
+### 4.1. Tải thư mục dữ liệu `data/` từ Google Drive (Bắt buộc)
+
+Do dung lượng lớn, toàn bộ tệp dữ liệu trong `data/` được lưu trữ trên Google Drive và không đẩy trực tiếp lên GitHub (chỉ giữ lại tệp hướng dẫn [`data/README.md`](data/README.md)):
+
+> **Link tải trọn bộ thư mục `data/` (Google Drive):**  
+> https://drive.google.com/drive/folders/1oFsNSqrZ0R-as7c-8SG2lmb-VJ_tURV1
+
+1. Tải toàn bộ thư mục `data/` từ liên kết Google Drive trên và giải nén vào đúng đường dẫn `<repo_root>/data/` (gồm 7 thư mục con: `raw/`, `staging/`, `silver_v2/`, `gold_v2/`, `processed/`, `market_graph/`, `tv6/`).
+2. Xem chi tiết cấu trúc thư mục và lệnh kiểm tra tệp tại [`data/README.md`](data/README.md).
+
+### 4.2. Cài đặt phụ thuộc (`requirements.txt` & `requirements-nlp.txt`)
 
 ```bash
 # Cài đặt toàn bộ phụ thuộc cốt lõi cho pipeline, kiểm thử và ứng dụng Streamlit 6 Tab:
@@ -62,13 +73,13 @@ python -m pip install -r requirements.txt
 python -m pip install -r requirements-nlp.txt
 ```
 
-### 4.2. Khởi chạy Hệ thống Hỗ trợ Quyết định 6 Tab (`Streamlit`)
+### 4.3. Khởi chạy Hệ thống Hỗ trợ Quyết định 6 Tab (`Streamlit`)
 
 ```bash
 python -m streamlit run src/evaluation_demo/app.py --server.address 127.0.0.1
 ```
 
-Ứng dụng mở tại `http://127.0.0.1:8501`, hỗ trợ **chuyển đổi Sáng / Tối (Light / Dark Mode)** ở góc trên bên phải, gồm **6 tab nghiệp vụ**:
+Ứng dụng mở tại `http://127.0.0.1:8501`, hỗ trợ đầy đủ **chế độ Sáng / Tối (Light / Dark Mode)** tự đồng bộ theo trình duyệt và chuyển đổi trực tiếp bằng công tắc góc trên bên phải (áp dụng đồng nhất cho toàn bộ giao diện, bảng dữ liệu và biểu đồ Altair), gồm **6 tab nghiệp vụ**:
 1. **Tổng quan & Quy luật giá**: KPI thị trường (khảo sát `14/10 – 17/10/2026`), chế độ mặc định hiển thị **4 biểu đồ cốt lõi & bảng vị thế giá 5 sàn** kèm công tắc chuyển nhanh sang đầy đủ **15 biểu đồ EDA 300 DPI** và bảng thống kê gốc theo khung *Câu hỏi nghiệp vụ → Phát hiện định lượng → Ý nghĩa & Hành động*.
 2. **Cơ hội kinh doanh**: Chọn nhà bán lẻ, ngành hàng và khoảng giá để xem phân khúc có thể bổ sung vào danh mục, sản phẩm đề xuất với **giá tại nguồn** và mức phù hợp cấu hình. Bản đồ và Graph tương tác giúp đối chiếu cơ hội; thông tin nguồn, Jaccard và phương pháp nằm trong phần mở thêm. Xem [hướng dẫn cơ hội kinh doanh](src/evaluation_demo/README.md#cơ-hội-kinh-doanh).
 3. **Tiếng nói khách hàng**: Phân tích PhoBERT / LDA (đã lọc stop-word tiếng Việt) / ABSA.
@@ -78,7 +89,7 @@ python -m streamlit run src/evaluation_demo/app.py --server.address 127.0.0.1
 5. **Kiểm toán bất thường**: Phân tích 4 nhóm `anomaly_type`, khuyến nghị xử lý danh mục và tra cứu chi tiết từng bản ghi.
 6. **Đánh giá mô hình & XAI**: Benchmark 3 chiều, Ablation `S1–S4`, độ nhạy `S5a/S5b`, phân tích sai số lát cắt, Top-20 ca lệch lớn nhất và kiểm định tính đơn điệu TreeSHAP.
 
-### 4.3. Chạy Bộ Kiểm thử Tự động
+### 4.4. Chạy Bộ Kiểm thử Tự động
 
 ```bash
 # Chạy toàn bộ kiểm thử tích hợp của dự án bằng pytest:
@@ -94,10 +105,10 @@ python -m pytest tests/test_tv8_evaluation_demo.py -q
 
 ### 5.1. Phân hệ Thu thập Dữ liệu Đa nguồn (`crawler/`)
 
-Hệ thống crawler thu thập dữ liệu gốc bất biến (*Immutable Raw Data*) cho 2 danh mục **Laptop** và **Smartphone** trên đủ **5/5 sàn** (`tgdd`, `fptshop`, `cellphones`, `viettelstore`, `hoanghamobile`), tuân thủ nghiêm ngặt `robots.txt`, `AutoThrottle`, `RunnerLock` chống chạy đồng thời và hợp đồng dữ liệu thô (**Product = 25 trường**, **Review = 19 trường**).
+Hệ thống crawler thu thập dữ liệu gốc bất biến (*Immutable Raw Data*) cho 2 danh mục **Laptop** và **Smartphone** trên đủ **5/5 sàn** (`tgdd`, `fptshop`, `cellphones`, `viettelstore`, `hoanghamobile`), tích hợp cơ chế điều tiết tần suất `AutoThrottle`, khóa chống chạy đồng thời `RunnerLock` và hợp đồng dữ liệu thô (**Product = 25 trường**, **Review = 19 trường**).
 
-> **Lưu trữ Dữ liệu Thô (Google Drive)**:
-> [Kho Dữ liệu Thô trên Google Drive](https://drive.google.com/drive/folders/1wQbWDOmYZFz2Ut3AShMu2o1wkMTJESuJ?usp=drive_link) (`data/raw/<source>/<category>.jsonl` & `<category>_reviews.jsonl`)
+> **Lưu trữ Dữ liệu (Google Drive — Thư mục `data/raw/`):**  
+> [Kho Dữ liệu Dự án trên Google Drive](https://drive.google.com/drive/folders/1oFsNSqrZ0R-as7c-8SG2lmb-VJ_tURV1) (xem chi tiết tại [`data/README.md`](data/README.md))
 
 ```bash
 # Chạy riêng từng nguồn có giới hạn số lượng kiểm thử:
@@ -118,8 +129,8 @@ Biến đổi dữ liệu thô qua 5 tầng tuần tự `data/raw/ → data/stag
 - `data/processed/products_processed.jsonl` (`10.316` dòng × `32` trường) & `data/processed/listing_id_crosswalk.csv`
 - `data/processed/reviews_processed.jsonl` (`15.805` dòng × `14` trường)
 
-> **Lưu trữ Dữ liệu Gold v2 & Processed (Google Drive)**:
-> [Kho Dữ liệu Gold v2 & Processed trên Google Drive](https://drive.google.com/drive/folders/1QiIvoEL_Lo2MWF3qoRpHypQvxLDvvELE?usp=drive_link)
+> **Lưu trữ Dữ liệu Gold v2 & Processed (Google Drive — Thư mục `data/gold_v2/` & `data/processed/`):**  
+> [Kho Dữ liệu Dự án trên Google Drive](https://drive.google.com/drive/folders/1oFsNSqrZ0R-as7c-8SG2lmb-VJ_tURV1) (xem chi tiết tại [`data/README.md`](data/README.md))
 
 ```bash
 python src/preprocessing/run_tv2_pipeline.py

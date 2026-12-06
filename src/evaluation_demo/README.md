@@ -1,8 +1,8 @@
 # Hệ thống Hỗ trợ Quyết định Thị trường & Thẩm định Giá Hợp lý Đa sàn (IT4930 — Nhóm 12)
 
-Phân hệ Đồ thị Thị trường (Market Graph) được tích hợp đồng bộ vào nền tảng 6 tab từ nhánh `update-graph`, kết nối xuyên suốt với các phân hệ còn lại. Xem [kiểm chứng tích hợp](../../docs/evaluation_demo/update_graph_validation.md) và [manifest ứng viên](../../tests/fixtures/market_demo_candidate_files.json).
+Ứng dụng Streamlit tại `src/evaluation_demo/app.py` là giao diện tích hợp cuối cùng của dự án **IT4930 — Nhập môn Khoa học Dữ liệu (Nhóm 12)**, kết nối trọn vẹn đầu ra phân tích của cả **8 phân hệ** thành một nền tảng **Phân tích Dữ liệu Thị trường & Thẩm định Giá Hợp lý (E-Commerce Tech Market Intelligence & Fair-Value Analytics)** cho hai ngành hàng **Laptop** và **Smartphone** trên 5 hệ thống bán lẻ lớn tại Việt Nam (`CellphoneS`, `Thế Giới Di Động`, `FPT Shop`, `Hoàng Hà Mobile`, `Viettel Store`).
 
-Ứng dụng Streamlit tại `src/evaluation_demo/app.py` là giao diện tích hợp cuối cùng của dự án **IT4930 — Nhập môn Khoa học Dữ liệu (Nhóm 12)**, kết nối trọn vẹn đầu ra phân tích của cả **8 phân hệ** thành một nền tảng **Trí tuệ Dữ liệu Thị trường & Thẩm định Giá Hợp lý (E-Commerce Tech Market Intelligence & Fair-Value Analytics)** cho hai ngành hàng **Laptop** và **Smartphone** trên 5 hệ thống bán lẻ lớn tại Việt Nam (`CellphoneS`, `Thế Giới Di Động`, `FPT Shop`, `Hoàng Hà Mobile`, `Viettel Store`).
+> **Lưu ý dữ liệu:** Trước khi chạy ứng dụng hoặc kiểm thử, hãy tải thư mục `data/` từ Google Drive theo hướng dẫn tại [`data/README.md`](../../data/README.md).
 
 ---
 
@@ -119,8 +119,6 @@ python -m pytest tests/test_market_decision_data.py tests/test_market_opportunit
 python -m pytest tests/test_market_graph_view.py tests/test_market_graph_embed.py tests/test_market_graph.py -q
 ```
 
-[Kiểm chứng giao diện ngôn ngữ tự nhiên](../../docs/evaluation_demo/plain_language_validation.md). Các báo cáo nghiệm thu trước đó được lưu giữ làm đối chứng kỹ thuật.
-
 ### Kiểm thử browser, responsive và PyVis
 
 Bộ kiểm thử tùy chọn dùng Chrome có sẵn và Playwright cài riêng, không thêm dependency runtime của app:
@@ -135,27 +133,6 @@ NODE_PATH=/tmp/market-browser-tests/node_modules node tests/browser_related_tabs
 MARKET_TEST_URL=http://127.0.0.1:8501 NODE_PATH=/tmp/market-browser-tests/node_modules node tests/browser_graph_visualization.cjs
 ```
 
-Có thể đặt `MARKET_TEST_URL` và `MARKET_BROWSER_OUTPUT` để đổi địa chỉ hoặc thư mục kết quả. Test kiểm tra 320/390/768/1024/1440 px, tooltip, bộ lọc, tải CSV, bàn phím và PyVis của cả hai ngành hàng; chặn CDN công khai để xác nhận graph tự có đủ asset. Ảnh chụp, CSV và báo cáo JSON nằm tại [browser_validation](../../docs/evaluation_demo/browser_validation/).
+Có thể đặt `MARKET_TEST_URL` và `MARKET_BROWSER_OUTPUT` để đổi địa chỉ hoặc thư mục kết quả. Test kiểm tra 320/390/768/1024/1440 px, tooltip, bộ lọc, tải CSV, bàn phím và PyVis của cả hai ngành hàng; chặn CDN công khai để xác nhận graph tự có đủ asset.
 
-Graph nhúng dùng asset có phiên bản đi kèm PyVis qua `market_graph_embed.py`, không sửa report HTML gốc hoặc tải script tương đối từ server Streamlit. Streamlit mới dùng `st.iframe` có tên truy cập cho screen reader; phiên bản cũ giữ fallback `components.html`. Miền trục và miền màu biểu đồ được xác định hữu hạn, vẫn giữ nguyên tỷ trọng bằng 0 thật.
-
-Browser gate Graph R2 ghi mặc định vào `/tmp/graph-r2-browser`, không ghi đè ảnh cũ. Xem [kết quả và gate còn mở](../../docs/evaluation_demo/graph_visualization_validation.md), gồm giới hạn thời gian rerun toàn app và walkthrough với người mới. Không có grouping/minimap/export ảnh/layout nâng cao trong phạm vi mặc định.
-
-### Kiểm chứng bản sửa trước PR
-
-Renderer Graph hiện dùng `st.fragment` (có trong Streamlit 1.45): đổi mode/focus/cap hoặc tắt/bật chỉ chạy lại vùng Graph. Đổi bộ lọc đầu tab vẫn chạy app và truyền snapshot/context mới; không thay logic các tab khác. Tham số độ rộng cho bảng và biểu đồ được chọn riêng theo API, không giả định chúng thay đổi cùng phiên bản.
-
-Benchmark chạy tuần tự, tách khỏi pytest/browser khác:
-
-```bash
-# Terminal 1: wrapper kiểm thử quanh đúng app sáu tab; không dùng để triển khai.
-.venv/bin/python -m streamlit run tests/graph_benchmark_app.py --server.address 127.0.0.1 --server.port 8533 --browser.gatherUsageStats false
-# Terminal 2: cần Playwright/Chrome như phần browser ở trên.
-MARKET_TEST_URL=http://127.0.0.1:8533 MARKET_BROWSER_OUTPUT=/tmp/graph-performance \
-  NODE_PATH=/tmp/market-browser-tests/node_modules EXPECT_GRAPH_FRAGMENT=1 \
-  node tests/browser_graph_performance.cjs
-```
-
-Mặc định mỗi cap30/75/100/180 có 3 cold/10 warm. Cold ở đây là cache evidence/payload/template Graph đã xóa, V2/app đã nạp; không phải khởi động toàn ứng dụng. Report gồm thời gian server–transport–layout, số rerun parent và handler search/click. Đặt `MARKET_BENCH_PROBE=1` để chỉ kiểm tra nhanh, không dùng probe thay bộ mẫu nghiệm thu. Đối chứng bộ lọc graph-off dùng `GRAPH_BENCH_DISABLE_FRAGMENT=1` khi mở wrapper và `MARKET_BENCH_FILTER_ONLY=1` ở runner; các cờ này chỉ có trong test harness.
-
-Kết quả lượt sửa, giới hạn và nội dung PR: [kiểm chứng trước PR](../../docs/evaluation_demo/pr_readiness_validation.md). [Phiếu walkthrough](../../docs/evaluation_demo/walkthrough_validation.md) chờ ba người thật; không tự đánh dấu đạt bằng test code.
+Graph nhúng dùng asset có phiên bản đi kèm PyVis qua `market_graph_embed.py`, không sửa report HTML gốc hoặc tải script tương đối từ server Streamlit. Streamlit mới dùng `st.iframe` có tên truy cập cho screen reader; phiên bản cũ giữ fallback `components.html`. Miền trục và miền màu biểu đồ được xác định hữu hạn, vẫn giữ nguyên tỷ trọng bằng 0 thật. Renderer Graph dùng `st.fragment` nên khi đổi mode/focus/cap hoặc bật/tắt đồ thị chỉ chạy lại riêng vùng Graph.

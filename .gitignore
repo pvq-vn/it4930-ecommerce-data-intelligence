@@ -50,28 +50,15 @@ catboost_info/
 .env
 .env.*
 
-# Raw & Intermediate Large Datasets (stored externally on Google Drive)
-data/raw
-data/TV2_Data_Handoff/
-data/laptopmedia/
-data/staging/
-data/silver_v2/
-data/gold_v2/*.jsonl
-
-# TV6 Large models & intermediate JSONL (weights exceed 100MB GitHub limit)
-data/tv6/models/
-data/tv6/*.jsonl
+# Datasets & Derived Data Artifacts (hosted externally on Google Drive — see data/README.md)
+data/*
+!data/README.md
 
 # PyVis local assets generated at runtime
 lib/
 
-# Keep the three Notebookcheck snapshots needed for benchmark extraction/tests.
-# Other raw benchmark HTML/JS snapshots remain local only.
-data/market_graph/benchmarks/*.html
-!data/market_graph/benchmarks/notebookcheck_cpu.html
-!data/market_graph/benchmarks/notebookcheck_gpu.html
-!data/market_graph/benchmarks/notebookcheck_cpu_phone.html
-data/market_graph/benchmarks/*.js
+# Presentation Slides (submitted separately)
+Slide/
 
 # Separate LaTeX report clone & LaTeX build artifacts
 Latex/
@@ -92,18 +79,18 @@ Latex/
 *.xdv
 _minted*/
 
-# Internal team notes, auto-generated profiling dumps & redundant intermediate artifacts
+# Internal team notes, QA/UI validation dumps & redundant intermediate artifacts
 docs/reports/PRESENTATION_AND_DEFENSE_PLAYBOOK.md
 docs/EDA/tv3.md
-reports/
+docs/evaluation_demo/*_validation/
+docs/evaluation_demo/*_validation.md
+docs/evaluation_demo/*_validation.json
+/reports/
 src/eda/outputs/tables/*.md
 src/evaluation_demo/outputs/baseline_summary.md
 src/evaluation_demo/outputs/tv3_stage_summary.md
-data/market_graph/sample_100_*
-data/market_graph/raw_products_export.csv
-data/market_graph/llm_spec_cache.jsonl
-data/market_graph/products_cleaned.jsonl
-data/market_graph/split/
+src/evaluation_demo/outputs/demo_screenshots/
+src/evaluation_demo/outputs/s2_test_predictions.csv
 
 # Local implementation plans and progress checklists
 /tasks/

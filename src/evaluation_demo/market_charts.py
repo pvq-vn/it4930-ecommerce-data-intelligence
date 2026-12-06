@@ -50,6 +50,27 @@ def _chart(data):
     return alt.Chart(alt.Data(values=json.loads(data.to_json(orient='records'))))
 
 
+def _style_market_chart(chart):
+    dark = bool(st.session_state.get('dark_mode_toggle', False))
+    if dark:
+        return (
+            chart.configure(background='#131E33')
+            .configure_view(stroke=None, fill='#131E33')
+            .configure_axis(labelColor='#CBD5E1', titleColor='#E2E8F0', gridColor='#253652',
+                            domainColor='#3B5175', tickColor='#3B5175')
+            .configure_legend(labelColor='#CBD5E1', titleColor='#E2E8F0')
+            .configure_title(color='#F1F5F9')
+        )
+    return (
+        chart.configure(background='#FFFFFF')
+        .configure_view(stroke=None, fill='#FFFFFF')
+        .configure_axis(labelColor='#334155', titleColor='#152C47', gridColor='#E2E8F0',
+                        domainColor='#CBD5E1', tickColor='#CBD5E1')
+        .configure_legend(labelColor='#334155', titleColor='#152C47')
+        .configure_title(color='#152C47')
+    )
+
+
 def coverage_bar_chart(comparison):
     # An all-zero comparison is valid data, but must not produce a degenerate axis.
     upper = max(.01, float(comparison.share.max()) * 1.1)
@@ -69,13 +90,17 @@ def render_opportunity_map(view, analysis, coverage, target, category, selected)
     else:
         plotted['segment_label'] = plotted.segment_label.map(segment_title)
         plotted['opportunity_score'] = plotted.market_id.map(view.opportunities.set_index('market_id').opportunity_score)
+        dark = bool(st.session_state.get('dark_mode_toggle', False))
+        selected_stroke = '#F8FAFC' if dark else '#152B36'
+        default_stroke = '#1E293B' if dark else 'white'
+        rule_color = '#94A3B8' if dark else '#63727A'
         bubbles = _chart(plotted).mark_circle(opacity=.8).encode(
             x=alt.X('model_count:Q', title='Số dòng máy trong phân khúc', scale=alt.Scale(zero=True)),
             y=alt.Y('hot_score:Q', title='Mức quan tâm (/100)', scale=alt.Scale(domain=[0, 100])),
             size=alt.Size('retailer_count:Q', title='Số nhà bán lẻ', scale=alt.Scale(range=[60, 800])),
             color=alt.Color('group:N', title='Loại phân khúc', scale=alt.Scale(
                 domain=['Cơ hội bổ sung', 'Được quan tâm', 'Phân khúc khác'], range=['#CE572E', '#196A9F', '#87969C'])),
-            stroke=alt.condition('datum.selected', alt.value('#152B36'), alt.value('white')),
+            stroke=alt.condition('datum.selected', alt.value(selected_stroke), alt.value(default_stroke)),
             strokeWidth=alt.condition('datum.selected', alt.value(3), alt.value(1)),
             tooltip=[alt.Tooltip('segment_label:N', title='Phân khúc'),
                      alt.Tooltip('group:N', title='Cơ hội'),
@@ -84,8 +109,8 @@ def render_opportunity_map(view, analysis, coverage, target, category, selected)
                      alt.Tooltip('model_count:Q', title='Số dòng máy'),
                      alt.Tooltip('retailer_count:Q', title='Số nhà bán lẻ'),
                      alt.Tooltip('hot_score:Q', title='Mức quan tâm (/100)', format='.1f')])
-        horizontal = _chart(pd.DataFrame({'threshold': [analysis.config['hot_percentile']]})).mark_rule(strokeDash=[4, 4], color='#63727A').encode(y='threshold:Q')
-        st.altair_chart((bubbles + horizontal).properties(height=340), **CHART_KW)
+        horizontal = _chart(pd.DataFrame({'threshold': [analysis.config['hot_percentile']]})).mark_rule(strokeDash=[4, 4], color=rule_color).encode(y='threshold:Q')
+        st.altair_chart(_style_market_chart((bubbles + horizontal).properties(height=340)), theme=None, **CHART_KW)
         st.caption('Mỗi điểm là một phân khúc; điểm càng cao thì càng được quan tâm. '
                    'Điểm lớn hơn có nhiều nhà bán lẻ tham gia hơn. Cam: cơ hội bổ sung; viền đậm: phân khúc đang chọn.')
     if not omitted.empty:
@@ -122,19 +147,20 @@ def render_segment_details(snapshot, view, target, category, community_id, low, 
             view.markets[['community_id', 'segment_label']], on='community_id', validate='many_to_one')
         heat['segment_label'] = heat.segment_label.map(segment_title)
         heat['Nhà bán lẻ'] = heat.seller_name.map(lambda seller: f'★ {seller}' if seller == target else seller)
-        st.altair_chart(_chart(heat).mark_rect().encode(
+        cell_stroke = '#1E293B' if bool(st.session_state.get('dark_mode_toggle', False)) else 'white'
+        st.altair_chart(_style_market_chart(_chart(heat).mark_rect().encode(
             x=alt.X('Nhà bán lẻ:N', title=None), y=alt.Y('segment_label:N', title='Phân khúc'),
             color=alt.Color('share:Q', title='Tỷ lệ trong danh mục', scale=alt.Scale(scheme='blues', domain=[0, 1]), legend=alt.Legend(format='.0%')),
-            stroke=alt.condition(f'datum.community_id == {json.dumps(community_id)}', alt.value('#CE572E'), alt.value('white')),
+            stroke=alt.condition(f'datum.community_id == {json.dumps(community_id)}', alt.value('#CE572E'), alt.value(cell_stroke)),
             strokeWidth=alt.value(1), tooltip=[alt.Tooltip('segment_label:N', title='Phân khúc'), alt.Tooltip('seller_name:N', title='Nhà bán lẻ'),
                      alt.Tooltip('share:Q', title='Tỷ lệ trong danh mục', format='.1%')]
-        ).properties(height=max(180, min(620, len(view.markets)*19))), **CHART_KW)
+        ).properties(height=max(180, min(620, len(view.markets)*19)))), theme=None, **CHART_KW)
         points, omitted, metric = performance_scatter_data(snapshot.segmented, snapshot.profiles, category,
                                                           community_id, price_min=low, price_max=high)
         st.caption(f'So sánh giá và hiệu năng CPU theo cùng thang đo. '
                    f'{omitted} bản ghi chưa đủ dữ liệu so sánh nên không hiển thị. Điểm đậm thuộc phân khúc đang chọn.')
         if not points.empty:
-            st.altair_chart(_chart(points).mark_circle().encode(
+            st.altair_chart(_style_market_chart(_chart(points).mark_circle().encode(
                 x=alt.X('price_million:Q', title='Giá quan sát (triệu đồng)',
                         scale=alt.Scale(domain=[0, float(points.price_million.max()) * 1.05])),
                 y=alt.Y('cpu_score:Q', title='Điểm hiệu năng CPU',
@@ -144,6 +170,6 @@ def render_segment_details(snapshot, view, target, category, community_id, low, 
                 size=alt.condition('datum.selected', alt.value(65), alt.value(20)),
                 tooltip=[alt.Tooltip('brand:N', title='Hãng'), alt.Tooltip('model_clean:N', title='Dòng máy'),
                          alt.Tooltip('cpu_score:Q', title='Điểm CPU'), alt.Tooltip('price_million:Q', title='Giá (triệu đồng)')]
-            ).properties(height=320), **CHART_KW)
+            ).properties(height=320)), theme=None, **CHART_KW)
         else:
             st.info('Chưa đủ dữ liệu hiệu năng CPU theo cùng thang đo để so sánh.')

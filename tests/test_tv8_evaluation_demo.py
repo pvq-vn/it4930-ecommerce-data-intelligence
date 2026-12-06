@@ -416,3 +416,43 @@ def test_cross_platform_plot_figures_renders_300_dpi_pngs(tmp_path):
             assert img.format == "PNG"
             assert img.size[0] >= 2400
             assert img.info.get("dpi") == pytest.approx((300, 300), abs=0.5)
+
+
+def test_light_and_dark_mode_css_and_altair_styling(monkeypatch):
+    import altair as alt
+
+    monkeypatch.syspath_prepend(str(DEMO))
+    app_mod = import_module("app")
+
+    emitted = []
+    monkeypatch.setattr(app_mod.st, "html", emitted.append)
+    monkeypatch.setattr(app_mod, "_is_native_dark", lambda: True)
+
+    app_mod.render_theme_css(dark=False)
+    light_css = emitted[-1]
+    assert "--ds-bg: #F8FAFC;" in light_css
+    assert "--ds-ink: #152C47;" in light_css
+    assert "color-scheme: light;" in light_css
+    assert '[data-baseweb="select"] > div' in light_css
+    assert '[data-testid="stDataFrame"], [data-testid="stJson"]' in light_css
+    assert "filter: invert(0.92)" in light_css
+
+    monkeypatch.setattr(app_mod, "_is_native_dark", lambda: False)
+    app_mod.render_theme_css(dark=False)
+    native_light_css = emitted[-1]
+    assert "filter: invert" not in native_light_css
+
+    app_mod.render_theme_css(dark=True)
+    dark_css = emitted[-1]
+    assert "--ds-bg: #0B1220;" in dark_css
+    assert "color-scheme: dark;" in dark_css
+    assert "filter: invert(0.90)" in dark_css
+
+    sample_chart = alt.Chart(pd.DataFrame({"x": [1, 2], "y": [3, 4]})).mark_bar().encode(x="x:Q", y="y:Q")
+    light_spec = app_mod.style_altair_chart(sample_chart, dark=False).to_dict()
+    dark_spec = app_mod.style_altair_chart(sample_chart, dark=True).to_dict()
+    assert light_spec["config"]["background"] == "#FFFFFF"
+    assert light_spec["config"]["axis"]["labelColor"] == "#334155"
+    assert dark_spec["config"]["background"] == "#131E33"
+    assert dark_spec["config"]["axis"]["labelColor"] == "#CBD5E1"
+
