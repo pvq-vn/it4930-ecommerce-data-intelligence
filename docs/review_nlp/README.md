@@ -15,7 +15,7 @@ Toàn bộ báo cáo học thuật, phương pháp luận, bảng số liệu, b
 ### Tóm tắt các Mục trong Báo cáo `report_part8.md`:
 - **Mục 8.1**: Tổng quan phân hệ Khai phá Đánh giá (NLP), kiến trúc View phân tích độc lập & cam kết bảo toàn dữ liệu 100% ($15.805 = 14.869 \text{ usable} + 936 \text{ unusable}$).
 - **Mục 8.2**: Kiểm toán chất lượng & khám phá dữ liệu (EDA), hiện tượng "Lạm phát sao 5★", $118$ trường hợp rating–text mismatch, phân tích độ dài và kiểm toán Cold-Start ($73,1\%$).
-- **Mục 8.3**: Pipeline tiền xử lý văn bản tiếng Việt 7 tầng, 79 quy tắc teencode & giải pháp khử nhập nhằng ngữ cảnh 26 cụm đa nghĩa (`bh`, `cam`, `kg`, `mh`, `sd`...).
+- **Mục 8.3**: Pipeline tiền xử lý văn bản tiếng Việt 7 tầng, 58 quy tắc teencode tĩnh & giải pháp khử nhập nhằng ngữ cảnh 26 nhóm đa nghĩa (`bh`, `cam`, `kg`, `mh`, `sd`...).
 - **Mục 8.4**: Phân loại cảm xúc đa lớp, đối sánh Baseline ML vs PhoBERT Transformer SOTA (`vinai/phobert-base-v2`, Macro F1 $0,6491$, Accuracy $92,23\%$), luận giải khoa học về 3 epochs.
 - **Mục 8.5**: Khai phá chủ đề tiềm ẩn (LDA Perplexity $1.186,9$) và phân tích cảm xúc 5 khía cạnh công nghệ (ABSA), so sánh hành vi giữa Laptop vs Smartphone, WordCloud đối sánh.
 - **Mục 8.6**: Hợp đồng bàn giao 35 đặc trưng cấp `source_parent_id` cho Định giá Hợp lý, kiểm toán chống rò rỉ dữ liệu ($100\%$ PASS), xử lý Cold-Start và code mẫu tích hợp LightGBM.

@@ -658,7 +658,7 @@ def market_graph_tab() -> None:
 def customer_reviews_tab() -> None:
     st.subheader("Khai phá Tiếng nói Khách hàng bằng Xử lý Ngôn ngữ Tự nhiên")
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Tỷ lệ đánh giá 5 sao", "84,79%", "Lạm phát điểm sao (TB 4,56★)")
+    m1.metric("Tỷ lệ đánh giá 5 sao", "80,08%", "91,65% là 4–5★ (TB 4,64★)")
     m2.metric("Tỷ lệ sản phẩm Cold-Start", "73,10%", "5.154/7.051 SP cha chưa có review")
     m3.metric("PhoBERT Macro F1", "0,6491", "+10,0% so với Logistic Baseline")
     m4.metric("Điểm nóng phàn nàn số 1", "21,70% tiêu cực", "Hiệu năng & Tản nhiệt")
@@ -711,6 +711,19 @@ def customer_reviews_tab() -> None:
             st.dataframe(aspect_cat, hide_index=True, **_STRETCH_KW)
         if not model_cmp.empty:
             st.dataframe(model_cmp, hide_index=True, **_STRETCH_KW)
+
+    with st.expander("Giải trình kiểm toán dữ liệu đánh giá: Thiên lệch nền tảng, Proxy Labels & Chống rò rỉ thời gian"):
+        st.markdown(
+            "- **Thiên lệch chọn mẫu theo nền tảng (Platform Selection Bias):** Trong 14.869 bình luận có văn bản hợp lệ, "
+            "**CellphoneS** (11.046 mẫu; 74,3%) đạt TB **4,87/5,0** (88,40% chấm 5★, chỉ 5 mẫu 1–2★ = 0,05%) và **FPT Shop** (1.688 mẫu) "
+            "đạt TB **4,77/5,0** (83,12% chấm 5★). Ngược lại, **Thế Giới Di Động** (2.135 mẫu; 14,4%) đạt TB **3,34/5,0** (34,61% chấm 5★) "
+            "nhưng gánh tới **95,1% (679/714)** toàn bộ đánh giá tiêu cực 1–2★ của cả thị trường. "
+            "**Viettel Store** (489 bản ghi gốc) toàn bộ là 5★ nhưng rỗng 100% văn bản lẫn dấu thời gian; **Hoàng Hà Mobile** không công khai bình luận văn bản.\n"
+            "- **Giới hạn nhãn đại diện (Proxy Labels) & 118 ca mâu thuẫn:** Nhãn cảm xúc 3 lớp được suy từ điểm sao gốc (1–2★ Tiêu cực: 4,80%; "
+            "3★ Trung tính: 3,55%; 4–5★ Tích cực: 91,65%), vốn chứa **118 ca mâu thuẫn** (111 ca 4–5★ phàn nàn lỗi kỹ thuật + 7 ca 1–2★ có cụm khen ngợi). "
+            "Do đó hệ thống kết hợp điểm cảm xúc PhoBERT với phân tích khía cạnh ABSA thay vì tin tuyệt đối vào điểm sao thô.\n"
+            "- **Kiểm toán chống rò rỉ thời gian:** Toàn bộ **15.316 cặp dấu thời gian hợp lệ** (2019–2026) đều đạt chuẩn 100% (`review_time_raw <= crawl_time`, **0 vi phạm**)."
+        )
 
 
 # ---------------------------------------------------------------------------

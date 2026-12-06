@@ -240,7 +240,7 @@ def test_market_data_loaders_cover_all_tv1_to_tv7_pillars(market_api):
     assert len(type_summary) == 4
 
     tv6_charts = market_api.get_tv6_charts()
-    assert len(tv6_charts) == 4 and all(c["figure_path"].is_file() for c in tv6_charts)
+    assert len(tv6_charts) == 6 and all(c["figure_path"].is_file() for c in tv6_charts)
 
 
 @pytest.mark.parametrize("filename", TABLES)
@@ -265,7 +265,10 @@ def test_report_figures_are_valid_300_dpi_png(filename):
 
 @pytest.mark.parametrize("filename", SCREENSHOTS)
 def test_demo_screenshots_are_valid_jpeg(filename):
-    with Image.open(OUTPUT / "demo_screenshots" / filename) as image:
+    path = OUTPUT / "demo_screenshots" / filename
+    if not path.is_file():
+        pytest.skip("Local demo screenshots are gitignored on fresh clones")
+    with Image.open(path) as image:
         assert image.format == "JPEG" and image.size[0] >= 1200
         image.verify()
 
@@ -321,6 +324,7 @@ def test_app_renders_six_tabs_and_supports_both_fair_value_modes():
 
     initial_metrics = {metric.label: metric.value for metric in app.metric}
     assert initial_metrics["Tổng sản phẩm thu thập"] == "10.316"
+    assert initial_metrics["Tỷ lệ đánh giá 5 sao"] == "80,08%"
     assert "Giá niêm yết thực tế tại sàn" in initial_metrics
     assert "Giá hợp lý theo cấu hình (Fair Value)" in initial_metrics
     assert "Độ lệch (Thực tế − Hợp lý)" in initial_metrics

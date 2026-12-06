@@ -344,6 +344,33 @@ SLIDE_OVERVIEW_ITEMS: list[dict[str, Any]] = [
 
 TV6_CHART_GUIDE: list[dict[str, str]] = [
     {
+        "figure": "fig_1_1_rating_distribution_by_source.png",
+        "title": "Phân bố điểm sao (1–5★) theo sàn & Thiên lệch chọn mẫu nền tảng",
+        "question": "Có thể so sánh trực tiếp điểm sao trung bình gộp giữa các chuỗi bán lẻ để đánh giá chất lượng sản phẩm không?",
+        "finding": (
+            "Không. Trên 14.869 bình luận hợp lệ (80,08% là 5★; 91,65% là 4–5★; TB 4,64/5,0), điểm sao phân hóa cực mạnh theo nền tảng: "
+            "CellphoneS (11.046 mẫu; 74,3%) đạt TB 4,87★ (88,40% 5★, chỉ 5 mẫu 1–2★ = 0,05%) và FPT Shop (1.688 mẫu) đạt TB 4,77★ (83,12% 5★), "
+            "trong khi Thế Giới Di Động (2.135 mẫu; 14,4%) chỉ đạt TB 3,34★ (34,61% 5★) nhưng gánh tới 95,1% (679/714) toàn bộ bình luận tiêu cực 1–2★."
+        ),
+        "action": (
+            "Không dùng điểm sao gộp thô làm thước đo chất lượng tuyệt đối giữa các sàn; cần kết hợp phân loại cảm xúc văn bản PhoBERT "
+            "và phân tích khía cạnh ABSA để bóc tách phản ánh kỹ thuật thực chất."
+        ),
+    },
+    {
+        "figure": "fig_3_5_phobert_vs_baseline_comparison.png",
+        "title": "Đối sánh hiệu năng phân loại cảm xúc PhoBERT vs các mô hình cơ sở TF-IDF",
+        "question": "Vì sao không thể chọn mô hình phân loại cảm xúc theo Accuracy tổng thể trên dữ liệu đánh giá lệch 91,65% tích cực?",
+        "finding": (
+            "Do mất cân bằng lớp cực đoan (80,08% 5★; 91,65% nhóm 4–5★; chỉ 3,55% 3★ và 4,80% 1–2★), MultinomialNB đạt Accuracy 0,9180 "
+            "nhưng hoàn toàn bỏ sót lớp Trung tính (F1 = 0,0000) và chỉ đạt 0,0671 ở lớp Tiêu cực. Xét theo thước đo quyết định Macro F1, "
+            "PhoBERT (vinai/phobert-base-v2) dẫn đầu với 0,6491 (+10,0% so với Logistic Regression cân bằng trọng số 0,5901; F1 Tiêu cực 0,6316; Trung tính 0,3472)."
+        ),
+        "action": (
+            "Sử dụng PhoBERT có trọng số lớp làm bộ chuẩn hóa sắc thái văn bản và kết hợp thêm ABSA để bù đắp giới hạn nhãn đại diện (Proxy Labels) từ điểm sao gốc."
+        ),
+    },
+    {
         "figure": "fig_4_2_topic_distribution.png",
         "title": "Phân bổ 5 chủ đề tiềm ẩn trong đánh giá khách hàng (LDA Topic Modeling)",
         "question": "Người mua thiết bị công nghệ tại Việt Nam thực sự bàn luận về những chủ đề nào sau khi mua hàng?",
@@ -375,8 +402,8 @@ TV6_CHART_GUIDE: list[dict[str, str]] = [
         "title": "Khác biệt mối quan tâm hậu mãi giữa người mua Laptop và Smartphone",
         "question": "Hành vi đánh giá sản phẩm của khách hàng Laptop khác khách hàng Smartphone như thế nào?",
         "finding": (
-            "Người mua Laptop đặc biệt nhạy cảm với Hiệu năng & Tản nhiệt (29,42% số review đề cập so với 18,65% ở Smartphone) "
-            "và Màn hình & Thiết kế (27,68% vs 17,06%). Trong khi đó, người mua Smartphone chú trọng hơn tới Pin & Sạc (13,88% vs 10,92%) và Camera & Âm thanh (7,65% vs 4,92%)."
+            "Người mua Laptop (2.583 bình luận hợp lệ) đặc biệt nhạy cảm với Hiệu năng & Tản nhiệt (29,42% số review đề cập so với 18,65% ở Smartphone) "
+            "và Màn hình & Thiết kế (27,68% vs 17,06%). Trong khi đó, người mua Smartphone (12.286 bình luận hợp lệ) chú trọng hơn tới Pin & Sạc (13,88% vs 10,92%) và Camera & Âm thanh (7,65% vs 4,92%)."
         ),
         "action": (
             "Tư vấn viên ngành hàng Laptop cần minh bạch thông số tản nhiệt/công suất TGP và độ phủ màu màn hình; "
@@ -386,15 +413,15 @@ TV6_CHART_GUIDE: list[dict[str, str]] = [
     {
         "figure": "fig_5_2_sentiment_vs_rating_scatter.png",
         "title": "Đối chiếu Điểm sao gốc (Rating) và Điểm cảm xúc văn bản PhoBERT",
-        "question": "Có thể tin tưởng hoàn toàn vào điểm đánh giá trung bình 4,5–5 sao trên website bán lẻ hay không?",
+        "question": "Có thể tin tưởng hoàn toàn vào điểm đánh giá trung bình 4,6–5 sao trên website bán lẻ hay không?",
         "finding": (
-            "Thị trường có hiện tượng 'lạm phát 5 sao' rất mạnh (84,79% đánh giá là 5 sao, trung bình 4,56 sao) kèm 118 trường hợp mâu thuẫn trực diện "
-            "(chấm 4–5 sao mặc định nhưng nội dung than phiền máy lỗi, hoặc chấm 1 sao vì giao hàng chậm dù khen máy tốt). PhoBERT đạt Macro F1 = 0,6491 "
-            "(vượt Logistic Regression baseline +10,0%) giúp hiệu chỉnh lại sắc thái thực chất của văn bản."
+            "Thị trường có hiện tượng 'lạm phát điểm sao' rất mạnh: 80,08% (11.907 mẫu) chấm 5 sao và 91,65% thuộc nhóm 4–5 sao (trung bình 4,64/5,0), "
+            "kèm 118 trường hợp mâu thuẫn trực diện (111 ca chấm 4–5 sao nhưng phàn nàn lỗi kỹ thuật nặng và 7 ca chấm 1–2 sao nhưng có cụm khen ngợi sản phẩm). "
+            "PhoBERT đạt Macro F1 = 0,6491 (+10,0% so với Logistic Regression baseline) giúp chuẩn hóa lại sắc thái thực chất của văn bản."
         ),
         "action": (
-            "Thay vì dùng điểm sao thô dễ nhiễu và khuyết 73,10% sản phẩm cha (Cold-Start), hệ thống kết hợp cờ độ phủ đánh giá thực tế, "
-            "điểm cảm xúc văn bản PhoBERT và chỉ số uy tín cảm xúc theo thương hiệu học riêng trên tập huấn luyện."
+            "Thay vì dùng điểm sao thô dễ nhiễu, lệch nền tảng và khuyết 73,10% sản phẩm cha (Cold-Start), hệ thống kết hợp cờ độ phủ đánh giá thực tế, "
+            "điểm cảm xúc văn bản PhoBERT, ABSA và chỉ số uy tín cảm xúc theo thương hiệu học riêng trên tập huấn luyện (0 vi phạm rò rỉ thời gian trên 15.316 bản ghi)."
         ),
     },
 ]
@@ -441,8 +468,9 @@ def load_platform_kpis(catalog: pd.DataFrame | None = None) -> dict[str, Any]:
     total_listings = int(len(flags)) if not flags.empty else 10_316
     retailer_count = int(flags["source"].nunique()) if not flags.empty else 5
     metrics = tv6_quality.get("metrics", {})
-    total_reviews = int(metrics.get("total_records_all", 15_805))
-    usable_reviews = int(metrics.get("total_usable_reviews", 14_869))
+    ratings_meta = metrics.get("ratings_and_usability", {})
+    total_reviews = int(ratings_meta.get("total_reviews", metrics.get("total_records_all", 15_805)))
+    usable_reviews = int(ratings_meta.get("usable_reviews", metrics.get("total_usable_reviews", 14_869)))
     clean_listings = int(len(catalog)) if catalog is not None else 8_132
     canonical_count = int(len(canonical)) if not canonical.empty else 4_414
     flagged_count = int(flags["combined_flag"].astype(str).str.lower().eq("true").sum()) if not flags.empty else 715

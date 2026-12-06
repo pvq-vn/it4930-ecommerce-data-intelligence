@@ -29,7 +29,7 @@ Mở địa chỉ `http://127.0.0.1:8501` trên trình duyệt nếu chưa tự 
    - Tìm cơ hội bổ sung danh mục và dòng máy/cấu hình phù hợp; bảng chỉ dùng giá ghi nhận tại nguồn. Bản đồ, đồ thị quan hệ và thông tin nơi bán hỗ trợ đối chiếu. Nhãn hiển thị tiếng Việt; thông tin nguồn nằm trong phần mở thêm. Luồng sử dụng chi tiết ở phần dưới.
 
 3. **Tab 3 — `Tiếng nói khách hàng`**
-   - **Phân tích đánh giá tiếng Việt**: Đối sánh mô hình phân loại cảm xúc **PhoBERT** (`Macro F1 = 0,6491`, `Accuracy = 92,23%`) với Baseline ML, bảng **5 chủ đề tiềm ẩn LDA** (đã làm sạch stop-word hội thoại tiếng Việt), ma trận **5 khía cạnh kỹ thuật ABSA** (chỉ rõ điểm nghẽn số 1 là *Hiệu năng & Tản nhiệt* với `21,70%` phàn nàn tiêu cực), và hiện tượng *lạm phát 5 sao* (`84,79%` đánh giá 5★).
+   - **Phân tích đánh giá tiếng Việt**: Đối sánh mô hình phân loại cảm xúc **PhoBERT** (`Macro F1 = 0,6491`, `Accuracy = 92,23%`) với Baseline ML, bảng **5 chủ đề tiềm ẩn LDA** (đã làm sạch stop-word hội thoại tiếng Việt), ma trận **5 khía cạnh kỹ thuật ABSA** (chỉ rõ điểm nghẽn số 1 là *Hiệu năng & Tản nhiệt* với `21,70%` phàn nàn tiêu cực), hiện tượng *lạm phát đánh giá 5 sao* (`80,08%` là 5★; `91,65%` nhóm 4–5★; TB `4,64★`), phân tích *Thiên lệch chọn mẫu nền tảng* (TGDĐ gánh `95,1%` bình luận 1–2★), lưu ý *Proxy Labels* và kiểm toán chống rò rỉ thời gian (`0` vi phạm trên `15.316` cặp dấu thời gian).
 
 4. **Tab 4 — `Thẩm định giá hợp lý`** *(Trọng tâm ứng dụng B2C & B2B)*
    - **Chế độ 1 (Mặc định — B2C & B2B): Thẩm định SKU đang niêm yết thực tế trên 5 sàn**

@@ -82,25 +82,25 @@ flowchart TD
 ![Fig 1.4: Xu hướng Khối lượng Đánh giá theo Thời gian (2019-2026)](../../data/tv6/figures/fig_1_4_temporal_trend_reviews.png)
 ![Fig 1.5: Kiểm toán Bao phủ Đánh giá & Thách thức Cold-Start](../../data/tv6/figures/fig_1_5_product_review_coverage.png)
 
-### 8.2.1. Hiện tượng "Lạm phát Sao 5★" (Rating Inflation)
-*Căn cứ [table_1_1_rating_source_distribution.md](../../data/tv6/tables/table_1_1_rating_source_distribution.md):*
+### 8.2.1. Hiện tượng "Lạm phát Sao 5★" (Rating Inflation) & Thiên lệch Nền tảng
+*Căn cứ dữ liệu 14.869 bình luận hợp lệ (`reviews_processed.jsonl`):*
 - Khảo sát trên 14.869 đánh giá hợp lệ ghi nhận sự mất cân bằng cực đoan về số sao:
-  * **5 sao**: $12.607$ review (**$84,79\%$**).
-  * **4 sao**: $512$ review (**$3,44\%$**).
-  * **3 sao**: $444$ review (**$2,99\%$**).
-  * **2 sao**: $213$ review (**$1,43\%$**).
-  * **1 sao**: $1.093$ review (**$7,35\%$**).
-- Điểm đánh giá trung bình toàn thị trường đạt mức rất cao: **$4,56 \pm 1,12★$**.
-- Hiện tượng phân cực hình chữ U (U-shaped distribution): Người dùng TMĐT Việt Nam có xu hướng chỉ để lại đánh giá khi cực kỳ hài lòng (chấm 5 sao nhận xu/điểm thưởng) hoặc khi gặp sự cố nghiêm trọng (chấm 1 sao để khiếu nại). Vùng trung tính (2–3 sao) chiếm tỷ lệ rất mỏng ($4,42\%$).
+  * **5 sao**: $11.907$ review (**$80,08\%$**).
+  * **4 sao**: $1.720$ review (**$11,57\%$**) — đưa nhóm tích cực (4–5 sao) lên **$91,65\%$** ($13.627$ mẫu).
+  * **3 sao**: $528$ review (**$3,55\%$**).
+  * **2 sao**: $303$ review (**$2,04\%$**).
+  * **1 sao**: $411$ review (**$2,76\%$**) — nhóm tiêu cực (1–2 sao) chỉ chiếm **$4,80\%$** ($714$ mẫu).
+- Điểm đánh giá trung bình toàn thị trường đạt mức rất cao: **$4,64 \pm 0,87★$**.
+- **Thiên lệch chọn mẫu theo nền tảng (Platform Selection Bias)**: Phân bố điểm sao phân hóa cực mạnh giữa các chuỗi — CellphoneS ($11.046$ mẫu; $74,3\%$) đạt trung bình **$4,87★$** ($88,40\%$ chấm 5 sao, chỉ $5$ mẫu 1–2 sao = $0,05\%$); FPT Shop ($1.688$ mẫu) đạt **$4,77★$** ($83,12\%$ chấm 5 sao); ngược lại Thế Giới Di Động ($2.135$ mẫu; $14,4\%$) chỉ đạt **$3,34★$** ($34,61\%$ chấm 5 sao) nhưng gánh tới **$95,1\%$ ($679/714$)** toàn bộ đánh giá tiêu cực 1–2 sao của cả thị trường ($385/411$ mẫu 1 sao và $294/303$ mẫu 2 sao).
 
-### Bảng 8.2: Phân bố Đánh giá Sao theo Từng Sàn Thương Mại Điện Tử
+### Bảng 8.2: Phân bố Đánh giá Sao theo Từng Sàn Thương Mại Điện Tử (Tập 14.869 bình luận hợp lệ)
 
 | Sàn TMĐT | 1★ | 2★ | 3★ | 4★ | 5★ | Tổng Hợp Lệ | Rating TB | Tỷ lệ 5★ |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `cellphones` | 468 | 134 | 269 | 358 | 9.817 | **11.046** | 4,62★ | 88,87% |
-| `fptshop` | 47 | 10 | 25 | 40 | 1.566 | **1.688** | 4,82★ | 92,77% |
-| `tgdd` | 578 | 69 | 150 | 114 | 1.224 | **2.135** | 4,12★ | 57,33% |
-| **Toàn thị trường** | **1.093** | **213** | **444** | **512** | **12.607** | **14.869** | **4,56★** | **84,79%** |
+| `cellphones` | 3 | 2 | 104 | 1.172 | 9.765 | **11.046** | 4,87★ | 88,40% |
+| `fptshop` | 23 | 7 | 22 | 233 | 1.403 | **1.688** | 4,77★ | 83,12% |
+| `tgdd` | 385 | 294 | 402 | 315 | 739 | **2.135** | 3,34★ | 34,61% |
+| **Toàn thị trường** | **411** | **303** | **528** | **1.720** | **11.907** | **14.869** | **4,64★** | **80,08%** |
 
 ### 8.2.2. Đặc tính Ngắn gọn & Hiện tượng Review Trùng lặp Khách quan
 *Căn cứ [table_1_3_text_length_percentiles.md](../../data/tv6/tables/table_1_3_text_length_percentiles.md) và [table_1_4_top_duplicate_texts.md](../../data/tv6/tables/table_1_4_top_duplicate_texts.md):*
@@ -139,7 +139,7 @@ Ngôn ngữ review thương mại điện tử công nghệ tại Việt Nam man
 *Căn cứ [table_2_1_preprocessing_pipeline_stages.md](../../data/tv6/tables/table_2_1_preprocessing_pipeline_stages.md):*
 1. **Chuẩn hóa Bảng mã Unicode & Sửa Lỗi Hiển thị**: Chuyển đổi triệt để về định dạng Unicode dựng sẵn (**NFC**), xử lý lỗi font UTF-8/CP1252 thường gặp trong dữ liệu cào thô (ví dụ: `Æ¡i` $\rightarrow$ `ơi`).
 2. **Ánh xạ Biểu tượng Cảm xúc (Emoji Semantic Tokenization)**: Thay vì xóa bỏ làm mất sắc thái, hệ thống dịch chuyển emoji thành các token mang ý nghĩa cảm xúc chuẩn hóa: `😍`, `❤️`, `👍` $\rightarrow$ `emoji_positive`; `😡`, `👎`, `😭` $\rightarrow$ `emoji_negative`; `🤔`, `😐` $\rightarrow$ `emoji_neutral`.
-3. **Từ điển Chuẩn hóa 79 Quy tắc Teencode & Viết tắt**: Quy đổi toàn bộ ngôn ngữ chat về từ phổ thông: `dc/đc` $\rightarrow$ `được`, `k/ko/khg` $\rightarrow$ `không`, `ok/oke/oki` $\rightarrow$ `tốt`, `dt` $\rightarrow$ `điện thoại`, `sp` $\rightarrow$ `sản phẩm`, `pin trau` $\rightarrow$ `pin trâu`.
+3. **Từ điển Chuẩn hóa 58 Quy tắc Teencode & Viết tắt Tĩnh**: Quy đổi toàn bộ ngôn ngữ chat về từ phổ thông: `dc/đc` $\rightarrow$ `được`, `k/ko/khg` $\rightarrow$ `không`, `ok/oke/oki` $\rightarrow$ `tốt`, `dt` $\rightarrow$ `điện thoại`, `sp` $\rightarrow$ `sản phẩm`, `pin trau` $\rightarrow$ `pin trâu` (không thay thế mù ký tự đơn `a, c, e, m` để bảo toàn đơn vị phần cứng như USB Type C, 80°C, chip Apple M1–M4).
 
 ### 8.3.2. Đột phá Kỹ thuật: 3 Nhóm Luật Khử Nhập nhằng Ngữ cảnh (Contextual Disambiguation)
 Nhiều từ viết tắt trong đánh giá công nghệ mang tính đa nghĩa trầm trọng. Nếu chỉ dùng bảng tra cứu thô (lookup table), câu văn sẽ bị bóp méo hoàn toàn:
@@ -170,12 +170,12 @@ Nhiều từ viết tắt trong đánh giá công nghệ mang tính đa nghĩa t
 ![Fig 3.5: Đối đầu Trực quan PhoBERT Transformer SOTA vs Logistic Regression Baseline](../../data/tv6/figures/fig_3_5_phobert_vs_baseline_comparison.png)
 
 ### 8.4.1. Thiết lập Bài toán & Khung Đánh giá Khoa học
-- **Định nghĩa nhãn**: Bài toán phân loại 3 lớp cảm xúc văn bản:
-  * **Positive ($88,23\%$)**: Gồm các đánh giá 4–5 sao hoặc văn bản khen ngợi sâu sắc.
-  * **Negative ($8,78\%$)**: Gồm các đánh giá 1–2 sao hoặc văn bản phàn nàn sự cố.
-  * **Neutral ($2,99\%$)**: Gồm các đánh giá 3 sao hoặc nhận xét pha trộn khen chê vừa phải.
+- **Định nghĩa nhãn đại diện (Proxy Labels)**: Bài toán phân loại 3 lớp cảm xúc văn bản suy từ điểm sao gốc (lưu ý giới hạn nhãn đại diện do 118 ca mâu thuẫn nội dung và thiên lệch nền tảng khi 95,1% mẫu 1–2 sao tập trung tại TGDĐ):
+  * **Positive ($91,65\%$ — 13.627 mẫu)**: Gồm các đánh giá 4–5 sao.
+  * **Negative ($4,80\%$ — 714 mẫu)**: Gồm các đánh giá 1–2 sao.
+  * **Neutral ($3,55\%$ — 528 mẫu)**: Gồm các đánh giá 3 sao.
 - **Phân chia dữ liệu chuẩn**: Phân tầng (Stratified Split) tỷ lệ **$80\%$ Train ($11.895$ review)** và **$20\%$ Test ($2.974$ review)**, cố định `random_state=42`.
-- **Thước đo quyết định**: Trong điều kiện mất cân bằng lớp trầm trọng, độ chính xác tổng thể (Accuracy) là chỉ số vô nghĩa (mô hình ngây thơ luôn dự đoán Positive cũng đạt $88\%$ accuracy). Khai phá Đánh giá (NLP) lựa chọn **Macro F1-Score** (trung bình cộng F1 không trọng số của 3 lớp) làm **chỉ số thẩm định tối cao**.
+- **Thước đo quyết định**: Trong điều kiện mất cân bằng lớp trầm trọng, độ chính xác tổng thể (Accuracy) là chỉ số vô nghĩa (mô hình ngây thơ luôn dự đoán Positive cũng đạt trên $91\%$ accuracy). Khai phá Đánh giá (NLP) lựa chọn **Macro F1-Score** (trung bình cộng F1 không trọng số của 3 lớp) làm **chỉ số thẩm định tối cao**.
 
 ### 8.4.2. Huấn luyện Mô hình Baseline Machine Learning (Bước 3.1)
 *Căn cứ [table_3_1_model_comparison.md](../../data/tv6/tables/table_3_1_model_comparison.md):*
