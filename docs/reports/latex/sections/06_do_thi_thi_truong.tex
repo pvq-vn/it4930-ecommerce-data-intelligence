@@ -1,171 +1,169 @@
-% Bản thảo chương 6; rút gọn ngày 06/12/2026, trọng tâm phân tích cơ hội kinh doanh.
-% Nguồn nội bộ: report/evidence.md và report/outline.md; phân tích mô tả, không phải kiểm định xác nhận.
-% Các claim/evidence marker là chú thích soạn thảo, không hiển thị trong PDF.
-% E001: evidence.md E0--E2; kiến trúc, input và API/CLI.
-% E002: evidence.md E3.1; llm_clean.py và bipartite_graph.py.
-% E003: evidence.md E3.2; benchmark_extract.py, perf_scores.py, louvain_segments.py.
-% E004: evidence.md E4.1; market_opportunities.py::_model_signals, market_profiles.
-% E005: evidence.md E4.2; market_opportunities.py::context_opportunities.
-% E006: evidence.md E4.3; _fit_references, _scored_candidate, analyze_markets.
-% E007: evidence.md E5; market_tab.py, market_decision_data.py, market_graph_*.py.
-% E008: evidence.md E6; công nghệ và phiên bản runtime đã ghi nhận.
-% E009: evidence.md E7.1--E7.2; dữ liệu nền và trạng thái bằng chứng.
-% E010: evidence.md E7.3; kết quả API phân tích cơ hội, snapshot f51707f9cb1c0101485f.
-% E011: evidence.md E7.4; hai cấu hình/listing minh họa.
-% E012: evidence.md E7.5; graph và Jaccard từ artifact hiện tại.
-% E013: evidence.md E8--E11; kiểm chứng, legacy, giới hạn và tái lập.
-% E014: evidence.md E7.6; report/analysis/check_chapter6.py và kết quả kiểm tra, độ nhạy resolution.
-% Ghi chú: các mục thiết lập thực nghiệm, kiểm thử và kết luận đã lược theo yêu cầu biên tập.
-% Trạng thái xác minh: đã đối chiếu tự động/source; chưa có bản ghi người chịu trách nhiệm xác nhận từng claim.
-% Sơ đồ phương pháp được đối chiếu source; đỉnh minh họa không đại diện số liệu thực nghiệm.
+\section{6. PHÂN TÍCH MẠNG LƯỚI CẠNH TRANH VÀ KHAI PHÁ CƠ HỘI KINH DOANH DỰA TRÊN ĐỒ THỊ (Nguyễn Chính Minh — 202416293)}
 
-% E015: report/analysis/chapter6_revision_checks.json; kiểm lại Top K và điểm thành phần.
-% E016: tài liệu chính thức NetworkX Louvain và scikit-learn KMeans; xem report/evidence.md E7.7.
-% Bản rút gọn mục tiêu 5 trang; nguồn trước sửa: report/archive/06_do_thi_thi_truong_8_trang.tex.
+\needspace{4\baselineskip}
+\subsection{6.1. Bài toán và Kiến trúc hai tầng của phân hệ Đồ thị Thị trường}
+
+Tên gọi niêm yết phân mảnh cùng ma trận biến thể cấu hình khiến việc đối chiếu sản phẩm liên sàn giữa 5 chuỗi bán lẻ không dùng chung mã SKU công khai dễ bị gộp nhầm hoặc bỏ sót. Phân hệ Đồ thị Thị trường thực hiện đồng nhất thực thể sản phẩm, phân khúc độc lập cho máy tính xách tay và điện thoại thông minh, từ đó lượng hóa vị thế cạnh tranh, đo mức quan tâm, khoanh vùng khoảng trống danh mục và chấm điểm đề xuất cấu hình nhập hàng. Cần lưu ý rằng số lượng đánh giá tích lũy chỉ phản ánh mức độ quan tâm tương đối của người dùng trong dữ liệu khảo sát, không đồng nhất với doanh số hay dự báo sản lượng bán hàng.
+
+Về kiến trúc, phân hệ được tổ chức thành hai tầng tách biệt (Hình 6.1):
+
+\begin{itemize}
+\item \textbf{Tầng 1 — Tạo nền đồ thị:} Gồm 4 bước liên hoàn: (1) chuẩn hóa tên dòng máy sạch và trích xuất thông số theo lược đồ bằng mô hình ngôn ngữ lớn (deepseek-chat có bộ nhớ đệm và kiểm định cấu trúc JSON bằng Pydantic); (2) đối chiếu điểm hiệu năng độc lập từ cơ sở dữ liệu Notebookcheck (dùng chỉ số Perf. Rating cho máy tính xách tay; dùng Geekbench 5 đa nhân cho điện thoại, quy đổi dự phòng từ Geekbench 4 bằng hệ số 0,2475 khi thiếu và lưu rõ phương pháp cùng độ tin cậy); (3) đồng nhất thực thể sản phẩm chuẩn liên sàn bằng mã băm SHA-256 (cắt 16 ký tự thập lục phân) trên 7 trường phần cứng cốt lõi (thương hiệu, dòng máy sạch, vi xử lý, dung lượng RAM, bộ nhớ lưu trữ, bộ xử lý đồ họa — bỏ qua ở điện thoại do tích hợp trong SoC — và kích thước màn hình làm tròn 1 chữ số thập phân), kết hợp điền khuyết thận trọng (chỉ điền từ bản ghi cùng ngành, cùng hãng, cùng dòng máy, chênh giá không quá 10\%, không mâu thuẫn phần cứng đã biết và chỉ tồn tại duy nhất một giá trị khớp); (4) xây dựng đồ thị hai phía Nhà bán lẻ – Sản phẩm và đồ thị tương đồng sản phẩm để phân cụm bằng thuật toán Louvain.
+\item \textbf{Tầng 2 — Phân tích cơ hội kinh doanh:} Kết hợp các phân khúc nền với hồ sơ bằng chứng gốc để tính mức quan tâm, xác định khoảng trống danh mục theo nhà bán lẻ mục tiêu và chấm điểm đề xuất cấu hình. Nhờ tách bạch hai tầng, khi thay đổi nhà bán lẻ, ngân sách hoặc ngưỡng lọc, hệ thống không cần gọi lại mô hình ngôn ngữ lớn hay dựng lại đồ thị; đồng thời giá và cấu hình đề xuất luôn được lấy từ cùng một bản ghi quan sát gốc trước bước điền khuyết.
+\end{itemize}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth,height=0.44\textheight,keepaspectratio]{figures/06_01_kien_truc.pdf}\par
+\vspace{4pt}
+{\small \textit{Hình 6.1: Kiến trúc hai tầng của phân hệ Đồ thị Thị trường: tạo dữ liệu nền và phân tích cơ hội kinh doanh.}\par}
+\end{figure}
+
+Ở bước đối chiếu hiệu năng, nhóm chuẩn hóa riêng các biến thể đặt tên vi xử lý của Apple (chẳng hạn gom hậu tố như Apple A18 Bionic về Apple A18, khớp trực tiếp \textbf{6.130 điểm} Geekbench 5 đa nhân, đưa tỷ lệ vi xử lý Apple chưa đối khớp về 0). Với thế hệ vi xử lý mới ra mắt chưa kịp cập nhật trong bảng điểm tham chiếu như Apple A20 Pro, hệ thống áp dụng quy tắc dự phòng theo trung vị phân tầng cao cấp (\textbf{5.433 điểm} — mang tính ước lượng bảo thủ thay vì loại bỏ hoặc gán giá trị rỗng), giúp bảo toàn đầy đủ nhóm điện thoại cao cấp trong đồ thị phân tích.
+
+\needspace{4\baselineskip}
+\subsection{6.2. Đồ thị cạnh tranh, Cấu trúc độc quyền và Vị thế giá trên 5 sàn}
+
+Từ 8.548 bản ghi có giá dương ở Phần 5, sau khi lọc loại 174 bản ghi sai ngành hàng (171 máy tính để bàn Apple lẫn trong danh mục máy tính xách tay và 3 bản ghi phi điện thoại) còn 8.374 bản ghi đầu vào (4.051 máy tính xách tay và 4.323 điện thoại), hệ thống đồng nhất về 4.414 sản phẩm chuẩn đầy đủ (2.906 máy tính xách tay và 1.508 điện thoại). Áp dụng tiếp ngưỡng giá sàn phân tích (máy tính xách tay từ 3 triệu VNĐ, điện thoại từ 1 triệu VNĐ) thu được 4.294 sản phẩm chuẩn (2.902 máy tính xách tay và 1.392 điện thoại) tham gia phân tích đồ thị (với 72,98\% bản ghi đạt kiểm tra bằng chứng điểm vi xử lý).
+
+Đồ thị cạnh tranh được biểu diễn dưới dạng đồ thị hai phía nối nhà bán lẻ với sản phẩm chuẩn mà sàn đó niêm yết, trong đó mỗi cạnh lưu giá nhỏ nhất, giá trung vị và số lượng bản ghi. Bậc của nút sản phẩm đếm số nhà bán lẻ cùng bán trong dữ liệu khảo sát; nút có bậc bằng 1 chỉ cho thấy sản phẩm xuất hiện ở một sàn trong phạm vi dữ liệu thu thập chứ không chứng minh quyền phân phối độc quyền tuyệt đối trên thị trường. Để tránh các ca ghép nhầm cấu hình hoặc lỗi niêm yết làm méo phép so sánh giá liên sàn, nhóm áp dụng thêm bộ lọc tỷ số giá giữa các sàn cho cùng một mã chuẩn không vượt quá 3 lần. Bảng 6.1 tổng hợp quy mô danh mục và vị thế cạnh tranh của 5 nhà bán lẻ (trong đó tỷ lệ thắng giá đáy và độ chênh giá trung bình được tính trên nhóm sản phẩm bán trùng từ 2 sàn trở lên).
+
 \begingroup
-\setlength{\intextsep}{8pt}
-\edef\GraphSavedEquationCounter{\number\value{equation}}
-\setcounter{equation}{0}
-\renewcommand{\theequation}{6.\arabic{equation}}
-\renewcommand{\theHequation}{graph6.\arabic{equation}}
+\fontsize{8.2}{10.2}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.14103\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09829\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11111\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11111\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11538\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11111\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10684\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Nhà bán lẻ & \bfseries Laptop: SP chuẩn & \bfseries Laptop: Độc quyền (\%) & \bfseries Laptop: Thắng giá đáy (\%) & \bfseries Laptop: Chênh giá TB & \bfseries Điện thoại: SP chuẩn & \bfseries Điện thoại: Độc quyền (\%) & \bfseries Điện thoại: Thắng giá đáy (\%) & \bfseries Điện thoại: Chênh giá TB \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Nhà bán lẻ & \bfseries Laptop: SP chuẩn & \bfseries Laptop: Độc quyền (\%) & \bfseries Laptop: Thắng giá đáy (\%) & \bfseries Laptop: Chênh giá TB & \bfseries Điện thoại: SP chuẩn & \bfseries Điện thoại: Độc quyền (\%) & \bfseries Điện thoại: Thắng giá đáy (\%) & \bfseries Điện thoại: Chênh giá TB \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+\textbf{CellphoneS} & \textbf{2.350} & \textbf{93,19\%} & 69,38\% & +1,80\% & \textbf{1.039} & \textbf{87,10\%} & 45,52\% & +2,23\% \\ \hline
+\rowcolor{tablerow}
+\textbf{Thế Giới Di Động} & 397 & 66,75\% & 51,52\% & +2,85\% & 260 & 68,08\% & 39,76\% & +2,76\% \\ \hline
+\textbf{FPT Shop} & 298 & 60,74\% & 64,10\% & +2,64\% & 167 & 27,54\% & 38,02\% & +4,56\% \\ \hline
+\rowcolor{tablerow}
+\textbf{Hoàng Hà Mobile} & 87 & 66,67\% & \textbf{75,86\%} & \textbf{+0,55\%} & 146 & 38,36\% & \textbf{64,44\%} & +2,25\% \\ \hline
+\textbf{Viettel Store} & 21 & 42,86\% & 66,67\% & +5,20\% & 128 & 24,22\% & 55,67\% & +2,37\% \\ \hline
+\end{longtable}
+\nopagebreak\vspace{-6pt}
+{\centering\small\itshape \textit{Bảng 6.1: Quy mô sản phẩm chuẩn, tỷ lệ độc quyền và năng lực cạnh tranh giá của 5 nhà bán lẻ.}\par}
+\vspace{6pt}
+\endgroup
 
-\section{PHÂN TÍCH MẠNG LƯỚI CẠNH TRANH VÀ KHAI PHÁ CƠ HỘI KINH DOANH DỰA TRÊN ĐỒ THỊ (Nguyễn Chính Minh — 202416293)}
-\label{sec:market-graph}
+\textbf{Nhận xét chiến lược:}
 
-\subsection{Bài toán và kiến trúc phân tích}
+\begin{itemize}
+\item \textbf{CellphoneS} dẫn đầu tuyệt đối về độ phủ mã chuẩn và tỷ lệ hàng độc quyền (\textbf{93,19\%} máy tính xách tay và \textbf{87,10\%} điện thoại) trong khi vẫn duy trì mức chênh giá cạnh tranh trên nhóm hàng đối đầu (\textbf{+1,80\%} đến \textbf{+2,23\%} so với giá đáy). Tuy nhiên, khớp với phát hiện tại Phần 3, tỷ lệ độc quyền rất cao này có phần đóng góp đáng kể từ việc chuỗi vẫn lưu giữ nhiều mã máy đời cũ đã ngừng kinh doanh trên danh mục trực tuyến.
+\item \textbf{Hoàng Hà Mobile} giữ vững vị thế dẫn dắt về giá thấp với tỷ lệ thắng giá đáy cao nhất toàn thị trường ở cả hai ngành hàng (\textbf{75,86\%} ở máy tính xách tay và \textbf{64,44\%} ở điện thoại), bám sát mức đáy (+0,55\% và +2,25\%).
+\item \textbf{Thế Giới Di Động} và \textbf{FPT Shop} duy trì mặt bằng giá cao hơn nhóm dẫn giá (\textbf{+2,64\%} đến \textbf{+4,56\%}), phù hợp với định vị cạnh tranh bằng độ phủ hệ thống cửa hàng vật lý và chính sách hậu mãi.
+\item Riêng \textbf{Viettel Store} ở mảng máy tính xách tay có quy mô danh mục rất mỏng (chỉ \textbf{21} sản phẩm chuẩn, tương ứng khoảng 12 mã bán trùng), nên dù tỷ lệ thắng giá đáy đạt \textbf{66,67\%}, chỉ một vài mẫu định giá cao đã kéo mức chênh giá trung bình vọt lên \textbf{+5,20\%}; con số này cần được diễn giải thận trọng do cỡ mẫu nhỏ.
+\end{itemize}
+\needspace{4\baselineskip}
+\subsection{6.3. Ma trận trùng lặp danh mục Jaccard}
 
-Tên niêm yết và cấu hình biến thể khiến việc đối chiếu sản phẩm liên sàn dễ gộp nhầm hoặc bỏ sót. Phân hệ đồng nhất sản phẩm, xây dựng phân khúc riêng cho laptop và điện thoại, rồi xác định mức quan tâm, khoảng trống danh mục và cấu hình để nhà bán lẻ cân nhắc bổ sung. Số đánh giá tích lũy chỉ phản ánh mức quan tâm tương đối, không phải doanh số hay dự báo bán hàng. % [claim:C601,C602,C607] [evidence:E001,E002,E004,E006]
+Gọi P(r) là tập sản phẩm chuẩn cùng ngành của nhà bán lẻ r sau khi áp ngưỡng giá sàn, mức độ trùng lặp danh mục giữa hai nhà bán lẻ r\ensuremath{_1} và r\ensuremath{_2} được lượng hóa bằng chỉ số Jaccard theo công thức (6.1):
 
-Kiến trúc gồm tầng nền tạo sản phẩm chuẩn và phân khúc đồ thị, cùng tầng phân tích kết hợp phân khúc với bằng chứng gốc (Hình 6.1). Nhờ đó, thay nhà bán lẻ, ngân sách hoặc ngưỡng phân tích không cần gọi lại LLM hay dựng lại đồ thị. Giá và cấu hình đề xuất lấy từ cùng bản ghi quan sát trước điền khuyết. % [claim:C603,C604,C605,C606] [evidence:E001,E006,E007]
+\begin{equation*}
+  J(r_1, r_2) = \frac{|P(r_1) \cap P(r_2)|}{|P(r_1) \cup P(r_2)|} \tag{6.1}
+\end{equation*}
+Chỉ số tương đồng Jaccard phơi bày hai hình thái cạnh tranh trái ngược giữa hai ngành hàng (Hình 6.2). Ở mảng máy tính xách tay, danh mục cực kỳ phân mảnh — mức trùng lặp cao nhất chỉ đạt 9,62\% (giữa FPT Shop và Thế Giới Di Động), các cặp còn lại chỉ dao động từ 0,21\% đến 4,05\% do các hãng thường phân bổ mã cấu hình phụ riêng cho từng đại lý nhằm hạn chế đối đầu giá trực diện. Ngược lại, mảng điện thoại thông minh cạnh tranh trực diện rõ nét hơn hẳn giữa bốn chuỗi: FPT Shop – Viettel Store (27,16\%), FPT Shop – Hoàng Hà Mobile (23,23\%), Hoàng Hà Mobile – Viettel Store (21,78\%) và FPT Shop – Thế Giới Di Động (19,61\%). Riêng các cặp có CellphoneS luôn ghi nhận chỉ số Jaccard thấp (4,3\%–8,3\% ở điện thoại) do mẫu số phép hợp bị phình lớn bởi danh mục lưu trữ dài ngày của chuỗi này.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\linewidth]{figures/06_01_kien_truc.pdf}
-\caption*{\emph{Hình 6.1: Kiến trúc hai tầng: tạo dữ liệu nền và phân tích cơ hội kinh doanh.}}
+\includegraphics[width=0.98\linewidth,height=0.44\textheight,keepaspectratio]{figures/fig_6_2.png}\par
+\vspace{4pt}
+{\small \textit{Hình 6.2: Ma trận trùng lặp danh mục Jaccard giữa 5 nhà bán lẻ đối chiếu Laptop và Smartphone.}\par}
 \end{figure}
 
-\subsection{Xây dựng đồ thị và phân khúc thị trường}
+\needspace{4\baselineskip}
+\subsection{6.4. Đồ thị tương đồng, Phân cụm Louvain và Khai phá Cơ hội Kinh doanh}
 
-\textbf{Chuẩn hóa và đồng nhất thực thể.} Mô hình \emph{deepseek-chat} trích xuất thông số theo schema; Pydantic kiểm tra JSON. Sản phẩm chuẩn được định danh bằng bảy trường: hãng, dòng máy, CPU, RAM, lưu trữ, GPU và màn hình; điện thoại bỏ GPU vì gắn với SoC. Chỉ điền thông số thiếu từ bản ghi cùng ngành, hãng và dòng máy, chênh giá không quá 10\%, không mâu thuẫn phần cứng đã biết và có duy nhất một giá trị phù hợp. Giá sàn phân tích là 3 triệu đồng cho laptop và 1 triệu đồng cho điện thoại. % [claim:C608,C609,C610,C611] [evidence:E002]
+\textbf{Xây dựng đồ thị tương đồng và phân cụm Louvain:} Khác với đồ thị hai phía, đồ thị sản phẩm – sản phẩm nối hai cấu hình i và j có giá bán (p) và điểm hiệu năng vi xử lý (s) gần nhau theo điều kiện cạnh (6.2):
 
-\textbf{Đồ thị cạnh tranh.} Đồ thị hai phía nối nhà bán lẻ với sản phẩm chuẩn được niêm yết; cạnh lưu giá nhỏ nhất, giá trung vị và số bản ghi. Bậc sản phẩm đếm số nhà bán lẻ trong dữ liệu; bậc một không chứng minh độc quyền thực tế. Với $P_r$ là tập sản phẩm của nhà bán lẻ $r$ cùng ngành sau sàn, Jaccard~\cite{scipyJaccard} đo độ trùng lặp danh mục:
-\begin{equation}
-J(r_1,r_2)=\frac{|P_{r_1}\cap P_{r_2}|}{|P_{r_1}\cup P_{r_2}|}.
-\label{eq:g6-jaccard}
-\end{equation} % [claim:C612,C613] [evidence:E002]
+\begin{equation*}
+  \frac{|p_i - p_j|}{\min(p_i, p_j)} \le 0{,}20 \qquad \text{và} \qquad \frac{|s_i - s_j|}{\max(s_i, s_j)} \le 0{,}15 \tag{6.2}
+\end{equation*}
+Đối với máy tính xách tay, hệ thống kiểm tra bổ sung điểm đồ họa khi đủ bằng chứng (không nối cấu hình có đồ họa rời với cấu hình chưa xác định đồ họa rời); khi thiếu điểm vi xử lý, hệ thống dùng nhánh dự phòng cùng hãng theo nhóm vi xử lý hoặc RAM với trọng số tương đồng thấp hơn. Trọng số cạnh kết hợp 50\% độ gần giá và 50\% độ gần hiệu năng (phần hiệu năng chia 70\% vi xử lý và 30\% đồ họa khi đủ điểm đồ họa, ngược lại dùng 100\% vi xử lý).
 
-\textbf{Đồ thị tương đồng.} Khác với đồ thị hai phía, đồ thị sản phẩm--sản phẩm nối các cấu hình gần nhau về giá và hiệu năng để phân khúc bằng Louvain. Điểm CPU/GPU ghép từ Notebookcheck~\cite{notebookcheckCPU,notebookcheckGPU,notebookcheckSoC}, lưu phương pháp và độ tin cậy. Laptop dùng Perf. Rating; điện thoại dùng Geekbench~5 đa nhân, quy đổi Geekbench~4 bằng hệ số 0,2475 khi thiếu; sai số quy đổi chưa đánh giá độc lập. % [claim:C615,C616] [evidence:E003,E008,E009]
+Thuật toán Louvain được chạy trên thư viện NetworkX (hạt giống ngẫu nhiên 42, khảo sát các mức độ phân giải 1,0; 1,5; 2,0; 2,5 và chọn 2,5 theo quy tắc ưu tiên số lượng cộng đồng từ 5 sản phẩm trở lên với cụm lớn nhất không vượt quá 25\% số đỉnh; các cụm dưới 3 đỉnh được gom thành phân khúc ngách theo ngành và dải giá). Lựa chọn Louvain thay cho K-means hay chia dải giá cứng giúp khai thác trực tiếp liên kết có trọng số giữa giá và hiệu năng mà không cần ấn định trước số cụm (các ngưỡng và trọng số là tham số kinh nghiệm có thể điều chỉnh theo mục tiêu bài toán). Kết quả phân tách thị trường thành \textbf{63 phân khúc tự nhiên} (\textbf{27} phân khúc máy tính xách tay với Modularity Q = 0,5087 và \textbf{36} phân khúc điện thoại thông minh với Q = 0,6902, trong đó có 19 phân khúc máy tính xách tay và 25 phân khúc điện thoại đạt tiêu chuẩn đủ bằng chứng đánh giá). Đáng chú ý, một số cộng đồng có dải giá khá rộng (như phân khúc Apple/MSI 23–198 triệu VNĐ) không mâu thuẫn với ngưỡng cạnh 20\% ở (6.2), bởi ngưỡng chỉ áp cho từng cặp nối trực tiếp và các mẫu máy trung gian tạo liên kết bắc cầu; khi đề xuất sản phẩm, bộ lọc ngân sách sẽ siết phạm vi ứng viên trước khi chọn Top-K.
 
-Với giá $p$ và điểm CPU $s$ sau gộp trung vị hoặc điền khuyết, điều kiện cạnh là: % [claim:C617] [evidence:E003]
-\begin{equation}
-\frac{|p_i-p_j|}{\min(p_i,p_j)}\leq0{,}20,
-\qquad \frac{|s_i-s_j|}{\max(s_i,s_j)}\leq0{,}15.
-\label{eq:g6-edge}
-\end{equation}
-Laptop còn kiểm tra GPU khi đủ điểm; GPU rời không nối với cấu hình chưa xác định GPU rời. Thiếu CPU có nhánh dự phòng cùng hãng theo nhóm CPU hoặc RAM, với mức tương đồng thấp hơn. Trọng số cạnh điểm chuẩn kết hợp 50\% độ gần giá và 50\% hiệu năng; phần hiệu năng dùng 70\% CPU và 30\% GPU khi đủ điểm GPU, còn lại dùng CPU. % [claim:C618,C619] [evidence:E003]
+\textbf{Phát hiện 94 khoảng trống thị trường:} Kết hợp đối chiếu mật độ sản phẩm chuẩn theo từng dải giá (Hình 6.3 — trong đó phân khúc máy tính xách tay dưới 10 triệu tập trung hoàn toàn ở 84 mẫu lưu kho cũ của CellphoneS, còn 4 chuỗi kia bằng 0) và tổng lượng đánh giá khách hàng, hệ thống phát hiện \textbf{94 khoảng trống thị trường}:
 
-NetworkX chạy Louvain~\cite{blondel2008,hagberg2008} với seed 42, resolution $\{1{,}0;1{,}5;2{,}0;2{,}5\}$, không đặt trước số cụm. Quy tắc chọn ưu tiên nhiều cộng đồng từ năm sản phẩm, trong nhóm có cụm lớn nhất không quá 25\% số đỉnh; nếu không có thì bỏ điều kiện 25\%. Cụm dưới ba đỉnh được gộp thành phân khúc ngách theo ngành và dải giá. % [claim:C620,C621] [evidence:E003,E008]
+\begin{itemize}
+\item \textbf{72 điểm mù theo nhà bán lẻ:} Gồm \textbf{38} điểm mù máy tính xách tay và \textbf{34} điểm mù điện thoại tại những phân khúc đối thủ kinh doanh sôi động nhưng chuỗi mục tiêu chưa có sản phẩm nào (ví dụ Hoàng Hà Mobile và Viettel Store bỏ trống phân khúc máy tính xách tay đồ họa, doanh nhân cao cấp 46–110 triệu của Apple và Lenovo; FPT Shop và Thế Giới Di Động thiếu vắng các cấu hình phổ thông giá thấp của ASUS và HP).
+\item \textbf{22 phân khúc cầu cao, cung mỏng:} Gồm \textbf{11} phân khúc máy tính xách tay và \textbf{11} phân khúc điện thoại có tổng lượng đánh giá vượt trung vị toàn thị trường nhưng độ phủ trung bình chỉ từ \textbf{1,25 nhà bán lẻ trở xuống}, đi kèm khuyến nghị dải điểm hiệu năng vi xử lý và đồ họa mục tiêu cần nhập bổ sung.
+\end{itemize}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.44\textheight,keepaspectratio]{figures/fig_6_3.png}\par
+\vspace{4pt}
+{\small \textit{Hình 6.3: Bản đồ nhiệt phân bố số lượng sản phẩm chuẩn của 5 nhà bán lẻ theo các dải giá.}\par}
+\end{figure}
 
-Louvain khai thác trực tiếp liên kết có trọng số kết hợp giá, hiệu năng và phần cứng, không cần đặt trước số cụm~\cite{blondel2008}. K-means yêu cầu chọn số cụm~\cite{sklearnKMeans}; chia dải giá cố định bỏ qua quan hệ hiệu năng và cấu hình. Đây là lý do lựa chọn phương pháp, chưa phải kết quả đối chứng. Các ngưỡng và trọng số là heuristic do nhóm thiết lập, có thể điều chỉnh theo dữ liệu và mục tiêu; chưa được chứng minh tối ưu. % [evidence:E003,E013,E016]
+\textbf{Định lượng mức quan tâm, độ thiếu hụt và chấm điểm cấu hình đề xuất:} Để xếp hạng ưu tiên khoảng trống và chọn chính xác mã máy ứng viên cần nhập cho từng chuỗi, phân hệ áp dụng chuỗi công thức chấm điểm chuẩn hóa theo bằng chứng:
 
-\newpage
-\subsection{Mức quan tâm và khoảng trống danh mục}
+\begin{enumerate}
+\item \textbf{Chuẩn hóa tín hiệu quan tâm và độ phủ phân khúc:} Với mỗi nguồn s (có tối thiểu 5 dòng máy mang đánh giá hợp lệ) và dòng máy m, lấy số đánh giá lớn nhất giữa các biến thể r(s, m) để tránh cộng trùng, rồi đổi thành phân vị trên tập dòng máy có đánh giá dương M\ensuremath{^+}(s) theo công thức (6.3) và tổng hợp mức quan tâm phân khúc I(c) cùng độ phủ đánh giá theo công thức (6.4):
+\begin{equation*}
+  z(s, m) = \begin{cases} 100 \times \dfrac{\operatorname{rank\_avg}\bigl(r(s, m);\, M^{+}(s)\bigr)}{|M^{+}(s)|}, & \text{nếu } r(s, m) > 0, \\[8pt] 0, & \text{nếu } r(s, m) = 0 \end{cases} \tag{6.3}
+\end{equation*}
+\begin{equation*}
+  I(m) = \frac{\sum_{s \in S(m)} z(s, m)}{|S(m)|}, \quad I(c) = \frac{\sum_{m \in M^{*}(c)} I(m)}{|M^{*}(c)|}, \quad C_{\text{review}}(c) = \frac{|M^{*}(c)|}{|M(c)|} \tag{6.4}
+\end{equation*}
 
-Các quy tắc sau là phương pháp đề xuất của đồ án trên nền phân khúc đồ thị; tài liệu Louvain, Jaccard và NetworkX cung cấp thuật toán, công cụ nền. Với mỗi nguồn, ngành và dòng máy, lấy số đánh giá lớn nhất để tránh cộng trùng biến thể. Nguồn cần ít nhất năm dòng máy có đánh giá hợp lệ. Số đánh giá dương được đổi thành phân vị trong nguồn và ngành, dùng thứ hạng trung bình khi hòa; giá trị 0 giữ bằng 0, thiếu dữ liệu bị loại. % [claim:C622,C623,C624] [evidence:E004]
+Phân khúc đủ bằng chứng cần tối thiểu 5 dòng máy, 3 dòng có đánh giá dương và C\textsubscript{review}(c) \ensuremath{\ge} 0,50; phân khúc nổi bật đạt phân vị mức quan tâm H(c) \ensuremath{\ge} 75 và I(c) > 0 (phân khúc thiếu bằng chứng giữ nguyên trạng thái thiếu, không ép về 0).
 
-Gọi $r_{s,m}$ là số đánh giá đã loại trùng của dòng máy $m$ tại nguồn $s$ và $M_s^+$ là tập dòng máy có đánh giá dương tại nguồn đủ điều kiện trong cùng ngành. Tín hiệu chuẩn hóa là:
-\begin{equation}
- z_{s,m}=\begin{cases}
- 100\,\dfrac{\operatorname{rank}_{\mathrm{avg}}(r_{s,m};M_s^+)}{|M_s^+|}, & r_{s,m}>0,\\[3pt]
- 0, & r_{s,m}=0.
- \end{cases}
-\label{eq:g6-signal}
-\end{equation}
-Với $S_m$ là tập nguồn có tín hiệu, $M_c$ là tập dòng máy trong phân khúc $c$ và $M_c^*$ là tập con có tín hiệu, mức quan tâm và độ phủ là: % [claim:C625] [evidence:E004]
-\begin{equation}
- I_m=\frac{\sum_{s\in S_m}z_{s,m}}{|S_m|},\qquad
- I_c=\frac{\sum_{m\in M_c^*}I_m}{|M_c^*|},\qquad
- C_c^{\mathrm{review}}=\frac{|M_c^*|}{|M_c|}.
-\label{eq:g6-interest}
-\end{equation}
-Chỉ tính trung bình khi mẫu số dương, trước bộ lọc ngân sách. Phân khúc đủ bằng chứng cần ít nhất năm dòng máy, ba dòng có đánh giá dương và độ phủ từ 0,50; mỗi ngành cần ít nhất bốn phân khúc đủ điều kiện. Điểm $H_c$ là phân vị của $I_c$ trong nhóm đó; phân khúc nổi bật khi $H_c\geq75$ và $I_c>0$. Nếu mọi $I_c$ bằng nhau, ghi chưa có phân hóa và không gắn cờ nổi bật. Thiếu bằng chứng giữ trạng thái thiếu, không gán điểm 0. % [claim:C626,C627,C628,C629] [evidence:E004,E007,E013]
+\item \textbf{Lượng hóa khoảng trống danh mục tương đối theo quy mô sàn:} So sánh tỷ trọng dòng máy của nhà bán lẻ r trong phân khúc c là a(r, c) = |M(r, c)| / |M(r, q)| với trung vị các đối thủ b(r, c) = trung vị(s \ensuremath{\ne} r) của a(s, c) theo công thức (6.5):
+\begin{equation*}
+  G(r, c) = H(c) \times D(r, c) \tag{6.5}
+\end{equation*}
 
-Để so sánh nhà bán lẻ khác quy mô, dùng tỷ trọng dòng máy trong toàn danh mục ngành. Với $M_{r,c}$ là tập dòng máy của $r$ trong $c$, $M_{r,q}$ là danh mục ngành $q$ của $r$, đặt: % [claim:C630] [evidence:E005]
-\begin{equation}
- a_{r,c}=\frac{|M_{r,c}|}{|M_{r,q}|},\qquad
- b_{r,c}=\operatorname{median}_{s\ne r}a_{s,c},\qquad
- G_{r,c}=H_cD_{r,c}.
-\label{eq:g6-share}
-\end{equation}
-Trung vị chỉ xét đối thủ có dữ liệu ngành. \emph{Điểm mù} có ít nhất năm dòng máy nhưng nhà bán lẻ không có dòng nào, với $D_{r,c}=1$. \emph{Thiếu đại diện} thỏa $0<a_{r,c}<0{,}5b_{r,c}$, với $D_{r,c}=1-a_{r,c}/b_{r,c}$; các trường hợp còn lại có $D_{r,c}=0$. Chỉ khoảng trống ở phân khúc nổi bật và có độ phủ nhà bán lẻ xác định mới đủ điều kiện. Thiếu dữ liệu nhà bán lẻ không được coi là điểm mù. Hệ thống tạo riêng cơ hội \emph{nổi bật} (hot) và \emph{khoảng trống} (gap); cùng phân khúc có thể sinh cả hai, mỗi cơ hội được áp Top~$K$ độc lập. % [claim:C631,C632,C633,C635] [evidence:E005,E013]
+Trong đó điểm mù (có từ 5 dòng máy trở lên nhưng sàn r có 0 dòng) mang hệ số D(r, c) = 1; nhóm thiếu đại diện (0 < a(r, c) < 0,5 \ensuremath{\times} b(r, c)) có D(r, c) = 1 \ensuremath{-} a(r, c)/b(r, c); các trường hợp còn lại D(r, c) = 0.
 
-\newpage
-\subsection{Chấm điểm và đề xuất cấu hình}
+\item \textbf{Chấm điểm phù hợp cấu hình ứng viên:} Với các mẫu ứng viên đang có giá và cấu hình hợp lệ tại đối thủ (cùng phân khúc và ngân sách), hệ thống đối chiếu từng thành phần giá, CPU, GPU (chỉ máy tính xách tay), RAM và lưu trữ với cấu hình tham chiếu trung vị phân khúc v(c, k) theo công thức (6.6):
+\begin{equation*}
+  f(i, k) = \frac{\min\bigl(x(i, k),\, v(c, k)\bigr)}{\max\bigl(x(i, k),\, v(c, k)\bigr)}, \quad C_i = \sum_{k \in A_i} w_k, \quad F_i = 100 \times \frac{\sum_{k \in A_i} w_k \, f(i, k)}{C_i} \tag{6.6}
+\end{equation*}
+\end{enumerate}
+Trọng số w\textsubscript{k} theo thứ tự giá/CPU/GPU/RAM/lưu trữ là (0,30; 0,30; 0,15; 0,15; 0,10) cho máy tính xách tay và (0,35; 0,35; 0,15; 0,15) cho điện thoại (bỏ GPU). Thành phần thiếu không tham gia tính điểm; ứng viên chỉ được đề xuất khi có cùng thang đo CPU, độ phủ bằng chứng C\ensuremath{_i} \ensuremath{\ge} 0,70 và điểm phù hợp F\ensuremath{_i} \ensuremath{\ge} 70. Cần lưu ý F\ensuremath{_i} đo độ gần với cấu hình tham chiếu phân khúc (không thưởng tuyệt đối cho cấu hình mạnh nhất) và C\ensuremath{_i} là tổng trọng số có bằng chứng chứ không phải xác suất bán chạy.
 
-Ứng viên phải có giá và cấu hình cùng nguồn, hợp lệ, thuộc phân khúc, dải giá và ngân sách. Đối chiếu toàn danh mục nhà bán lẻ theo CPU, RAM, lưu trữ và GPU (laptop) để phân loại: dòng máy mới, cấu hình bổ sung, đã có hoặc cần xác minh; chưa xét màn hình. Tham chiếu là trung vị giá trong phân khúc và trung vị RAM, lưu trữ trên cấu hình quan sát đã loại trùng. CPU/GPU chọn thang đo có độ phủ cao nhất, tách GPU tích hợp và rời; chỉ điểm khớp phần cứng gốc được chấm. % [claim:C636,C637,C638] [evidence:E006]
+\textit{Ví dụ kiểm chứng áp dụng công thức (6.6):} Xét mẫu MacBook Pro 14 M5 niêm yết tại CellphoneS làm dòng máy mới ứng viên cho Viettel Store trong phân khúc Apple/MSI (23–198 triệu VNĐ), bảng đối chiếu từng thành phần trình bày ở Bảng 6.2. Do thành phần GPU thiếu bằng chứng nên độ phủ C\ensuremath{_i} = 0,30 + 0,30 + 0,15 + 0,10 = 0,85 và điểm phù hợp F\ensuremath{_i} = 100 \ensuremath{\times} (0,30 \ensuremath{\times} 0,995707 + 0,30 + 0,15 + 0,10) / 0,85 \ensuremath{\approx} 99,85 điểm.
 
-Với giá trị dương, bằng chứng tương thích và tập thành phần có thể chấm $A_i$, điểm thành phần $f_{i,k}$, độ phủ $C_i$ và mức phù hợp $F_i$ là: % [claim:C639,C640] [evidence:E006]
-\begin{equation}
- f_{i,k}=\frac{\min(x_{i,k},v_{c,k})}{\max(x_{i,k},v_{c,k})},\qquad
- C_i=\sum_{k\in A_i}w_k,\qquad
- F_i=100\,\frac{\sum_{k\in A_i}w_kf_{i,k}}{C_i},\quad C_i>0.
-\label{eq:g6-fit}
-\end{equation}
-Ở đây $x_{i,k}$ là giá trị ứng viên, $v_{c,k}$ là tham chiếu và $w_k$ là trọng số. Theo thứ tự giá/CPU/GPU/RAM/lưu trữ, laptop dùng $(0{,}30;0{,}30;0{,}15;0{,}15;0{,}10)$; điện thoại bỏ GPU và dùng $(0{,}35;0{,}35;0{,}15;0{,}15)$. Thành phần thiếu không tham gia tính điểm. % [claim:C641] [evidence:E006,E008]
-
-Chỉ đề xuất dòng máy mới hoặc cấu hình bổ sung có CPU cùng thang đo, $C_i\geq0{,}70$, $F_i\geq70$ và thỏa kiểm tra cấu hình, nguồn. Xếp theo mức phù hợp, độ phủ rồi mức quan tâm; áp ngân sách trước khi chọn biến thể tốt nhất mỗi dòng máy và lấy tối đa $K$ dòng cho từng cơ hội. $F_i$ đo độ gần tham chiếu, không thưởng tuyệt đối cho cấu hình mạnh; $C_i$ là tổng trọng số có bằng chứng, không phải xác suất đúng. % [claim:C642,C643] [evidence:E006]
-
-\textbf{Ví dụ áp dụng (6.6).} MacBook Pro 14 M5 tại CellphoneS là dòng máy mới với Viettel trong dữ liệu khảo sát, được chọn từ cơ hội nổi bật của phân khúc Apple/MSI 23--198 triệu. Bảng 6.1 đối chiếu cùng bản ghi giá và cấu hình; CPU Apple M5 dùng Perf. Rating, không lấy tên CPU làm giá trị số. % [evidence:E011,E015]
-
-\begin{table}[H]
-\centering\small
-\caption*{\emph{Bảng 6.1: Thành phần mức phù hợp của MacBook Pro 14 M5.}}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{|l|r|r|r|}
+\begingroup
+\fontsize{9.2}{11.5}\selectfont
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.25641\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.23504\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.23504\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.27350\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|}
 \hline
-\rowcolor{tablehead}\textbf{Thành phần} & \textbf{Ứng viên} & \textbf{Tham chiếu} & $\boldsymbol{f_{i,k}}$ \\ \hline
-Giá (triệu đồng) & 57,99 & 58,24 & 0,995707 \\ \hline
-CPU (Perf. Rating) & 64,1 & 64,1 & 1,000000 \\ \hline
+\rowcolor{tablehead}
+\bfseries Thành phần & \bfseries Giá trị ứng viên & \bfseries Tham chiếu phân khúc & \bfseries Điểm thành phần f(i, k) \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Thành phần & \bfseries Giá trị ứng viên & \bfseries Tham chiếu phân khúc & \bfseries Điểm thành phần f(i, k) \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+Giá (triệu VNĐ) & 57,99 & 58,24 & 0,995707 \\ \hline
+\rowcolor{tablerow}
+CPU (Perf. Rating — Apple M5) & 64,1 & 64,1 & 1,000000 \\ \hline
 GPU & Thiếu bằng chứng & Không xác định & Không chấm \\ \hline
+\rowcolor{tablerow}
 RAM (GB) & 24 & 24 & 1,000000 \\ \hline
 Lưu trữ (GB) & 1.024 & 1.024 & 1,000000 \\ \hline
-\end{tabular}
-\end{table}
-
-GPU không được chấm nên $C_i=0{,}30+0{,}30+0{,}15+0{,}10=0{,}85$. Từ điểm chưa làm tròn trong pipeline, $F_i=100(0{,}30\times0{,}9957074176+0{,}30+0{,}15+0{,}10)/0{,}85=99{,}8485\approx99{,}85$. Đây là độ gần cấu hình tham chiếu, chưa xác nhận khả năng bán. % [evidence:E015]
-
-\newpage
-\subsection{Kết quả thực nghiệm và thảo luận}
-
-Kết quả dùng snapshot \texttt{f51707f9cb1c0101485f}, Viettel, Top~5 mỗi cơ hội, không giới hạn ngân sách. Sau sàn còn 4.294 sản phẩm chuẩn, tạo 63 phân khúc cuối. Có 72,98\% bản ghi qua kiểm tra bằng chứng điểm CPU. Bảng 6.2 tách gợi ý theo loại cơ hội; dòng máy có thể lặp giữa các cơ hội. % [evidence:E009,E010,E014,E015]
-
-\begin{table}[H]
-\centering\small
-\caption*{\emph{Bảng 6.2: Kết quả Viettel; Top~5 áp độc lập cho mỗi cơ hội hot/gap.}}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{|l|r|r|}
-\hline
-\rowcolor{tablehead}\textbf{Chỉ tiêu} & \textbf{Laptop} & \textbf{Điện thoại} \\ \hline
-Bản ghi niêm yết & 4.051 & 4.323 \\ \hline
-Sản phẩm chuẩn đầy đủ / sau sàn & 2.906 / 2.902 & 1.508 / 1.392 \\ \hline
-Phân khúc cuối / đủ bằng chứng & 27 / 19 & 36 / 25 \\ \hline
-Cơ hội nổi bật / khoảng trống đủ điều kiện & 5 / 3 & 7 / 1 \\ \hline
-Lượt gợi ý từ nổi bật / khoảng trống & 23 / 13 & 31 / 1 \\ \hline
-Tổng lượt gợi ý / dòng máy duy nhất & 36 / 23 & 32 / 30 \\ \hline
-\end{tabular}
-\end{table}
-
-Kiểm lại từng cơ hội đều có tối đa 5 dòng máy: laptop $23+13=36\leq(5+3)\times5=40$; điện thoại $31+1=32\leq(7+1)\times5=40$. Hai ngành chọn resolution 2,5 theo độ chi tiết phân khúc, không tối đa hóa Modularity~\cite{newman2006}. % [evidence:E014,E015]
-
-Hình 6.2 thể hiện 19/27 phân khúc laptop đủ bằng chứng và ba điểm mù Viettel. Dải Apple/MSI 23--198 triệu không mâu thuẫn ngưỡng cạnh 20\%: ngưỡng áp cho từng cặp có cạnh, không phải mọi cặp trong cộng đồng; liên kết gián tiếp qua sản phẩm trung gian cho phép dải rộng. Điều này giảm tính đồng nhất kinh doanh; bộ lọc ngân sách loại ứng viên ngoài phạm vi trước chọn Top~$K$, nhưng không chia lại phân khúc. % [evidence:E003,E006,E010,E014]
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.86\linewidth]{figures/06_ket_qua_co_hoi_viettel_laptop.pdf}
-\caption*{\emph{Hình 6.2: Phân vị mức quan tâm và khoảng trống đủ điều kiện của Viettel/laptop; kích thước điểm biểu thị số nhà bán lẻ trong dữ liệu khảo sát.}}
-\end{figure}
-
-\textbf{Giới hạn.} Chỉ có 23 bản ghi laptop Viettel nên điểm mù có thể phản ánh độ phủ thu thập. Có 8 phân khúc laptop và 11 phân khúc điện thoại thiếu bằng chứng. Chưa có nhãn độc lập đánh giá đồng nhất thực thể, phân khúc hay đối chứng K-means; kiểm thử chỉ kiểm tra quy tắc. Review không xác nhận nhu cầu mua, tồn kho hoặc lợi nhuận. % [evidence:E010,E013,E014]
-
-\setcounter{equation}{\GraphSavedEquationCounter}
+\end{longtable}
+\nopagebreak\vspace{-6pt}
+{\centering\small\itshape \textit{Bảng 6.2: Ví dụ kiểm chứng thành phần chấm điểm mức phù hợp cho ứng viên MacBook Pro 14 M5 theo công thức (6.6).}\par}
+\vspace{6pt}
 \endgroup
+
+\needspace{4\baselineskip}
+\subsection{6.5. Bàn giao đặc trưng không rò rỉ giá cho mô hình định giá}
+
+Để triệt tiêu nguy cơ rò rỉ nhãn giá, toàn bộ nhãn phân cụm Louvain (vốn có sử dụng thông tin giá bán khi dựng cạnh đồ thị) chỉ phục vụ phân tích chiến lược kinh doanh và bị loại bỏ hoàn toàn khỏi mô hình định giá. Phân hệ Đồ thị Thị trường chỉ bàn giao sang Phần 9 gói đặc trưng sạch hoàn toàn không chứa giá, bao gồm điểm hiệu năng vi xử lý, đồ họa từ Notebookcheck và số lượng sàn cùng bán một cấu hình phần cứng. Song song đó, tầng phân tích cơ hội tổng hợp mức quan tâm và điểm phù hợp cấu hình (từ 70/100 trở lên, ưu tiên các mẫu đang mở bán tại đối thủ) để đề xuất danh sách sản phẩm nhập kho khả thi kèm giá nguồn ngay trên Thẻ 2. Về giới hạn phương pháp, phân hệ hiện chưa có tập nhãn gán tay độc lập để đánh giá định lượng độ chính xác đồng nhất thực thể hay đối chứng trực tiếp với K-means, và tín hiệu đánh giá chưa xác nhận trực tiếp doanh số hay biên lợi nhuận thực tế.
+
+\textbf{Ý nghĩa công việc:} Khắc phục rào cản thiếu mã hàng dùng chung giữa 5 chuỗi bán lẻ để cung cấp bản đồ cạnh tranh và danh mục nhập hàng có cơ sở toán học minh bạch cho nhà quản trị ngành hàng, đồng thời đóng góp nhóm đặc trưng hiệu năng giúp giảm mạnh 8,76\% sai số tuyệt đối trung bình (MAE) cho mô hình định giá máy tính xách tay (kiểm chứng tại thực nghiệm S3 ở Phần 10.2).
+

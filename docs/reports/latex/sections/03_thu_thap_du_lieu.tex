@@ -1,45 +1,60 @@
-\section{THU THẬP DỮ LIỆU ĐA NGUỒN BẤT BIẾN (Phạm Văn Quyết — 202416331)}
-\subsection{Mục tiêu, Phạm vi và Vai trò trong quy trình Khoa học Dữ liệu}
-Phân hệ Thu thập dữ liệu thực hiện hai nhiệm vụ nền tảng: (i) cùng nhóm định hình bài toán nghiệp vụ Khoa học Dữ liệu cho thị trường bán lẻ công nghệ Việt Nam; và (ii) xây dựng hệ thống Web Crawling \& Data Acquisition thu thập đầy đủ dữ liệu sản phẩm và đánh giá khách hàng cho hai danh mục Laptop và Smartphone trên đủ 5 nguồn dữ liệu (\emph{Cellphone\allowbreak{}S, Thế Giới Di Động, FPT Shop, Hoàng Hà Mobile, Viettel Store}). Tầng thu thập chỉ bảo toàn nguyên bản dữ liệu thô (hậu tố \emph{\_\allowbreak{}raw}), tuyệt đối không ép kiểu hay sửa đổi giá trị gốc nhằm bảo đảm tính truy nguyên.
+\section{3. THU THẬP DỮ LIỆU ĐA NGUỒN BẤT BIẾN (Phạm Văn Quyết — 202416331)}
 
-\subsection{Kiến trúc hệ thống thu thập thích ứng theo từng nguồn}
-Hệ thống được xây dựng bằng Python và \emph{Scrapy}, điều phối tập trung qua \emph{crawler/\allowbreak{}run\_\allowbreak{}crawler.py} (\emph{SOURCE\_\allowbreak{}REGISTRY}) với mô hình \emph{base\_\allowbreak{}spider} dùng chung và các spider chuyên biệt thích ứng từng kiến trúc website:
+\needspace{4\baselineskip}
+\subsection{3.1. Mục tiêu, Phạm vi và Vai trò trong quy trình Khoa học Dữ liệu}
+
+Phân hệ này đảm nhiệm hai nhiệm vụ nền tảng: (i) cùng nhóm định hình bài toán nghiệp vụ khoa học dữ liệu cho thị trường bán lẻ công nghệ tại Việt Nam; và (ii) xây dựng hệ thống thu thập dữ liệu tự động nhằm gom đầy đủ thông tin sản phẩm lẫn đánh giá khách hàng cho hai ngành hàng máy tính xách tay và điện thoại thông minh trên cả 5 chuỗi bán lẻ chính hãng (CellphoneS, Thế Giới Di Động, FPT Shop, Hoàng Hà Mobile và Viettel Store). Toàn bộ dữ liệu được thu thập cắt ngang trong giai đoạn \textbf{14/10–17/10/2026}. Ở tầng này, hệ thống tuân thủ nguyên tắc bảo toàn nguyên bản dữ liệu thô, tuyệt đối không ép kiểu hay chỉnh sửa giá trị gốc nhằm bảo đảm khả năng kiểm chứng và truy nguyên về sau.
+
+\needspace{4\baselineskip}
+\subsection{3.2. Kiến trúc hệ thống thu thập thích ứng theo từng nguồn}
+
+Hệ thống được xây dựng trên nền tảng Python và khung công cụ Scrapy theo kiến trúc mô-đun hóa: một bộ điều phối trung tâm quản lý danh mục nguồn dữ liệu, kế thừa một lớp thu thập nền dùng chung và tách thành 5 bộ thu thập chuyên biệt thích ứng với cấu trúc kỹ thuật riêng của từng trang web:
 
 \begin{itemize}
-\item \textbf{Cellphone\allowbreak{}S:} Khai thác API \emph{Graph\allowbreak{}QL} cho cả danh mục lẫn đánh giá; xử lý tường minh cây quan hệ giữa sản phẩm cha và các biến thể màu sắc/\allowbreak{}cấu hình con.
-
-\item \textbf{Thế Giới Di Động (TGDĐ):} Kết hợp API phân trang danh mục, trang chi tiết thông số kỹ thuật và API đánh giá riêng.
-
-\item \textbf{FPT Shop:} Khai thác API tìm kiếm/\allowbreak{}danh mục kết hợp trang chi tiết và cấu trúc \emph{JSON-LD}.
-
-\item \textbf{Viettel Store:} Truy vấn các endpoint \emph{AJAX} danh mục kết hợp phân tích DOM HTML cho thông số và bình luận.
-
-\item \textbf{Hoàng Hà Mobile:} Phân tích HTML \emph{SSR} kết hợp \emph{JSON-LD}, thiết kế bộ lọc ngữ nghĩa giá chuyên biệt tách đúng giá bán thẳng khỏi giá hội viên (\emph{Member}), giá trả góp hoặc giá phụ kiện mua kèm.
-
+\item \textbf{CellphoneS:} Khai thác giao diện GraphQL cho cả danh mục sản phẩm và đánh giá người dùng; xử lý tường minh quan hệ phân cấp giữa sản phẩm cha và các biến thể cấu hình, màu sắc con, đồng thời ghi nhận đầy đủ trạng thái tồn kho và giá gốc gạch ngang.
+\item \textbf{Thế Giới Di Động (TGDĐ):} Kết hợp giao diện lập trình phân trang danh mục, trang chi tiết thông số kỹ thuật và nguồn giao diện đánh giá riêng biệt.
+\item \textbf{FPT Shop:} Khai thác giao diện tìm kiếm và phân trang danh mục kết hợp bóc tách trang chi tiết cùng dữ liệu có cấu trúc JSON-LD.
+\item \textbf{Viettel Store:} Truy vấn các điểm cuối tải dữ liệu bất đồng bộ (AJAX) theo danh mục, kết hợp phân tích cây cấu trúc tài liệu HTML để lấy thông số kỹ thuật và phản hồi khách hàng.
+\item \textbf{Hoàng Hà Mobile:} Phân tích mã HTML kết xuất phía máy chủ kết hợp JSON-LD; tích hợp bộ lọc ngữ nghĩa giá chuyên biệt nhằm tách đúng giá bán thẳng khỏi giá hội viên, giá trả góp hoặc giá phụ kiện mua kèm.
 \end{itemize}
-\subsection{Hợp đồng Dữ liệu Thô và Cơ chế Đảm bảo An toàn}
-Mọi bản ghi đều được chuẩn hóa theo hai hợp đồng bất biến lưu dưới dạng JSON Lines (\emph{.jsonl}) kèm toàn bộ \emph{raw\_\allowbreak{}payload}: Product Raw Contract (25 trường) và Review Raw Contract (19 trường) (gồm \emph{source, category, product\_\allowbreak{}id\_\allowbreak{}raw, product\_\allowbreak{}name\_\allowbreak{}raw, product\_\allowbreak{}url\_\allowbreak{}raw, variant\_\allowbreak{}sku\_\allowbreak{}raw, price\_\allowbreak{}raw, original\_\allowbreak{}price\_\allowbreak{}raw, brand\_\allowbreak{}raw, rating\_\allowbreak{}raw, review\_\allowbreak{}count\_\allowbreak{}raw, attributes\_\allowbreak{}raw, raw\_\allowbreak{}payload}, ...). Hệ thống tích hợp 5 lớp bảo vệ: \emph{Pagination guard} chống vòng lặp vô hạn, \emph{Deduplication guard} loại request/\allowbreak{}item trùng, \emph{Auto\allowbreak{}Throttle \& Retry}, \emph{Runner\allowbreak{}Lock} ngăn ghi đè đồng thời và \emph{Immutable Snapshot} (bắt buộc truyền tường minh tham số \emph{source} khi sinh đường dẫn snapshot).
+\needspace{4\baselineskip}
+\subsection{3.3. Hợp đồng Dữ liệu Thô và Cơ chế Đảm bảo An toàn vận hành}
 
-\subsection{Kết quả thu thập và Phát hiện rút ra ngay từ tầng Raw}
-Toàn bộ tệp thu thập đạt 100\% PASS kiểm định hợp đồng (25/\allowbreak{}25 trường sản phẩm và 19/\allowbreak{}19 trường đánh giá):
+Mọi bản ghi thu thập đều được đóng gói thống nhất theo hai hợp đồng lược đồ bất biến lưu dưới định dạng JSONL (mỗi dòng là một đối tượng độc lập) kèm trọn vẹn gói dữ liệu phản hồi gốc từ máy chủ:
 
+\begin{itemize}
+\item \textbf{Hợp đồng dữ liệu sản phẩm (25 trường):} Gồm 4 nhóm thông tin cốt lõi — định danh và liên kết (nguồn bán lẻ, ngành hàng, mã sản phẩm, mã biến thể, đường dẫn), giá bán và kho (giá niêm yết gốc, giá gạch ngang gốc, trạng thái kho), đặc tính thô (tên máy, thương hiệu, tập thông số kỹ thuật nguyên bản, điểm sao, lượt đánh giá) và gói dữ liệu phản hồi nguyên mẫu.
+\item \textbf{Hợp đồng dữ liệu đánh giá (19 trường):} Ghi nhận mã đánh giá, mã liên kết tới sản phẩm gốc, số sao chấm điểm, nội dung văn bản bình luận, dấu thời gian đăng tải, phản hồi từ cửa hàng (nếu có) và bản lưu phản hồi gốc.
+\end{itemize}
+Để bảo đảm thu thập ổn định và có trách nhiệm với máy chủ đích, hệ thống tích hợp \textbf{5 lớp bảo vệ vận hành}:
 
-% Table 3 from DOCX
+\begin{enumerate}
+\item \textit{Chặn lặp phân trang:} Tự động dừng khi phát hiện trang lặp hoặc hết danh mục, tránh vòng lặp vô hạn.
+\item \textit{Chống trùng lặp bản ghi:} Loại bỏ các yêu cầu truy vấn và mục hàng trùng khóa ngay trong phiên chạy.
+\item \textit{Điều tiết tốc độ và thử lại tự động:} Tự động giãn nhịp truy vấn theo độ trễ máy chủ và thử lại có kiểm soát khi gặp lỗi mạng tạm thời.
+\item \textit{Khóa tiến trình nguyên tử:} Ngăn nhiều phiên thu thập chạy chồng chéo gây ghi đè dữ liệu đồng thời.
+\item \textit{Lưu trữ ảnh chụp bất biến:} Mỗi đợt thu thập được lưu thành một phiên bản độc lập gắn tường minh mã nguồn và dấu thời gian, không ghi đè lên các đợt dữ liệu trước đó.
+\end{enumerate}
+\needspace{4\baselineskip}
+\subsection{3.4. Kết quả thu thập và Phát hiện rút ra ngay từ tầng Raw}
+
+Toàn bộ dữ liệu sau thu thập đạt \textbf{100\% tuân thủ cấu trúc lược đồ hợp đồng} (đầy đủ 25 trường sản phẩm và 19 trường đánh giá theo quy ước, giữ nguyên giá trị rỗng tại các trường trang gốc không hiển thị). Quy mô thu thập chi tiết theo từng chuỗi bán lẻ được tổng hợp ở bảng dưới đây:
+
 \begingroup
-\fontsize{9.5}{11.5}\selectfont
-\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.15812\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11538\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13675\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11538\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10684\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11538\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13248\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11966\linewidth-2\tabcolsep-1.12500\arrayrulewidth-0.1pt\relax}|}
+\fontsize{8.2}{10.2}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.15840\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10400\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13440\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13760\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11360\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11520\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.12480\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11200\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|}
 \hline
 \rowcolor{tablehead}
-\bfseries Nguồn bán lẻ & \bfseries Laptop (Listings) & \bfseries Smartphone (Listings) & \bfseries Tổng Listings & \bfseries Tỷ trọng & \bfseries Laptop (Reviews) & \bfseries Smartphone (Reviews) & \bfseries Tổng Reviews \\ \hline
+\bfseries Nguồn bán lẻ & \bfseries Laptop (dòng) & \bfseries Điện thoại (dòng) & \bfseries Tổng dòng niêm yết & \bfseries Tỷ trọng & \bfseries Đánh giá Laptop & \bfseries Đánh giá Điện thoại & \bfseries Tổng đánh giá \\ \hline
 \endfirsthead
 \hline
 \rowcolor{tablehead}
-\bfseries Nguồn bán lẻ & \bfseries Laptop (Listings) & \bfseries Smartphone (Listings) & \bfseries Tổng Listings & \bfseries Tỷ trọng & \bfseries Laptop (Reviews) & \bfseries Smartphone (Reviews) & \bfseries Tổng Reviews \\ \hline
+\bfseries Nguồn bán lẻ & \bfseries Laptop (dòng) & \bfseries Điện thoại (dòng) & \bfseries Tổng dòng niêm yết & \bfseries Tỷ trọng & \bfseries Đánh giá Laptop & \bfseries Đánh giá Điện thoại & \bfseries Tổng đánh giá \\ \hline
 \endhead
 \endfoot
 \endlastfoot
-\textbf{Cellphone\allowbreak{}S} & 3.912 & 3.935 & \textbf{7.847} & 76,07\% & 1.898 & 9.296 & \textbf{11.194} \\ \hline
+\textbf{CellphoneS} & 3.912 & 3.935 & \textbf{7.847} & 76,07\% & 1.898 & 9.296 & \textbf{11.194} \\ \hline
 \rowcolor{tablerow}
 \textbf{Thế Giới Di Động} & 490 & 707 & \textbf{1.197} & 11,60\% & 99 & 2.329 & \textbf{2.428} \\ \hline
 \textbf{FPT Shop} & 356 & 464 & \textbf{820} & 7,95\% & 602 & 1.092 & \textbf{1.694} \\ \hline
@@ -49,12 +64,16 @@ Toàn bộ tệp thu thập đạt 100\% PASS kiểm định hợp đồng (25/\
 \rowcolor{tablerow}
 \textbf{Tổng 5 sàn} & \textbf{4.874} & \textbf{5.442} & \textbf{10.316} & \textbf{100,00\%} & \textbf{2.662} & \textbf{13.143} & \textbf{15.805} \\ \hline
 \end{longtable}
+\nopagebreak\vspace{-6pt}
+{\centering\small\itshape \textit{Bảng 3.1: Quy mô thu thập dữ liệu sản phẩm và đánh giá khách hàng trên 5 chuỗi bán lẻ công nghệ tại Việt Nam.}\par}
+\vspace{6pt}
 \endgroup
-\textbf{Phát hiện quan trọng bàn giao cho hạ nguồn:}
+
+Từ dữ liệu tầng thô, hai phát hiện quan trọng được bàn giao ngay cho các phân hệ phía sau:
 
 \begin{itemize}
-\item \textbf{Giải mã tỷ trọng 76,07\% của Cellphone\allowbreak{}S:} Không phản ánh quy mô cửa hàng lớn gấp 7 lần TGDĐ, mà do kiến trúc quản lý danh mục web: Cellphone\allowbreak{}S tách URL riêng theo từng màu sắc/\allowbreak{}cấu hình và giữ lại trang sản phẩm đã hết kho để duy trì SEO, trong khi TGDĐ và FPT Shop gộp biến thể và ẩn nhanh mẫu ngừng kinh doanh.
-
-\item \textbf{Bất đối xứng dữ liệu đánh giá:} Smartphone thu hút lượng bình luận gấp gần 5 lần Laptop (13.143 so với 2.662); Hoàng Hà Mobile không công khai API review văn bản (0 review) còn Viettel Store có 489 bản ghi chỉ lưu sao metadata — đặt nền tảng thiết kế cơ chế xử lý \emph{Cold-Start} ở Phần 8.
-
+\item \textbf{Giải mã tỷ trọng 76,07\% của CellphoneS:} Con số này không đồng nghĩa quy mô hàng đang mở bán của CellphoneS lớn gấp hơn 6,5 lần Thế Giới Di Động, mà chủ yếu xuất phát từ \textbf{chính sách lưu trữ danh mục vòng đời dài}: CellphoneS vẫn giữ nguyên trên danh mục rất nhiều mẫu máy đời cũ đã hết tồn kho hoặc ngừng sản xuất để duy trì lượng truy cập tìm kiếm, trong khi Thế Giới Di Động và FPT Shop ẩn nhanh các mẫu ngừng kinh doanh. Bên cạnh đó, sự chênh lệch còn đến từ cơ cấu ngành hàng (Viettel Store và Hoàng Hà Mobile kinh doanh rất ít máy tính xách tay) và mức độ tách lẻ các biến thể màu sắc thành từng bản ghi riêng trong dữ liệu nguồn giữa các sàn.
+\item \textbf{Bất đối xứng dữ liệu đánh giá:} Ngành hàng điện thoại thu hút lượng đánh giá gấp gần 5 lần máy tính xách tay (\textbf{13.143} so với \textbf{2.662}). Đáng chú ý, Hoàng Hà Mobile không công khai nguồn bình luận văn bản (0 đánh giá), Viettel Store có \textbf{489} bản ghi chỉ lưu số sao không kèm nội dung chữ (cùng 447 bản ghi chỉ chấm sao không kèm văn bản tại 3 sàn còn lại — gồm 293 ở Thế Giới Di Động, 148 ở CellphoneS và 6 ở FPT Shop — khiến tập bình luận có văn bản thực tế là 14.869/15.805). Thực trạng này đặt cơ sở trực tiếp cho việc thiết kế cơ chế xử lý sản phẩm thiếu bình luận tại \textbf{Phần 7}.
 \end{itemize}
+\textbf{Ý nghĩa công việc:} Phân hệ thu thập đã xây dựng thành công bộ dữ liệu thực địa chính hãng cập nhật tại Việt Nam, khắc phục hoàn toàn điểm yếu lạc hậu thế hệ của các bộ dữ liệu quốc tế công khai, đồng thời bảo toàn 100\% bằng chứng gốc để các phân hệ hạ nguồn dễ dàng truy nguyên giá tại nguồn và kiểm toán sai lệch danh mục.
+

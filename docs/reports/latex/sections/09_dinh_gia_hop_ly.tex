@@ -1,0 +1,104 @@
+\section{9. MÔ HÌNH ĐỊNH GIÁ HỢP LÝ HEDONIC FAIR-VALUE (Đào Duy Anh — 20235000)}
+
+\needspace{4\baselineskip}
+\subsection{9.1. Định vị bài toán Hedonic Fair-Value và Phễu làm sạch dữ liệu đầu vào}
+
+Trong hệ thống khoa học dữ liệu của Nhóm 12, phân hệ Định giá Hợp lý hiện thực hóa Lý thuyết Định giá Hưởng lạc (Rosen, 1974) nhằm ước lượng giá trị nội tại khách quan của thiết bị công nghệ từ tổ hợp cấu hình phần cứng, điểm hiệu năng, độ phủ cạnh tranh và tín hiệu cảm xúc thị trường. Để ổn định phương sai trên phân phối giá lệch phải rất mạnh đã chứng minh ở Phần 5, mô hình học hàm hồi quy trên thang bán logarit theo phương trình (9.1):
+
+\begin{equation*}
+  \ln(1 + P_i) = f_{\theta}(x_i) + \varepsilon_i \qquad \text{và} \qquad \hat{P}_i = \exp(\hat{z}_i) - 1 \tag{9.1}
+\end{equation*}
+Trong đó P\ensuremath{_i} là giá niêm yết thực tế (VNĐ), x\ensuremath{_i} là véc-tơ đặc trưng sau biến đổi của sản phẩm i, \ensuremath{\hat{z}_i} = f\textsubscript{\ensuremath{\theta}}(x\ensuremath{_i}) là giá trị dự báo trên thang logarit và \ensuremath{\hat{P}_i} là mức giá trị hợp lý quy đổi ngược về đơn vị VNĐ.
+
+Từ tập dữ liệu gốc 10.316 bản ghi (4.874 máy tính xách tay và 5.442 điện thoại thông minh), quy trình áp dụng phễu làm sạch nhất quán với các phần trước: (i) loại bỏ 1.768 bản ghi khuyết giá hoặc có P\ensuremath{_i} \ensuremath{\le} 0 còn 8.548 bản ghi giá dương hợp lệ (Phần 5); (ii) loại bỏ 174 bản ghi sai ngành hàng (171 máy tính để bàn Apple như iMac, Mac Studio, Mac mini, Mac Pro lẫn trong danh mục máy tính xách tay và 3 bản ghi phi điện thoại) còn 8.374 bản ghi (Phần 6); và (iii) lọc bổ sung 242 bản ghi dưới ngưỡng giá sàn (máy tính xách tay dưới 3.000.000 VNĐ, điện thoại dưới 1.000.000 VNĐ) hoặc lỗi cấu trúc mâu thuẫn thương hiệu, kích thước màn hình (5 máy tính xách tay và 237 điện thoại phổ thông 2G / lỗi thông số), đồng thời duy trì lớp kiểm tra phòng vệ bản ghi hỏng ngay trước bước huấn luyện. Kết quả thu được 8.132 bản ghi sạch, tách thành hai nhánh độc lập gồm \textbf{4.046 mẫu máy tính xách tay} và \textbf{4.086 mẫu điện thoại thông minh} theo bằng chứng khuyết dữ liệu đặc thù ngành hàng ở Phần 5.
+
+\needspace{4\baselineskip}
+\subsection{9.2. Kiến trúc bộ tạo đặc trưng và Tích hợp đa nguồn}
+
+Thay vì đưa trực tiếp các cột thông số thô vào thuật toán học máy, trọng tâm kỹ thuật của phân hệ nằm ở bộ biến đổi đặc trưng tùy chỉnh xây dựng theo chuẩn Scikit-Learn (HardwareFeatureEngineer), giải quyết đồng thời tính phi tuyến của cấu hình phần cứng, cấu trúc khuyết dữ liệu đặc thù và bài toán hợp nhất tín hiệu đa phân hệ:
+
+\begin{enumerate}
+\item \textbf{Đặc trưng tương tác, phân tầng phần cứng và trạng thái kho:} Giá thiết bị công nghệ tăng phi tuyến khi nâng đồng thời dung lượng bộ nhớ đệm và lưu trữ. Ở nhánh máy tính xách tay, bộ biến đổi tạo biến tương tác RAM \ensuremath{\times} Lưu trữ nhằm nắm bắt hiệu ứng cộng hưởng cấu hình, kết hợp chuẩn hóa chuỗi tên vi xử lý phân mảnh thành các biến phân tầng cấp vi xử lý và cờ đồ họa rời. Ngược lại, nhánh điện thoại thông minh không dùng biến tương tác này vì dung lượng RAM thường cố định theo từng dòng máy trong khi giá phân bậc mạnh theo bộ nhớ trong và công nghệ màn hình, nên hệ thống sử dụng hai đặc trưng đặc thù là cờ dung lượng lưu trữ cao và cờ tấm nền OLED/AMOLED. Song song đó, trạng thái ngừng kinh doanh được mã hóa thành biến nhị phân nhằm bù trừ hiệu ứng trôi giá tồn kho đã kiểm định ở Phần 5.
+\item \textbf{Điền khuyết phân tầng theo thương hiệu và tách nhánh công suất sạc:} Thay vì điền trung vị toàn thị trường dễ làm sai lệch phân khúc cao cấp, bộ biến đổi ước lượng trung vị riêng cho từng thương hiệu trên các biến phần cứng định lượng (sử dụng trung vị toàn cục làm dự phòng cho thương hiệu mới chưa xuất hiện trong tập huấn luyện). Đồng thời, hệ thống giữ lại các cờ nhị phân báo khuyết (RAM, pin) nhằm biến chính cấu trúc thiếu thông số kỹ thuật ở phân khúc phổ thông thành tín hiệu phân tách giá cho mô hình cây. Riêng công suất bộ sạc (kèm cờ báo khuyết) chỉ áp dụng cho nhánh máy tính xách tay và loại bỏ khỏi nhánh điện thoại, bởi các dòng điện thoại cao cấp (Apple, Samsung) thường cắt giảm củ sạc hoặc giới hạn công suất 20–45W trong khi máy tầm trung lại trang bị sạc nhanh 67–120W, dễ gây nhiễu tín hiệu định giá (khớp với kiểm chứng cắt bỏ đặc trưng S2/S2A ở Phần 10.2).
+\item \textbf{Tích hợp đặc trưng đa phân hệ không rò rỉ giá:} Kết nối tri thức từ các phân hệ thượng nguồn qua khóa định danh dòng niêm yết và khóa sản phẩm cha, gồm: (i) điểm hiệu năng liên tục (Perf. Rating CPU/GPU cho máy tính xách tay; điểm tổng hợp, Geekbench 5 đa nhân và PassMark cho điện thoại) cùng mật độ nhà bán lẻ cùng cấu hình từ Phần 6; và (ii) chắt lọc 5 chỉ số cảm xúc tổng hợp cốt lõi kết hợp biến tiên nghiệm theo thương hiệu từ Phần 7 (tinh gọn từ bộ 35 đặc trưng cấp sản phẩm cha nhằm tránh làm loãng không gian đặc trưng trên 73,10\% sản phẩm chưa có bình luận).
+\item \textbf{Tách bạch pha tiền xử lý phi trạng thái và pha khớp trên tập huấn luyện:} Toàn bộ bước chuẩn hóa chuỗi chữ thường, quy chuẩn kết nối mạng về 4 nhãn sạch (5G, 4G, 2G/3G, không xác định) và chặn ngưỡng kích thước màn hình ([11,0; 19,0] inch với máy tính xách tay; [4,0; 8,5] inch với điện thoại — siết chặt hơn miền vật lý rộng [10; 20] và [3; 11] inch dùng cho kiểm toán lỗi thô ở Phần 8 nhằm loại nhiễu biên khỏi tập hồi quy) được thực hiện ở pha tiền xử lý phi trạng thái. Trong khi đó, trung vị theo hãng, cảm xúc tiên nghiệm và danh mục nhãn phân loại cố định chỉ được khớp trên tập huấn luyện, giúp ánh xạ an toàn mọi nhãn lạ về nhóm 'unknown' và triệt tiêu lỗi phân biệt chữ hoa, chữ thường khi suy luận thực tế.
+\end{enumerate}
+Bảng 9.1 tổng hợp toàn bộ không gian đặc trưng đầu vào được chuẩn hóa và tích hợp cho hai nhánh mô hình định giá:
+
+\begingroup
+\fontsize{9.2}{11.5}\selectfont
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.23504\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.42735\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.33761\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Nhóm đặc trưng & \bfseries Danh sách biến đầu vào & \bfseries Vai trò \& Cơ chế xử lý \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Nhóm đặc trưng & \bfseries Danh sách biến đầu vào & \bfseries Vai trò \& Cơ chế xử lý \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+1. Phần cứng \& Phân loại gốc & installed\_\allowbreak{}ram\_\allowbreak{}gb, storage\_\allowbreak{}gb, screen\_\allowbreak{}size\_\allowbreak{}inch, brand, model\_\allowbreak{}clean, seller\_\allowbreak{}name, cpu\_\allowbreak{}model, display\_\allowbreak{}type\_\allowbreak{}norm (dùng chung); battery\_\allowbreak{}wh, gpu\_\allowbreak{}model (laptop); battery\_\allowbreak{}mah, camera\_\allowbreak{}mp, network\_\allowbreak{}type\_\allowbreak{}norm (smartphone) & Nền tảng cấu hình vật lý và định vị thương hiệu / kênh phân phối; chuẩn hóa chữ thường, khóa danh mục phân loại cố định, điền khuyết trung vị theo hãng \\ \hline
+\rowcolor{tablerow}
+2. Dẫn xuất \& Tương tác miền & ram\_\allowbreak{}x\_\allowbreak{}storage, cpu\_\allowbreak{}tier\_\allowbreak{}score, is\_\allowbreak{}dedicated\_\allowbreak{}gpu, is\_\allowbreak{}charger\_\allowbreak{}missing (laptop); is\_\allowbreak{}rom\_\allowbreak{}high, is\_\allowbreak{}oled (smartphone); is\_\allowbreak{}ram\_\allowbreak{}missing, is\_\allowbreak{}battery\_\allowbreak{}missing (dùng chung) & Nắm bắt hiệu ứng cộng hưởng cấu hình phi tuyến và cấu trúc khuyết dữ liệu; tính toán tất định trong bộ tạo đặc trưng \\ \hline
+3. Tín hiệu EDA \& Đồ thị không giá & is\_\allowbreak{}out\_\allowbreak{}of\_\allowbreak{}stock, hw\_\allowbreak{}seller\_\allowbreak{}count (dùng chung); charger\_\allowbreak{}watt, cpu\_\allowbreak{}perf\_\allowbreak{}rating, gpu\_\allowbreak{}perf\_\allowbreak{}rating (laptop); cpu\_\allowbreak{}benchmark\_\allowbreak{}score, cpu\_\allowbreak{}geekbench\_\allowbreak{}5\_\allowbreak{}multi, cpu\_\allowbreak{}passmark (smartphone) & Bù trôi giá hàng ngừng bán và phân tách sức mạnh vi xử lý liên tục; điền khuyết trung vị theo hãng, tuyệt đối không dùng nhãn cụm Louvain có giá \\ \hline
+\rowcolor{tablerow}
+4. Cảm xúc khách hàng (NLP) & has\_\allowbreak{}review\_\allowbreak{}data, review\_\allowbreak{}count\_\allowbreak{}usable, avg\_\allowbreak{}sentiment\_\allowbreak{}score, sentiment\_\allowbreak{}positive\_\allowbreak{}ratio, sentiment\_\allowbreak{}net\_\allowbreak{}score, brand\_\allowbreak{}sentiment\_\allowbreak{}prior (dùng chung) & Phản ánh chất lượng trải nghiệm và uy tín thương hiệu trên tập thiếu bình luận; cảm xúc tiên nghiệm chỉ ước lượng trên tập huấn luyện \\ \hline
+\end{longtable}
+\nopagebreak\vspace{-6pt}
+{\centering\small\itshape \textit{Bảng 9.1: Tổng hợp 4 nhóm đặc trưng đầu vào được chuẩn hóa và tích hợp cho hai nhánh mô hình định giá.}\par}
+\vspace{6pt}
+\endgroup
+
+\textbf{Ghi chú về biến kênh phân phối (seller\_\allowbreak{}name):} Kiểm chứng mã nguồn huấn luyện xác nhận cả hai nhánh LightGBM chốt đều giữ seller\_\allowbreak{}name trong nhóm đặc trưng phân loại gốc nhằm hấp thụ độ lệch định vị giá hệ thống giữa 5 chuỗi bán lẻ (mức đóng góp rất nhỏ: chỉ chiếm 0,59\% tổng số nút chia ở máy tính xách tay và 0,88\% ở điện thoại). Khi thẩm định giá hợp lý khách quan tại Thẻ 4, biến này được chuẩn hóa cố định theo tên kênh mục tiêu (hoặc giữ trạng thái trung tính unknown khi mô phỏng độc lập theo cấu hình), bảo đảm mặt bằng giá tham chiếu chủ đạo vẫn do thông số phần cứng quyết định.
+
+\needspace{4\baselineskip}
+\subsection{9.3. Cơ chế kiểm soát rò rỉ dữ liệu và Chiến lược huấn luyện}
+
+Để bảo đảm thước đo định giá phản ánh đúng giá trị cấu hình thay vì học thuộc nhãn giá, toàn bộ quy trình áp dụng bốn cơ chế kiểm soát nghiêm ngặt:
+
+\begin{enumerate}
+\item \textbf{Chia tập theo cụm sản phẩm cha (tỷ lệ 80/20):} Sử dụng phương pháp chia nhóm (GroupShuffleSplit) theo mã sản phẩm cha từng sàn nhằm tách biệt hoàn toàn mọi biến thể màu sắc và cấu hình con của cùng một dòng máy thành tập huấn luyện (3.227 máy tính xách tay; 3.276 điện thoại) và tập kiểm thử độc lập (819 máy tính xách tay; 810 điện thoại) với 0 nhóm giao nhau.
+\item \textbf{Loại bỏ tuyệt đối nhóm biến rò rỉ nhãn giá:} Cấm hoàn toàn giá gốc gạch ngang, tỷ lệ giảm giá, nhãn phân cụm Louvain có dùng giá và toàn bộ cờ kiểm toán bất thường khỏi ma trận đặc trưng đầu vào.
+\item \textbf{Đóng gói bộ tạo đặc trưng bên trong quy trình huấn luyện:} Toàn bộ thống kê điền khuyết theo thương hiệu, danh mục nhãn phân loại cố định và chỉ số cảm xúc tiên nghiệm chỉ được ước lượng duy nhất trên tập huấn luyện của từng lượt kiểm định chéo 10 phần theo nhóm (GroupKFold), triệt tiêu hoàn toàn rò rỉ thống kê từ tập kiểm định và tập kiểm thử.
+\item \textbf{Lựa chọn họ thuật toán và hiệu chỉnh siêu tham số:} Hệ thống đối sánh ba họ thuật toán đại diện cho ba cấp độ biểu diễn từ tuyến tính đến phi tuyến: (i) Hồi quy Ridge (hệ số điều chuẩn \ensuremath{\alpha} = 1,0) đại diện cho hồi quy hưởng lạc tham số truyền thống, dùng điều chuẩn L2 để kiểm soát đa cộng tuyến và làm mốc cơ sở cố định; (ii) Rừng ngẫu nhiên (Random Forest) đại diện cho tổ hợp cây độc lập nắm bắt quy tắc phân tầng phi tuyến và kháng nhiễu tốt trên cỡ mẫu vừa; và (iii) LightGBM đại diện cho tăng cường độ dốc dựa trên biểu đồ tần suất, khai thác trực tiếp biến phân loại nhiều nhãn mà không làm phình số chiều. Hai mô hình cây được tinh chỉnh siêu tham số bằng tìm kiếm ngẫu nhiên 25 tổ hợp (RandomizedSearchCV) trên kiểm định chéo 10 phần phân nhóm theo tiêu chí tối thiểu hóa sai số tuyệt đối trung bình (MAE), kết hợp các vòng lặp chẩn đoán ở Phần 10.5 để chốt cấu hình LightGBM tối ưu (500 cây, tỷ lệ lấy mẫu đặc trưng 0,8).
+\end{enumerate}
+\needspace{4\baselineskip}
+\subsection{9.4. Kết quả đối sánh 6 mô hình và Đóng gói suy luận}
+
+Bảng 9.2 trình bày kết quả đối sánh 6 mô hình (3 họ thuật toán trên 2 ngành hàng độc lập) trên cùng tập kiểm thử (819 máy tính xách tay và 810 điện thoại thông minh):
+
+\begingroup
+\fontsize{8.2}{10.2}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.15385\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13301\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13622\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13301\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.13622\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Ngành hàng & \bfseries Mô hình & \bfseries MAE (VNĐ) & \bfseries MdAE (VNĐ) & \bfseries RMSE (VNĐ) & \bfseries MAPE (\%) & \bfseries MdAPE (\%) & \bfseries R\ensuremath{^2} Score \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Ngành hàng & \bfseries Mô hình & \bfseries MAE (VNĐ) & \bfseries MdAE (VNĐ) & \bfseries RMSE (VNĐ) & \bfseries MAPE (\%) & \bfseries MdAPE (\%) & \bfseries R\ensuremath{^2} Score \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+Laptop (n = 819) & Ridge (Mốc cơ sở) & 4.279.435 & 2.633.465 & 7.035.497 & 13,61\% & 10,92\% & 0,8828 \\ \hline
+\rowcolor{tablerow}
+Laptop (n = 819) & Random Forest & 3.828.453 & 2.261.821 & 6.992.113 & 11,95\% & 8,72\% & 0,8843 \\ \hline
+\textbf{Laptop (n = 819)} & \textbf{LightGBM (Chốt)} & \textbf{3.488.936} & \textbf{2.081.740} & \textbf{6.079.915} & \textbf{11,43\%} & \textbf{7,92\%} & \textbf{0,9125} \\ \hline
+\rowcolor{tablerow}
+Smartphone (n = 810) & Ridge (Mốc cơ sở) & 2.185.470 & 1.364.321 & 3.265.242 & 19,24\% & 14,32\% & 0,9518 \\ \hline
+Smartphone (n = 810) & Random Forest & 2.114.500 & 1.219.401 & 3.406.472 & 17,49\% & 12,66\% & 0,9476 \\ \hline
+\rowcolor{tablerow}
+\textbf{Smartphone (n = 810)} & \textbf{LightGBM (Chốt)} & \textbf{1.864.361} & \textbf{948.307} & \textbf{3.022.930} & \textbf{16,72\%} & \textbf{10,99\%} & \textbf{0,9587} \\ \hline
+\end{longtable}
+\nopagebreak\vspace{-6pt}
+{\centering\small\itshape \textit{Bảng 9.2: Kết quả đối sánh hiệu năng 6 mô hình định giá trên tập kiểm thử độc lập (819 máy tính xách tay và 810 điện thoại thông minh).}\par}
+\vspace{6pt}
+\endgroup
+
+\textbf{Đúc kết nghiệp vụ và Đóng gói triển khai:} LightGBM vượt trội toàn diện trên cả hai ngành hàng, giải thích tới \textbf{91,25\%} phương sai giá máy tính xách tay (sai số tương đối trung vị MdAPE chỉ \textbf{7,92\%}, giảm \textbf{18,5\%} MAE so với Ridge) và \textbf{95,87\%} phương sai giá điện thoại thông minh (MdAPE \textbf{10,99\%}, giảm \textbf{14,7\%} MAE so với Ridge). Mô hình tuyến tính Ridge bị giới hạn bởi giả định cộng tính đơn thuần nên chưa nắm bắt được các tương tác phi tuyến bậc cao giữa thương hiệu, dòng máy và cấu hình phần cứng. Trong khi đó, LightGBM học tuần tự phần dư trên không gian bán logarit và khai thác trực tiếp các biến phân loại có nhiều nhãn như mã vi xử lý hay dòng sản phẩm, giúp giảm sai số sắc bén hơn so với cơ chế lấy trung bình cây độc lập của Random Forest. Toàn bộ quy trình đã huấn luyện (gồm trạng thái bộ tạo đặc trưng và bộ chuyển đổi logarit) được đóng gói thành các tệp tự chứa vào giao diện suy luận thống nhất (PricePredictor) với cơ chế tự động bù cột khuyết, làm tròn kết quả về bội số 1.000 VNĐ và mặc định sử dụng LightGBM cho cả hai ngành hàng để phục vụ trực tiếp ứng dụng hỗ trợ quyết định 6 thẻ chức năng ở Phần 10.
+
+\textbf{Ý nghĩa công việc:} Hai mô hình LightGBM chốt cuối là thành quả nâng cấp qua vòng lặp phản hồi trực tiếp từ khâu đánh giá chẩn đoán ở Phần 10.5 (giữ công suất sạc cho máy tính xách tay nhưng loại bỏ ở điện thoại sau bước S2, bổ sung điểm hiệu năng và cảm xúc sau S3–S4, bảo toàn 65 siêu phẩm hợp lệ sau S5b), chuyển hóa lý thuyết định giá hưởng lạc thành thước đo tham chiếu khách quan bằng tiền VNĐ trên Thẻ 4.
+

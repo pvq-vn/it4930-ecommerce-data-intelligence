@@ -1,53 +1,75 @@
-% !LW recipe = latexmk (XeLaTeX)
-% Source: ../Báo cáo đồ án môn học IT4930.docx
-\documentclass[12pt,a4paper]{article}
+% !LW recipe = lualatex
+% Auto-synced 100% from finalized Google Docs report (IT4930 - Nhóm 12)
+\documentclass[11.5pt,a4paper]{article}
 \usepackage{fix-cm}
 \usepackage{fontspec}
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
-\setsansfont{TeX Gyre Heros}
-\setmonofont{Latin Modern Mono}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.88]
 \usepackage[vietnamese]{babel}
-\usepackage[left=28mm,right=22mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[left=25mm,right=22mm,top=22mm,bottom=22mm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx,float,caption}
 \usepackage{tikz}
 \usepackage[table]{xcolor}
-\usepackage{longtable,array,ragged2e,pdflscape}
-\usepackage{enumitem,setspace,titlesec}
+\usepackage{longtable,array,ragged2e}
+\usepackage{enumitem,setspace,titlesec,fancyhdr}
 \usepackage{needspace}
-\usepackage{cite}
 \usepackage[unicode,hidelinks]{hyperref}
-\pdfstringdefDisableCommands{\def\allowbreak{}\def\ensuremath#1{#1}\def\rightarrow{→}}
-\hypersetup{pdftitle={Báo cáo đồ án IT4930 — Nhóm 12},pdfauthor={Nhóm 12}}
-\definecolor{tablehead}{HTML}{E2E8EE}
-\definecolor{tablerow}{HTML}{F5F7F9}
+
+\hypersetup{
+    pdftitle={Báo cáo đồ án môn học IT4930 — Nhóm 12},
+    pdfauthor={Nhóm 12 — HUST}
+}
+
+\definecolor{hustnavy}{HTML}{1B365D}
+\definecolor{hustred}{HTML}{9E1B32}
+\definecolor{tablehead}{HTML}{E8EEF5}
+\definecolor{tablerow}{HTML}{F7F9FC}
+\definecolor{darkgray}{HTML}{444444}
 \arrayrulecolor{gray!55}
+
 \setstretch{1.18}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt}
+\setlength{\parskip}{5.5pt}
 \setlength{\emergencystretch}{3em}
 \widowpenalty=10000
 \clubpenalty=10000
-\setlist{leftmargin=1.5em,itemsep=3pt,topsep=3pt,parsep=0pt}
-\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
-\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.5em}{}
-\titlespacing*{\section}{0pt}{0pt}{14pt}
-\titlespacing*{\subsection}{0pt}{12pt}{5pt}
-\captionsetup{font=small,justification=centering,skip=7pt}
+
+\setlist[itemize]{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=3.5pt,topsep=3pt,parsep=0pt}
+
+% Heading colors & styles matching Google Docs
+\titleformat{\section}{\normalfont\fontsize{14}{18}\selectfont\bfseries\color{hustred}}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\fontsize{12}{15}\selectfont\bfseries\color{hustnavy}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{4pt}{10pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% Footer page numbers (hidden on Page 1 via \thispagestyle{empty})
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{darkgray}\thepage}
+
+\addto\captionsvietnamese{\renewcommand{\contentsname}{\hfill\fontsize{15}{18}\selectfont\bfseries\color{hustnavy} MỤC LỤC\hfill}}
 \setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{0}
+
 \begin{document}
 \hypersetup{pageanchor=false}
 \input{sections/00_bia.tex}
-\pagenumbering{roman}
+
 \hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+\setcounter{page}{2}
 \input{sections/00_thanh_vien.tex}
+
 \clearpage
 \begingroup
-\small\setstretch{1}\setlength{\parskip}{0pt}
+\fontsize{10.5}{13}\selectfont
+\setstretch{1.10}\setlength{\parskip}{0pt}
 \tableofcontents
 \endgroup
-\clearpage
-\pagenumbering{arabic}
 \clearpage
 \input{sections/01_nghiep_vu.tex}
 \clearpage
@@ -61,15 +83,16 @@
 \clearpage
 \input{sections/06_do_thi_thi_truong.tex}
 \clearpage
-\input{sections/07_dinh_gia_hop_ly.tex}
+\input{sections/07_nlp.tex}
 \clearpage
-\input{sections/08_nlp.tex}
+\input{sections/08_bat_thuong.tex}
 \clearpage
-\input{sections/09_bat_thuong.tex}
+\input{sections/09_dinh_gia_hop_ly.tex}
 \clearpage
 \input{sections/10_tham_dinh_ung_dung.tex}
 \clearpage
 \input{sections/11_ket_luan.tex}
 \clearpage
 \input{sections/12_tai_lieu_tham_khao.tex}
+
 \end{document}

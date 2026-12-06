@@ -1,59 +1,61 @@
-\section{PHÂN TÍCH NGHIỆP VỤ VÀ ĐỊNH HÌNH BÀI TOÁN KHOA HỌC DỮ LIỆU}
-\subsection{Bối cảnh thực tế và Động lực triển khai}
-Thị trường bán lẻ thiết bị công nghệ thông tin — đặc biệt là hai ngành hàng chủ lực Laptop và Điện thoại thông minh (Smartphone) — tại Việt Nam trên 5 hệ thống phân phối chính hãng hàng đầu (Cellphone\allowbreak{}S, Thế Giới Di Động, FPT Shop, Hoàng Hà Mobile và Viettel Store) có tốc độ tăng trưởng cao nhưng tồn tại sự bất cân xứng thông tin nghiêm trọng ở cả phía người tiêu dùng lẫn doanh nghiệp bán lẻ:
+\section{1. PHÂN TÍCH NGHIỆP VỤ VÀ ĐỊNH HÌNH BÀI TOÁN KHOA HỌC DỮ LIỆU}
+
+\needspace{4\baselineskip}
+\subsection{1.1. Bối cảnh thực tế và Động lực triển khai}
+
+Thị trường bán lẻ thiết bị công nghệ thông tin — đặc biệt là hai ngành hàng chủ lực \textbf{Laptop} và \textbf{Điện thoại thông minh (Smartphone)} — tại Việt Nam trên 5 hệ thống phân phối chính hãng hàng đầu (\textbf{CellphoneS, Thế Giới Di Động, FPT Shop, Hoàng Hà Mobile và Viettel Store}) có tốc độ tăng trưởng cao nhưng tồn tại sự \textbf{bất cân xứng thông tin nghiêm trọng} ở cả phía người tiêu dùng lẫn doanh nghiệp bán lẻ:
 
 \begin{itemize}
-\item \textbf{Ma trận biến thể cấu hình, giá gốc đề xuất của hãng (MSRP) và nhiễu tín hiệu "\% giảm giá":} Cùng một dòng sản phẩm nhưng mỗi chuỗi tách thành nhiều mã SKU theo dung lượng RAM, bộ nhớ lưu trữ, đời vi xử lý hoặc màu sắc. Qua kiểm toán thực tế trên 10.316 dòng niêm yết, có tới 75,0\% (7.737 bản ghi) hiển thị giảm giá so với "giá gốc gạch ngang", với biên độ chiết khấu trung bình phân hóa mạnh giữa các sàn (từ 7,95\% tại FPT Shop đến 20,81\% tại Hoàng Hà Mobile). Khi kiểm định định lượng trên 383 sản phẩm chuẩn bán trùng giữa từ 2 sàn trở lên, kết quả xác nhận giá gốc gạch ngang chủ yếu xuất phát từ giá bán lẻ đề xuất của hãng (MSRP/\allowbreak{}RRP) lúc ra mắt (65,3\% khớp trong biên \ensuremath{\leq} 2\%, riêng Smartphone 81,2\%, trung vị chênh lệch toàn thị trường đúng 0,00\%). Tuy nhiên, do giá bán thực tế trượt giảm mạnh theo vòng đời linh kiện, cộng thêm 24,5\% trường hợp (94/\allowbreak{}383) các sàn cập nhật mốc giá gạch ngang không đồng bộ (lệch > 5\% trên cùng mã sản phẩm) và khác biệt tỷ lệ hiển thị giá gạch giữa các chuỗi (TGDĐ chỉ hiển thị trên 37,3\% danh mục toàn sàn), người tiêu dùng phổ thông vẫn không thể chỉ dựa vào con số "\% giảm giá" để thẩm định mức giá thực đang hời hay đắt so với giá trị phần cứng hiện hành.
-
-\item \textbf{Lạm phát đánh giá 5 sao (}\emph{\textbf{Rating Inflation}}\textbf{):} Trên các trang thương mại điện tử, điểm sao trung bình bị lệch cực đoan — tới 84,79\% trong số 14.869 bình luận có văn bản là 5 sao (trung bình 4,56/\allowbreak{}5,0), làm che khuất các phàn nàn hậu mãi thực tế về tản nhiệt, thời lượng pin hoặc giao nhận.
-
-\item \textbf{Nhiễu danh mục và trôi giá theo vòng đời tồn kho (}\emph{\textbf{Lifecycle Price Drift}}\textbf{):} Dữ liệu niêm yết trực tuyến pha trộn giữa máy đang kinh doanh với hàng đã hết tồn kho/\allowbreak{}ngừng sản xuất lưu giữ mức giá cũ lệch 39,6\%–50,9\%, đi kèm các bản ghi lỗi thông số hoặc phụ kiện/\allowbreak{}máy tính để bàn lẫn vào danh mục thiết bị di động.
-
-\item \textbf{Điểm mù cạnh tranh liên sàn của nhà quản trị ngành hàng (B2B):} Do 5 chuỗi không dùng chung mã SKU công khai (GTIN/\allowbreak{}EAN), bộ phận quản trị ngành hàng (\emph{Category Management}) thiếu công cụ định lượng để đo độ trùng lặp danh mục, xác định vị thế giá rẻ và phát hiện các phân khúc cấu hình đang bị bỏ trống.
-
+\item \textbf{Ma trận biến thể cấu hình, giá gốc đề xuất của hãng (MSRP) và nhiễu tín hiệu "\% giảm giá":} Cùng một dòng sản phẩm nhưng mỗi chuỗi tách thành nhiều mã SKU theo dung lượng RAM, bộ nhớ lưu trữ, đời vi xử lý hoặc màu sắc. Qua kiểm toán thực tế trên \textbf{10.316 dòng niêm yết}, có tới \textbf{75,0\% (7.737 bản ghi)} hiển thị giảm giá so với "giá gốc gạch ngang", với biên độ chiết khấu trung bình phân hóa mạnh giữa các sàn (từ \textbf{7,95\%} tại FPT Shop đến \textbf{20,81\%} tại Hoàng Hà Mobile). Khi kiểm định định lượng trên \textbf{383 sản phẩm chuẩn bán trùng giữa từ 2 sàn trở lên}, kết quả xác nhận giá gốc gạch ngang chủ yếu xuất phát từ \textbf{giá bán lẻ đề xuất của hãng (MSRP/RRP)} lúc ra mắt (\textbf{65,3\%} khớp trong biên \ensuremath{\le} 2\%, riêng Smartphone \textbf{81,2\%}, trung vị chênh lệch toàn thị trường đúng \textbf{0,00\%}). Tuy nhiên, do giá bán thực tế trượt giảm mạnh theo vòng đời linh kiện, cộng thêm \textbf{24,5\% trường hợp (94/383)} các sàn cập nhật mốc giá gạch ngang không đồng bộ (lệch > 5\% trên cùng mã sản phẩm) và khác biệt tỷ lệ hiển thị giá gạch giữa các chuỗi (TGDĐ chỉ hiển thị trên 37,3\% danh mục toàn sàn), người tiêu dùng phổ thông vẫn không thể chỉ dựa vào con số "\% giảm giá" để thẩm định mức giá thực đang hời hay đắt so với giá trị phần cứng hiện hành.
+\item \textbf{Lạm phát đánh giá 5 sao (}\textbf{\textit{Rating Inflation}}\textbf{):} Trên các trang thương mại điện tử, điểm sao trung bình bị lệch cực đoan — tới \textbf{84,79\% trong số 14.869 bình luận có văn bản là 5 sao} (trung bình \textbf{4,56/5,0}), làm che khuất các phàn nàn hậu mãi thực tế về tản nhiệt, thời lượng pin hoặc giao nhận.
+\item \textbf{Nhiễu danh mục và trôi giá theo vòng đời tồn kho (}\textbf{\textit{Lifecycle Price Drift}}\textbf{):} Dữ liệu niêm yết trực tuyến pha trộn giữa máy đang kinh doanh với hàng đã hết tồn kho/ngừng sản xuất lưu giữ mức giá cũ lệch \textbf{39,6\%–50,9\%}, đi kèm các bản ghi lỗi thông số hoặc phụ kiện/máy tính để bàn lẫn vào danh mục thiết bị di động.
+\item \textbf{Điểm mù cạnh tranh liên sàn của nhà quản trị ngành hàng (B2B):} Do 5 chuỗi không dùng chung mã SKU công khai (GTIN/EAN), bộ phận quản trị ngành hàng (\textit{Category Management}) thiếu công cụ định lượng để đo độ trùng lặp danh mục, xác định vị thế giá rẻ và phát hiện các phân khúc cấu hình đang bị bỏ trống.
 \end{itemize}
-Xuất phát từ thực tế đó, Nhóm 12 triển khai hệ thống Trí tuệ Dữ liệu Thị trường \& Thẩm định Giá Hợp lý Đa sàn theo trọn vẹn chu trình Khoa học Dữ liệu của học phần IT4930.
+Xuất phát từ thực tế đó, Nhóm 12 triển khai hệ thống \textbf{Phân tích Dữ liệu Thị trường \& Thẩm định Giá Hợp lý Đa sàn} theo trọn vẹn chu trình Khoa học Dữ liệu của học phần IT4930.
 
-\subsection{Phát biểu Hệ bài toán theo Chu trình Khoa học Dữ liệu}
-Dự án không thu hẹp phạm vi thành một bài toán dự đoán giá đơn lẻ, mà triển khai một quy trình Khoa học Dữ liệu khép kín (\emph{End-to-End Data Science Lifecycle}) xoay quanh 4 trụ cột phân tích liên hoàn:
+\needspace{4\baselineskip}
+\subsection{1.2. Phát biểu Hệ bài toán theo Chu trình Khoa học Dữ liệu}
 
-\begin{enumerate}[series=docx9level0]
-\item \textbf{Trụ cột 1 — Quản trị Dữ liệu Đa nguồn \& Khám phá Quy luật Thị trường (Phần 3–5):} Thu thập dữ liệu thô bất biến từ 5 sàn, xây dựng kho dữ liệu hình sao (\emph{Star Schema}) 5 tầng theo nguyên lý \emph{flag-don't-drop}, kiểm định cơ chế chiết khấu so với MSRP của hãng, cơ chế khuyết dữ liệu theo ngành hàng, các yếu tố phần cứng thực sự chi phối giá bán và hiệu ứng trôi giá tồn kho.
+Hệ thống triển khai trọn vẹn chu trình khoa học dữ liệu theo \textbf{4 nhóm bài toán liên kết chặt chẽ}, đi từ chuẩn hóa dữ liệu gốc đến hỗ trợ ra quyết định thực tế:
 
-\item \textbf{Trụ cột 2 — Khai phá cấu trúc mạng lưới cạnh tranh và cơ hội kinh doanh (Phần 6):} Đồng nhất thực thể sản phẩm liên sàn, xây dựng đồ thị hai phía nhà bán lẻ – sản phẩm và đồ thị tương đồng về giá, hiệu năng; đo mức trùng lặp danh mục bằng Jaccard và phân khúc thị trường bằng Louvain. Trên cơ sở đó, định lượng mức quan tâm, phát hiện khoảng trống danh mục và đề xuất cấu hình sản phẩm phù hợp cho từng nhà bán lẻ.
-
-\item \textbf{Trụ cột 3 — Khai phá Tiếng nói Khách hàng \& Kiểm toán Bất thường Danh mục (Phần 8–9):} Ứng dụng xử lý ngôn ngữ tự nhiên tiếng Việt (\emph{Pho\allowbreak{}BERT}, \emph{LDA}, \emph{ABSA}) để giải mã điểm đau khách hàng sau lớp vỏ 5 sao; kết hợp quy tắc miền vật lý, khoảng tứ phân vị \emph{Log-IQR} và \emph{Isolation Forest} để phân tách chính xác lỗi dữ liệu/\allowbreak{}sai danh mục khỏi nhóm siêu phẩm flagship hợp lệ.
-
-\item \textbf{Trụ cột 4 — Thẩm định Giá trị Hợp lý theo Cấu hình \& Hỗ trợ Quyết định Giải thích được (Phần 7 \& 10):} Dựa trên Lý thuyết Định giá Hưởng lạc (\emph{Hedonic Price Theory} — Rosen, 1974), mô hình ước lượng giá trị nội tại hợp lý \emph{Giá hợp lý(x)} từ tổ hợp cấu hình phần cứng, điểm chuẩn hiệu năng, độ phủ thị trường và cảm xúc thương hiệu để đối chiếu với giá bán thực tế theo công thức: \ensuremath{\Delta}P(i) = Giá niêm yết(i) \ensuremath{-} Giá hợp lý(x), đi kèm giải thích cộng tính trực quan bằng tiền VNĐ (\emph{Tree\allowbreak{}SHAP}).
-
+\begin{enumerate}
+\item \textbf{Quản trị Dữ liệu Đa nguồn \& Khám phá Quy luật Thị trường (Phần 3–5):} Thu thập dữ liệu thô nguyên bản từ \textbf{5 chuỗi bán lẻ}, xây dựng quy trình xử lý 5 tầng gắn với kho dữ liệu lược đồ hình sao theo nguyên tắc chỉ gắn cờ kiểm toán chứ không xóa dòng gốc. Từ nguồn dữ liệu này, nhóm kiểm định cơ chế chiết khấu so với giá bán lẻ đề xuất của hãng (MSRP), xác định cấu trúc khuyết dữ liệu đặc thù theo từng ngành hàng, đo mức độ tác động của các thông số phần cứng tới giá bán và lượng hóa hiện tượng trôi giá theo vòng đời tồn kho.
+\item \textbf{Khai phá Cấu trúc Mạng lưới Cạnh tranh \& Khoảng trống Thị trường (Phần 6):} Đồng nhất thực thể sản phẩm chuẩn giữa các sàn không dùng chung mã hàng, xây dựng đồ thị hai phía Nhà bán lẻ – Sản phẩm và đồ thị tương đồng hiệu năng. Qua đó, hệ thống đo độ trùng lặp danh mục bằng chỉ số Jaccard, phân tách phân khúc tự nhiên bằng thuật toán Louvain và chỉ ra các khoảng trống cấu hình đang bị bỏ ngỏ.
+\item \textbf{Khai phá Tiếng nói Khách hàng \& Kiểm toán Bất thường Danh mục (Phần 7–8):} Ứng dụng xử lý ngôn ngữ tự nhiên tiếng Việt (PhoBERT, LDA, ABSA) để bóc tách các phản ánh thực tế về trải nghiệm và hậu mãi vốn bị che lấp dưới tỷ lệ đánh giá 5 sao áp đảo; đồng thời kết hợp quy tắc vật lý, khoảng tứ phân vị thang log (Log-IQR) và Isolation Forest nhằm tách bạch dữ liệu lỗi hoặc sản phẩm gắn sai danh mục khỏi các dòng máy cao cấp hợp lệ.
+\item \textbf{Thẩm định Giá trị Hợp lý theo Cấu hình \& Hỗ trợ Quyết định Giải thích được (Phần 9–10):} Vận dụng \textbf{Lý thuyết định giá hưởng lạc} (định giá dựa trên tổ hợp thuộc tính cấu thành — Rosen, 1974), mô hình ước lượng giá trị tham chiếu \textit{Giá hợp lý(x\ensuremath{_i})} từ tập đặc trưng \textit{x\ensuremath{_i}} của sản phẩm \textit{i} (cấu hình phần cứng, điểm hiệu năng, độ phủ thị trường và cảm xúc thương hiệu), rồi đối chiếu với giá bán thực tế qua độ lệch \textbf{\ensuremath{\Delta}P(i) = Giá niêm yết(i) \ensuremath{-} Giá hợp lý(x\ensuremath{_i})} (giá trị âm cho thấy mức giá hời, giá trị dương phản ánh giá cao hơn mặt bằng cấu hình). Kết quả được giải thích trực quan theo mức đóng góp bằng tiền VNĐ của từng linh kiện (TreeSHAP) và đóng gói vào ứng dụng 6 thẻ chức năng.
 \end{enumerate}
-\subsection{Đối tượng sử dụng, Đầu vào – Đầu ra và Kịch bản ứng dụng}
-Hệ thống đầu cuối (\emph{src/\allowbreak{}evaluation\_\allowbreak{}demo/\allowbreak{}app.py}) được thiết kế gồm 5 Tab nghiệp vụ (hỗ trợ nút chuyển đổi chế độ Sáng/\allowbreak{}Tối) phục vụ đồng thời hai nhóm đối tượng:
+\needspace{4\baselineskip}
+\subsection{1.3. Đối tượng sử dụng, Đầu vào – Đầu ra và Kịch bản ứng dụng}
+
+Hệ thống hỗ trợ quyết định được tổ chức thành \textbf{6 thẻ chức năng} tương ứng với các phân hệ phân tích (Quy luật giá, Cơ hội kinh doanh, Tiếng nói khách hàng, Thẩm định \& Mô phỏng giá, Kiểm toán bất thường và Soát xét sai lệch lớn), phục vụ trực tiếp \textbf{4 nhóm đối tượng} cụ thể:
 
 \begin{itemize}
-\item \textbf{Kịch bản 1 — Người tiêu dùng cá nhân \& Đơn vị thu mua thiết bị cũ (B2C):}
-
+\item \textbf{Đối tượng 1 — Người tiêu dùng cá nhân mua sắm thiết bị mới (B2C Individual Buyer):}
 \begin{itemize}
-\item \emph{Đầu vào:} Chọn trực tiếp một trong 8.132 SKU thực tế đang niêm yết trên 5 sàn theo bộ lọc ngành hàng, nhà bán lẻ, thương hiệu hoặc dòng máy.
-
-\item \emph{Đầu ra:} Phiếu thẩm định giá hợp lý đối chiếu Giá niêm yết thực tế với Giá hợp lý theo cấu hình kèm biên độ sai số ±Md\allowbreak{}APE, kết luận \emph{Giá hời /\allowbreak{} Hợp lý /\allowbreak{} Cao hơn mặt bằng cấu hình}, biểu đồ phân rã từng triệu VNĐ (\emph{SHAP VNĐ}), cờ kiểm toán bất thường, tóm tắt đánh giá theo khía cạnh và bảng 5 máy tương đương trên các sàn đối thủ.
-
+\item \textit{Đầu vào \& Kịch bản:} Chọn trực tiếp một trong \textbf{8.132 bản ghi sản phẩm có giá hợp lệ} trên 5 sàn tại \textbf{Thẻ 4 (Chế độ thẩm định mã hàng thực tế)}, kết hợp tra cứu \textbf{Thẻ 1 (Quy luật giá)} và \textbf{Thẻ 3 (Tiếng nói khách hàng)}.
+\item \textit{Đầu ra \& Giá trị thực tiễn:} Nhận phiếu thẩm định đối chiếu giá bán thực tế với mức giá hợp lý theo cấu hình kèm biên sai số chuẩn, phân loại rõ trạng thái \textit{Giá hời / Hợp lý / Cao hơn mặt bằng}. Hệ thống đi kèm biểu đồ phân rã đóng góp giá theo từng linh kiện (đơn vị triệu VNĐ), bảng 5 mẫu máy tương đương trên các sàn và cảnh báo nhược điểm hậu mãi thực tế (như 21,7\% phản ánh nóng máy, tản nhiệt bị che lấp dưới 84,79\% đánh giá 5 sao). Qua đó, người mua tránh được bẫy "\% giảm giá" theo giá đề xuất cũ và các thông số quảng cáo đã bão hòa (pin 5.000 mAh, máy ảnh 108 MP).
 \end{itemize}
-\item \textbf{Kịch bản 2 — Quản trị ngành hàng \& Bộ phận định giá bán lẻ (B2B Category Manager):}
-
+\item \textbf{Đối tượng 2 — Đơn vị thu cũ đổi mới và kinh doanh thiết bị đời cũ (C2B):}
 \begin{itemize}
-\item \emph{Đầu vào:} Ngành hàng, nhà bán lẻ mục tiêu hoặc cấu hình dự kiến nhập kho mới.
-
-\item \emph{Đầu ra:} Bảng vị thế cạnh tranh, ma trận trùng lặp danh mục giữa các nhà bán lẻ, 63 phân khúc thị trường, danh sách phân khúc nổi bật và khoảng trống danh mục theo nhà bán lẻ mục tiêu. Hệ thống đề xuất cấu hình sản phẩm dựa trên mức phù hợp, ngân sách và độ phủ bằng chứng. Các đầu ra còn bao gồm danh sách 715 bản ghi gắn cờ kiểm toán phân theo 4 hành động xử lý, và chế độ mô phỏng định giá SKU mới tích hợp ràng buộc tương thích phần cứng theo tầng (\emph{Cascading Compatibility Constraints}) ngăn chặn 100\% tổ hợp phi vật lý (như chọn hãng Apple với chip Snapdragon hoặc card rời RTX).
-
+\item \textit{Đầu vào \& Kịch bản:} Tra cứu mã máy có sẵn hoặc nhập cấu hình phần cứng cùng trạng thái vòng đời (đang mở bán hay đã ngừng kinh doanh) tại \textbf{Thẻ 4}.
+\item \textit{Đầu ra \& Giá trị thực tiễn:} Nhận mức giá tham chiếu nền đã tách bạch hiệu ứng trôi giá theo vòng đời tồn kho (giá hàng còn bán cao hơn hàng ngừng kinh doanh +39,6\% ở máy tính xách tay và +50,9\% ở điện thoại). Chẳng hạn, với dòng máy ngừng kinh doanh ASUS D415DA, hệ thống ước lượng mốc nền 8,68 triệu VNĐ (sát giá thực 8,99 triệu thay vì áp nhầm mặt bằng máy đời mới 13,35 triệu), giúp bộ phận thẩm định có cơ sở chính xác trước khi tính thêm khấu hao theo tình trạng ngoại hình thực tế.
+\end{itemize}
+\item \textbf{Đối tượng 3 — Quản trị ngành hàng \& Bộ phận nhập hàng bán lẻ (B2B Category \& Merchandising Manager):}
+\begin{itemize}
+\item \textit{Đầu vào \& Kịch bản:} Lọc theo chuỗi bán lẻ mục tiêu, ngành hàng và phân khúc giá tại \textbf{Thẻ 2 (Cơ hội kinh doanh)} để tìm lỗ hổng nguồn hàng; sau đó nhập cấu hình dự kiến vào \textbf{Thẻ 4 (Chế độ mô phỏng mã hàng mới)} để thăm dò khung giá.
+\item \textit{Đầu ra \& Giá trị thực tiễn:} Nắm rõ vị thế cạnh tranh (tỷ lệ thắng giá đáy, mức trùng lặp danh mục theo chỉ số Jaccard) và danh sách \textbf{94 khoảng trống thị trường} kèm các mẫu máy ứng viên có nhu cầu cao và giá bán ghi nhận tại đối thủ. Ở bước mô phỏng giá nhập hàng, hệ thống tự động chặn các tổ hợp phần cứng phi vật lý (như chọn hãng Apple đi kèm vi xử lý Snapdragon hoặc đồ họa rời RTX) và cảnh báo khi cấu hình nằm ngoài vùng dữ liệu huấn luyện.
+\end{itemize}
+\item \textbf{Đối tượng 4 — Chuyên viên kiểm toán danh mục \& vận hành sàn (B2B Catalog Hygiene \& Pricing Auditor):}
+\begin{itemize}
+\item \textit{Đầu vào \& Kịch bản:} Nạp toàn bộ \textbf{10.316 bản ghi danh mục}, lọc theo từng chuỗi bán lẻ và nhóm hành động tại \textbf{Thẻ 5 (Kiểm toán bất thường)} cùng \textbf{Thẻ 6 (Kiểm toán 20 ca lệch lớn nhất)}.
+\item \textit{Đầu ra \& Giá trị thực tiễn:} Khoanh vùng gọn \textbf{715 bản ghi gắn cờ (chiếm 6,93\% tổng danh mục)} đã phân loại sẵn thành 4 nhóm xử lý: tách riêng \textbf{401} phụ kiện hoặc máy để bàn gắn nhầm danh mục và \textbf{93} lỗi bóc tách thông số ra khỏi \textbf{65} dòng máy cao cấp hợp lệ cùng \textbf{156} ca lệch giá do khuyến mãi hoặc tồn kho. Nhờ đó, đội ngũ vận hành giảm mạnh khối lượng rà soát thủ công và tránh xóa nhầm các mẫu máy cao cấp giá trị lớn.
 \end{itemize}
 \end{itemize}
-\subsection{Phạm vi và Nguyên tắc triển khai}
+\needspace{4\baselineskip}
+\subsection{1.4. Phạm vi và Nguyên tắc triển khai}
+
 \begin{itemize}
-\item \textbf{Phạm vi dữ liệu:} Hai ngành hàng Laptop (4.874 bản ghi) và Smartphone (5.442 bản ghi) cùng 15.805 đánh giá người dùng thu thập từ 5 chuỗi bán lẻ chính hãng lớn nhất Việt Nam.
-
-\item \textbf{Đạo đức và kỷ luật kỹ thuật thu thập:} Tuân thủ \emph{robots.txt}, điều tiết tốc độ request (\emph{Auto\allowbreak{}Throttle}), khóa tiến trình nguyên tử (\emph{Runner\allowbreak{}Lock}), không thu thập dữ liệu định danh cá nhân nhạy cảm và lưu trữ tầng raw bất biến (\emph{Immutable JSONL}).
-
-\item \textbf{Nguyên tắc chống rò rỉ dữ liệu (}\emph{\textbf{Zero Data Leakage}}\textbf{):} Chia tập huấn luyện/\allowbreak{}kiểm thử theo cụm sản phẩm cha (\emph{source\_\allowbreak{}parent\_\allowbreak{}id}), loại bỏ hoàn toàn các trường chứa thông tin nhãn giá (\emph{original\_\allowbreak{}price\_\allowbreak{}vnd}, \emph{discount\_\allowbreak{}rate}, cụm Louvain có giá, cờ kiểm toán bất thường) khỏi tập đặc trưng đầu vào, và chỉ ước lượng thống kê điền khuyết/\allowbreak{}cảm xúc tiên nghiệm trên tập huấn luyện.
-
+\item \textbf{Phạm vi dữ liệu và thời gian:} Nghiên cứu tập trung vào hai ngành hàng chính hãng là máy tính xách tay (\textbf{4.874} bản ghi) và điện thoại thông minh (\textbf{5.442} bản ghi) — tổng cộng \textbf{10.316} dòng niêm yết cùng \textbf{15.805} đánh giá người dùng — được thu thập cắt ngang trong giai đoạn \textbf{14/10–17/10/2026} từ 5 chuỗi bán lẻ lớn tại Việt Nam (không bao gồm thị trường hàng xách tay hoặc máy cũ trao tay).
+\item \textbf{Đạo đức thu thập và kỷ luật lưu trữ:} Quá trình thu thập chỉ phục vụ mục đích nghiên cứu học thuật, tích hợp cơ chế tự động điều tiết tần suất truy vấn để tránh gây quá tải máy chủ, khóa chống ghi đè đồng thời và tuyệt đối không thu thập thông tin định danh cá nhân nhạy cảm. Toàn bộ dữ liệu thô được lưu trữ bất biến và xử lý theo nguyên tắc chỉ gắn cờ kiểm toán, không xóa bỏ bản ghi gốc.
+\item \textbf{Nguyên tắc chống rò rỉ dữ liệu:} Toàn bộ quy trình mô hình hóa tuân thủ nghiêm ngặt việc chia tập huấn luyện và tập kiểm thử theo cụm sản phẩm cha (tránh để các biến thể màu sắc của cùng một máy lọt sang cả hai tập); loại bỏ hoàn toàn các trường mang thông tin nhãn giá (giá gốc gạch ngang, tỷ lệ giảm giá, nhãn phân cụm có dùng giá, cờ kiểm toán bất thường) khỏi đặc trưng đầu vào; đồng thời chỉ ước lượng các tham số điền khuyết và chỉ số cảm xúc tiên nghiệm trên tập huấn luyện.
 \end{itemize}

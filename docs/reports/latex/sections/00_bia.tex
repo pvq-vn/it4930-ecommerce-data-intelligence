@@ -1,69 +1,58 @@
-% Trang bìa dùng lề đối xứng để nội dung nằm giữa khung trang.
-\newgeometry{left=25mm,right=25mm,top=18mm,bottom=18mm}
+% Trang bìa thiết kế chuẩn nhận diện HUST khớp 100% Trang 1 Google Docs
+\newgeometry{left=22mm,right=22mm,top=18mm,bottom=18mm}
 \begin{titlepage}
 \thispagestyle{empty}
-\setstretch{1.05}
+\setstretch{1.10}
 \setlength{\parskip}{0pt}
 \centering
 
 \begin{tikzpicture}[remember picture,overlay]
-    \draw[line width=1pt]
-        ([xshift=10mm,yshift=-10mm]current page.north west)
+    \draw[color=hustnavy, line width=2.25pt]
+        ([xshift=14mm,yshift=-14mm]current page.north west)
         rectangle
-        ([xshift=-10mm,yshift=10mm]current page.south east);
+        ([xshift=-14mm,yshift=14mm]current page.south east);
 \end{tikzpicture}
 
-{\large\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI\par}
+\vspace*{6mm}
+{\fontsize{14}{17}\selectfont\bfseries\color{hustnavy} ĐẠI HỌC BÁCH KHOA HÀ NỘI\par}
+\vspace{2.5mm}
+{\fontsize{13}{16}\selectfont\bfseries\color{hustnavy} TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
 \vspace{3mm}
-{\large\bfseries TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
-\vspace{3mm}
-\rule{80mm}{0.4pt}\par
-\vspace{5mm}
+{\color{hustred}\rule{55mm}{0.7pt}}\par
+\vspace{9mm}
 
-\includegraphics[height=30mm]{figures/hust-logo.jpeg}\par
-\vspace{6mm}
+\includegraphics[height=34mm]{figures/hust-logo.jpeg}\par
+\vspace{10mm}
 
-{\Large\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC\par}
-\vspace{3mm}
-{\large\bfseries IT4930 — NHẬP MÔN KHOA HỌC DỮ LIỆU\par}
-\vspace{6mm}
+{\fontsize{21}{25}\selectfont\bfseries\color{hustred} BÁO CÁO ĐỒ ÁN MÔN HỌC\par}
+\vspace{8mm}
 
-{\large\bfseries Đề tài:\par}
+{\fontsize{13}{16}\selectfont\bfseries\color{hustnavy} ĐỀ TÀI:\par}
 \vspace{3mm}
-{\large\bfseries
-XÂY DỰNG HỆ THỐNG TRÍ TUỆ DỮ LIỆU THỊ TRƯỜNG\\[2pt]
-VÀ THẨM ĐỊNH GIÁ HỢP LÝ SẢN PHẨM CÔNG NGHỆ\\[2pt]
-ĐA SÀN THƯƠNG MẠI ĐIỆN TỬ\par}
-\vspace{3mm}
-{\normalsize\itshape
+{\fontsize{14.5}{20}\selectfont\bfseries\color{hustnavy}
+XÂY DỰNG HỆ THỐNG PHÂN TÍCH DỮ LIỆU THỊ TRƯỜNG VÀ\\
+THẨM ĐỊNH GIÁ HỢP LÝ SẢN PHẨM CÔNG NGHỆ ĐA SÀN\\
+THƯƠNG MẠI ĐIỆN TỬ\par}
+\vspace{3.5mm}
+{\fontsize{11.5}{15}\selectfont\itshape\color{darkgray}
 (E-Commerce Tech Market Intelligence \& Fair-Value Pricing Analytics)\par}
-\vspace{7mm}
+\vspace{14mm}
 
-% Bảng đặt giữa trang; tên và MSSV căn trái theo mẫu tham khảo.
+% Bảng con 4x2 không viền căn giữa, thẳng hàng tuyệt đối sau dấu ':'
 \begingroup
-\renewcommand{\arraystretch}{1.15}
-\setlength{\tabcolsep}{0pt}
-\begin{tabular}{@{}p{85mm}p{35mm}@{}}
-    \textbf{Sinh viên thực hiện:} & \textbf{MSSV} \\[3pt]
-    Phạm Văn Quyết              & 202416331 \\
-    Hà Đức Anh                  & 20235001  \\
-    Hoàng Phúc Hưng             & 202416216 \\
-    Nguyễn Chính Minh           & 202416293 \\
-    Đào Duy Anh                 & 20235000  \\
-    Nguyễn Trịnh Minh Hiếu      & 20235078  \\
-    Nguyễn Tùng Dương           & 20230024  \\
-    Lê Trần Anh                 & 202416112 \\
+\fontsize{11.5}{15}\selectfont
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{48mm}l@{}}
+    \textbf{\color{hustnavy}Học phần:}             & IT4930 — Nhập môn Khoa học dữ liệu \\
+    \textbf{\color{hustnavy}Mã lớp:}               & 172911 \\
+    \textbf{\color{hustnavy}Giảng viên hướng dẫn:} & Nguyễn Văn Sơn \\
+    \textbf{\color{hustnavy}Nhóm thực hiện:}       & Nhóm 12 \\
 \end{tabular}\par
 \endgroup
-\vspace{6mm}
-
-\begin{minipage}{120mm}
-    \centering
-    \textbf{Giảng viên hướng dẫn:} Nguyễn Văn Sơn\\[4pt]
-    \textbf{Nhóm thực hiện:} Nhóm 12
-\end{minipage}\par
 
 \vfill
-Hà Nội, tháng 12 năm 2026\par
+{\fontsize{12}{15}\selectfont\bfseries\color{hustnavy} Hà Nội, tháng 12 năm 2026\par}
+\vspace*{4mm}
 \end{titlepage}
 \restoregeometry

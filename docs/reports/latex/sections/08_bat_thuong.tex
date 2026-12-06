@@ -1,0 +1,58 @@
+\section{8. KIỂM TOÁN BẤT THƯỜNG DANH MỤC VÀ GIÁ BÁN (Nguyễn Tùng Dương — 20230024)}
+
+\needspace{4\baselineskip}
+\subsection{8.1. Mục tiêu và Phương pháp Kiểm toán Đa tầng theo Ngành hàng}
+
+Trên các sàn thương mại điện tử, điểm ngoại lai thống kê có thể mang hai bản chất hoàn toàn trái ngược: dữ liệu lỗi, sai danh mục cần loại bỏ hoặc dòng sản phẩm siêu cao cấp hợp lệ nhưng hiếm gặp cần giữ lại. Thực hiện kiểm toán trên toàn bộ \textbf{10.316 bản ghi} (tách riêng máy tính xách tay và điện thoại thông minh theo kết luận ở Phần 5), hệ thống hợp nhất \textbf{3 tầng kiểm toán} tuân thủ nguyên tắc chỉ gắn cờ, không xóa dòng gốc:
+
+\begin{enumerate}
+\item \textbf{Tầng 1 — Bộ quy tắc nghiệp vụ và miền vật lý (494 cờ):} Phát hiện các bản ghi có giá dưới ngưỡng sàn xác định ở Phần 5 (máy tính xách tay dưới 3 triệu VNĐ, điện thoại dưới 1 triệu VNĐ), máy tính để bàn Apple (iMac, Mac Studio, Mac mini, Mac Pro) bị xếp lẫn vào danh mục máy tính xách tay, kích thước màn hình vượt ngoài giới hạn vật lý (máy tính xách tay ngoài khoảng 10–20 inch, điện thoại ngoài khoảng 3–11 inch), ổ cứng máy tính xách tay dưới 32 GB và các trường hợp ngoại lệ còn sót dữ liệu sai kiểu ở trường thông số kỹ thuật.
+\item \textbf{Tầng 2 — Khoảng tứ phân vị thang logarit (Log-IQR — 156 cờ):} Tính trên thang ln(Giá bán) phân nhóm theo từng cặp \textit{(ngành hàng, thương hiệu)} đối với các hãng có từ \textbf{20 mẫu hợp lệ trở lên} (các hãng ít mẫu hơn không áp dụng bước này để tránh sai lệch thống kê), gắn cờ hai ngưỡng: \textbf{cần rà soát} (ngoài [Q\ensuremath{_1} \ensuremath{-} 1,5 \ensuremath{\times} IQR, Q\ensuremath{_3} + 1,5 \ensuremath{\times} IQR]) và \textbf{bất thường nghiêm trọng} (ngoài [Q\ensuremath{_1} \ensuremath{-} 3 \ensuremath{\times} IQR, Q\ensuremath{_3} + 3 \ensuremath{\times} IQR]).
+\item \textbf{Tầng 3 — Thuật toán rừng cô lập đa biến (Isolation Forest — 172 cờ):} Huấn luyện 300 cây quyết định ngẫu nhiên (tỷ lệ ngoại lai kỳ vọng 2\%, cố định hạt giống ngẫu nhiên 42) trên không gian kết hợp giá thang logarit, các thông số cấu hình đã xử lý khuyết và mật độ xuất hiện trong danh mục nhằm bắt các ca lệch tương quan giữa cấu hình và giá bán.
+\end{enumerate}
+\needspace{4\baselineskip}
+\subsection{8.2. Phân loại Ngữ nghĩa 4 Nhóm Hành động Quản trị}
+
+Hợp nhất kết quả từ cả 3 tầng (tổng 822 lượt gắn cờ đơn lẻ, trong đó có \textbf{102 bản ghi} được từ 2 tầng trở lên cùng phát hiện — gồm 97 bản ghi trùng 2 tầng và 5 bản ghi trùng cả 3 tầng), hệ thống khoanh vùng chính xác \textbf{715 bản ghi bất thường (6,93\% tổng danh mục)}, gồm \textbf{106} ca mức nghiêm trọng và \textbf{609} ca mức cần rà soát. Thay vì xóa cơ học toàn bộ, hệ thống áp dụng thứ tự ưu tiên ngữ nghĩa (tách lỗi danh mục và lỗi thông số trước, sau đó phân biệt máy cao cấp cấu hình tương xứng với các ca lệch giá bất thường) để phân rã thành \textbf{4 nhóm hành động quản trị} cụ thể (\textbf{Bảng 8.1} và \textbf{Hình 8.1}).
+
+\begingroup
+\fontsize{9.2}{11.5}\selectfont
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.26442\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.12179\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.21474\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.29647\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Nhóm bản chất bất thường & \bfseries Số bản ghi & \bfseries Tỷ trọng / 715 cờ & \bfseries Khuyến nghị hành động & \bfseries Ví dụ thực tế điển hình \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Nhóm bản chất bất thường & \bfseries Số bản ghi & \bfseries Tỷ trọng / 715 cờ & \bfseries Khuyến nghị hành động & \bfseries Ví dụ thực tế điển hình \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+\textbf{\textit{Nhiễu giá sàn hoặc sai danh mục}} & \textbf{401} & 56,08\% & \textit{Lọc bỏ trước khi mô hình hóa / chuyển đúng danh mục} & Điện thoại phổ thông 2G dưới 1 triệu, phụ kiện, iMac / Mac mini lẫn vào danh mục máy tính xách tay \\ \hline
+\rowcolor{tablerow}
+\textbf{\textit{Lệch tương quan cấu hình – giá}} & \textbf{156} & 21,82\% & \textit{Rà soát giá khuyến mãi / kiểm tra độ nhạy} & Cấu hình phổ thông nhưng lưu giá mở bán cũ quá cao hoặc xả kho quá sâu \\ \hline
+\textbf{\textit{Lỗi bóc tách thông số phần cứng}} & \textbf{93} & 13,01\% & \textit{Đối chiếu tiêu đề gốc để hiệu chỉnh lại thông số} & Nhận nhầm độ sáng 300 nits thành màn hình 300 inch, sai đơn vị ổ cứng \\ \hline
+\rowcolor{tablerow}
+\textbf{\textit{Siêu phẩm cao cấp hiếm nhưng hợp lệ}} & \textbf{65} & 9,09\% & \textit{Bắt buộc giữ lại kèm biến đổi thang logarit} & Máy trạm/chơi game RAM \ensuremath{\ge} 32 GB, SSD \ensuremath{\ge} 1 TB, RTX 4080/4090; điện thoại gập, bản siêu sang bộ nhớ lớn \\ \hline
+\textbf{Bình thường} & \textbf{9.601} & — & \textit{Không cần can thiệp} & Sản phẩm thuộc miền giá – cấu hình bình thường \\ \hline
+\end{longtable}
+\nopagebreak\vspace{-6pt}
+{\centering\small\itshape \textit{Bảng 8.1: Phân loại 715 bản ghi gắn cờ thành 4 nhóm hành động quản trị danh mục trên tổng 10.316 bản ghi.}\par}
+\vspace{6pt}
+\endgroup
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.44\textheight,keepaspectratio]{figures/fig_8_1.png}\par
+\vspace{4pt}
+{\small \textit{Hình 8.1: Phân bố} \textit{ln(Giá bán)} \textit{theo dung lượng RAM lắp đặt trên tập các mẫu có đầy đủ cả giá bán lẫn thông số RAM — gồm 3.757 máy tính xách tay và 3.507 điện thoại — cho thấy sự tách bạch giữa nhóm lỗi dưới sàn ở góc dưới trái và cụm siêu phẩm hợp lệ ở góc trên phải.}\par}
+\end{figure}
+
+\needspace{4\baselineskip}
+\subsection{8.3. Phối hợp Kiểm định Độ nhạy với Phân hệ Định giá \& Thẩm định}
+
+Kết quả thực nghiệm độ nhạy S5b tại Phần 10.2 chứng minh giá trị trực tiếp của việc phân loại ngữ nghĩa: nếu xóa cơ học toàn bộ 715 dòng gắn cờ mà không bảo vệ nhóm \textbf{65 siêu phẩm hợp lệ}, tập huấn luyện điện thoại sẽ mất tới \textbf{10/13 mẫu siêu cao cấp có giá từ 80 triệu VNĐ trở lên}. Hệ quả là sai số tuyệt đối trung bình trên toàn tập kiểm thử điện thoại xấu đi \textbf{11,90\%}, đặc biệt sai số riêng trên phân khúc từ 80 triệu trở lên tăng gấp đôi (từ \textbf{20,0 triệu} vọt lên \textbf{40,4 triệu VNĐ}).
+
+\textbf{Ý nghĩa công việc:} Phân hệ kiểm toán cung cấp công cụ rà soát danh mục có định hướng hành động rõ ràng cho đội ngũ vận hành tại \textbf{Thẻ 5}, đồng thời bảo vệ độ chính xác của mô hình định giá ở phân khúc cao cấp và đẩy cảnh báo trực tiếp lên phiếu thẩm định từng sản phẩm tại \textbf{Thẻ 4} khi phát hiện dấu hiệu sai thông số hoặc lệch giá bất thường.
+

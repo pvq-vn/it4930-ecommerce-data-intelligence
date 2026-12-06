@@ -1,0 +1,102 @@
+\section{7. KHAI PHÁ TIẾNG NÓI KHÁCH HÀNG TIẾNG VIỆT BẰNG NLP (Nguyễn Trịnh Minh Hiếu — 20235078)}
+
+\needspace{4\baselineskip}
+\subsection{7.1. Kiểm toán Tập đánh giá và Bài toán Lạm phát 5 sao}
+
+Phân hệ xử lý ngôn ngữ tự nhiên triển khai quy trình 6 bước liên hoàn để kiểm toán toàn bộ \textbf{15.805 đánh giá} theo nguyên tắc bảo toàn dữ liệu gốc: tách bạch \textbf{14.869 bình luận có văn bản hợp lệ (94,08\%)} và cách ly kiểm toán \textbf{936 bản ghi rỗng (5,92\%}, gồm \textbf{489} bản ghi của Viettel Store chỉ lưu số sao và 447 bản ghi không kèm văn bản tại 3 sàn còn lại — gồm 293 ở Thế Giới Di Động, 148 ở CellphoneS và 6 ở FPT Shop).
+
+Thống kê trên tập bình luận hợp lệ cho thấy hiện tượng \textbf{lạm phát đánh giá 5 sao} rất rõ rệt: \textbf{84,79\% (12.607 mẫu)} chấm 5 sao và \textbf{7,35\% (1.093 mẫu)} chấm 1 sao, kéo điểm trung bình toàn tập lên \textbf{4,56/5,0}. Đáng chú ý, quá trình kiểm toán phát hiện \textbf{118 trường hợp mâu thuẫn trực diện} giữa điểm sao và nội dung văn bản (như chấm 4–5 sao nhưng bình luận phàn nàn lỗi kỹ thuật, hoặc ngược lại). Khi ghép nối về cấp sản phẩm cha (\textbf{7.051 sản phẩm}), tỷ lệ sản phẩm chưa từng có bình luận văn bản chiếm tới \textbf{73,10\% (5.154 sản phẩm)} — đặt ra bài toán khởi động lạnh cần xử lý chặt chẽ trước khi đưa vào mô hình định giá.
+
+\needspace{4\baselineskip}
+\subsection{7.2. Tiền xử lý Tiếng Việt chuyên biệt cho miền Công nghệ}
+
+Quy trình tiền xử lý gồm \textbf{7 bước} thiết kế riêng cho bình luận thương mại điện tử tiếng Việt: (1) chuẩn hóa bảng mã Unicode NFC và chuyển chữ thường; (2) loại bỏ nhiễu cấu trúc (giải mã thực thể HTML, xóa thẻ HTML, đường dẫn URL, số điện thoại 10–11 chữ số và gộp dấu câu lặp); (3) ánh xạ biểu tượng cảm xúc sang thẻ cực tính (pos\_\allowbreak{}emoji / neg\_\allowbreak{}emoji thay vì xóa bỏ) và rút gọn ký tự kéo dài; (4) khử nhập nhằng theo ngữ cảnh cho 26 cụm viết tắt đa nghĩa chuyên miền (phân biệt "cam" là máy ảnh với màu cam, "bh" là bảo hành với bao giờ, "mh" là màn hình với đại từ mình); (5) mở rộng 79 quy tắc từ lóng, viết tắt phổ biến; (6) chuẩn hóa khoảng trắng và tách từ ghép tiếng Việt bằng underthesea (nối gạch dưới theo chuẩn PhoBERT); và (7) lọc từ dừng an toàn nhưng bảo toàn tuyệt đối danh sách trắng gồm từ phủ định và từ mang sắc thái cực tính (không, chẳng, chưa, kém) để giữ nguyên nghĩa phàn nàn.
+
+\needspace{4\baselineskip}
+\subsection{7.3. Phân loại Cảm xúc đa lớp: Baseline TF-IDF đối sánh PhoBERT}
+
+Tập \textbf{14.869} bình luận có văn bản được phân nhãn 3 lớp cảm xúc dựa trên điểm sao gốc (1–2 sao \ensuremath{\rightarrow} Tiêu cực, 3 sao \ensuremath{\rightarrow} Trung tính, 4–5 sao \ensuremath{\rightarrow} Tích cực) và chia phân tầng theo tỷ lệ 80/20, thu được tập kiểm thử độc lập gồm \textbf{2.974 bình luận}. \textbf{Bảng 7.1} và \textbf{Hình 7.1} tổng hợp kết quả đối sánh giữa 4 mô hình học máy cổ điển dùng đặc trưng TF-IDF với mô hình ngôn ngữ tiền huấn luyện tiếng Việt vinai/phobert-base-v2 được tinh chỉnh kèm trọng số lớp.
+
+\begingroup
+\fontsize{8.2}{10.2}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.21830\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.15249\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11717\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09470\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11878\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10273\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09791\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09791\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Mô hình phân loại cảm xúc & \bfseries Nhóm kiến trúc & \bfseries Accuracy & \bfseries Macro F1 & \bfseries Weighted F1 & \bfseries F1 (Tiêu cực) & \bfseries F1 (Trung tính) & \bfseries F1 (Tích cực) \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Mô hình phân loại cảm xúc & \bfseries Nhóm kiến trúc & \bfseries Accuracy & \bfseries Macro F1 & \bfseries Weighted F1 & \bfseries F1 (Tiêu cực) & \bfseries F1 (Trung tính) & \bfseries F1 (Tích cực) \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+TF-IDF + MultinomialNB (unweighted) & Học máy cổ điển & 0,9180 & 0,3415 & 0,8804 & 0,0671 & 0,0000 & 0,9573 \\ \hline
+\rowcolor{tablerow}
+TF-IDF + ComplementNB & Học máy cổ điển & 0,8638 & 0,5226 & 0,8856 & 0,4453 & 0,1867 & 0,9359 \\ \hline
+TF-IDF + Linear SVC (balanced) & Học máy cổ điển & \textbf{0,9257} & 0,5778 & 0,9227 & 0,5606 & 0,2032 & \textbf{0,9697} \\ \hline
+\rowcolor{tablerow}
+TF-IDF + Logistic Regression (balanced) & Học máy cổ điển & 0,8981 & 0,5901 & 0,9116 & 0,5623 & 0,2526 & 0,9556 \\ \hline
+\textbf{PhoBERT (}\textbf{\textit{vinai/phobert-base-v2}}\textbf{)} & \textbf{Transformer SOTA} & 0,9223 & \textbf{0,6491} & \textbf{0,9302} & \textbf{0,6316} & \textbf{0,3472} & 0,9686 \\ \hline
+\end{longtable}
+\endgroup
+
+\textit{Bảng 7.1: Kết quả đối sánh hiệu năng phân loại cảm xúc 3 lớp trên tập kiểm thử độc lập (2.974 bình luận).}
+
+Do dữ liệu mất cân bằng cực đoan (84,79\% mẫu 5 sao), chỉ số độ chính xác tổng thể dễ gây ngộ nhận: ngay cả mô hình MultinomialNB đạt độ chính xác \textbf{0,9180} nhưng hoàn toàn bỏ sót lớp Trung tính (F1 = \textbf{0,0000}) và chỉ đạt \textbf{0,0671} ở lớp Tiêu cực; tương tự Linear SVC nhỉnh hơn nhẹ về độ chính xác (\textbf{0,9257}) nhưng vẫn hụt sâu ở hai lớp thiểu số. Xét theo thước đo quyết định là \textbf{Macro F1}, \textbf{PhoBERT} dẫn đầu vượt trội với \textbf{0,6491} — tăng tương đối \textbf{+10,0\%} so với mô hình nền mạnh nhất là Hồi quy Logistic có cân bằng trọng số (\textbf{0,5901}), đồng thời nâng rõ rệt khả năng nhận diện phản hồi Tiêu cực (\textbf{0,6316}) và Trung tính (\textbf{0,3472}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.44\textheight,keepaspectratio]{figures/fig_7_1.png}\par
+\vspace{4pt}
+{\small \textit{Hình 7.1: So sánh hiệu năng phân loại cảm xúc tiếng Việt giữa PhoBERT và các mô hình cơ sở TF-IDF.}\par}
+\end{figure}
+
+\needspace{4\baselineskip}
+\subsection{7.4. Khai phá Chủ đề (LDA) và Phân tích Cảm xúc theo Khía cạnh (ABSA)}
+
+Mô hình chủ đề \textbf{LDA} (phân tách thành 5 chủ đề sau khi lọc từ dừng hội thoại tiếng Việt) cho thấy gần 1/5 lượng bình luận (\textbf{19,09\%}) thực chất bàn về \textit{Dịch vụ cửa hàng và Giao vận} chứ không phản ánh chất lượng phần cứng — bên cạnh bốn nhóm kỹ thuật là \textit{Hiệu năng} (\textbf{29,61\%}), \textit{Trải nghiệm dài ngày} (\textbf{18,74\%}), \textit{Màn hình và Máy ảnh} (\textbf{16,46\%}) cùng \textit{Pin và Sạc} (\textbf{16,11\%}).
+
+Để định vị chính xác từng điểm yếu sản phẩm, hệ thống phân tích cảm xúc theo khía cạnh (\textbf{ABSA}) nhận diện 5 khía cạnh cốt lõi trong từng bình luận rồi chấm sắc thái tương ứng (\textbf{Bảng 7.2} và \textbf{Hình 7.2}; lưu ý tỷ lệ đề cập tính trên tổng 14.869 bình luận và một bình luận có thể nhắc tới nhiều khía cạnh hoặc chỉ nhận xét chung chung).
+
+\begingroup
+\fontsize{8.2}{10.2}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.18803\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.09829\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.10256\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11538\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.11538\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.12393\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.25641\linewidth-2\tabcolsep-1.2\arrayrulewidth\relax}|}
+\hline
+\rowcolor{tablehead}
+\bfseries Khía cạnh sản phẩm (Aspect) & \bfseries Số lượt đề cập & \bfseries Tỷ lệ đề cập & \bfseries Tích cực (\%) & \bfseries Trung tính (\%) & \bfseries Tiêu cực (\%) & \bfseries Hàm ý nghiệp vụ \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tablehead}
+\bfseries Khía cạnh sản phẩm (Aspect) & \bfseries Số lượt đề cập & \bfseries Tỷ lệ đề cập & \bfseries Tích cực (\%) & \bfseries Trung tính (\%) & \bfseries Tiêu cực (\%) & \bfseries Hàm ý nghiệp vụ \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+\textbf{Dịch vụ \& Giao vận} & 3.806 & 25,60\% & \textbf{90,96\%} & 2,84\% & 6,20\% & Thế mạnh vận hành của 5 chuỗi chính hãng \\ \hline
+\rowcolor{tablerow}
+\textbf{Màn hình \& Thiết kế} & 2.811 & 18,91\% & \textbf{87,26\%} & 4,02\% & 8,72\% & Hài lòng cao nhờ phổ cập tấm nền OLED/viền mỏng \\ \hline
+\textbf{Pin \& Sạc} & 1.987 & 13,36\% & 77,50\% & 7,50\% & \textbf{15,00\%} & Phàn nàn tụt pin nhanh \& cắt giảm củ sạc đi kèm \\ \hline
+\rowcolor{tablerow}
+\textbf{Camera \& Âm thanh} & 1.067 & 7,18\% & 75,16\% & 6,94\% & \textbf{17,90\%} & Kỳ vọng ảnh đêm/video khắt khe hơn số MP quảng cáo \\ \hline
+\textbf{Hiệu năng \& Tản nhiệt} & 3.051 & 20,52\% & 75,09\% & 3,21\% & \textbf{21,70\%} & \textbf{Điểm đau số 1 thị trường (nóng máy, tụt xung, ồn quạt)} \\ \hline
+\end{longtable}
+\nopagebreak\vspace{-6pt}
+{\centering\small\itshape \textit{Bảng 7.2: Phân bố lượt đề cập và tỷ lệ sắc thái cảm xúc theo 5 khía cạnh sản phẩm (ABSA).}\par}
+\vspace{6pt}
+\endgroup
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth,height=0.44\textheight,keepaspectratio]{figures/fig_7_2.png}\par
+\vspace{4pt}
+{\small \textit{Hình 7.2: Ma trận phân bố sắc thái cảm xúc theo 5 khía cạnh kỹ thuật, nổi bật điểm yếu Hiệu năng và Tản nhiệt với 21,7\% phản hồi tiêu cực.}\par}
+\end{figure}
+
+\needspace{4\baselineskip}
+\subsection{7.5. Bàn giao Đặc trưng Cảm xúc Chống Rò Rỉ cho Mô hình Định giá}
+
+Từ kết quả phân tích văn bản, phân hệ tổng hợp \textbf{35 đặc trưng cấp sản phẩm cha} — bao gồm nhóm chỉ số tổng quan (cờ có dữ liệu đánh giá, số lượng bình luận hợp lệ, điểm cảm xúc trung bình, tỷ lệ tích cực, điểm cảm xúc ròng) và bộ chỉ số mật độ, sắc thái tách riêng cho từng khía cạnh kỹ thuật. Đối với \textbf{73,10\%} sản phẩm cha chưa có bình luận, giá trị cảm xúc tiên nghiệm theo thương hiệu được ước lượng \textbf{duy nhất trên tập huấn luyện} bên trong quy trình định giá ở Phần 9 nhằm triệt tiêu hoàn toàn nguy cơ rò rỉ dữ liệu.
+
+\textbf{Ý nghĩa công việc:} Phân hệ giúp người tiêu dùng nhận diện sớm các rủi ro sử dụng thực tế bị che khuất bởi tỷ lệ đánh giá 5 sao quá lớn (đặc biệt là 21,7\% phản ánh tiêu cực về hiệu năng và tản nhiệt hiển thị trực tiếp tại \textbf{Thẻ 3} và \textbf{Thẻ 4}), đồng thời cung cấp tín hiệu uy tín trải nghiệm giúp giảm sai số trên cả 3 mô hình định giá điện thoại và trên toàn bộ 6/6 mô hình ở nhóm sản phẩm có bình luận (thực nghiệm S4, Phần 10.2).
+
