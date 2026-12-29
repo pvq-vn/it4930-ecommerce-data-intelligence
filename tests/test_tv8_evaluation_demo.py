@@ -435,10 +435,13 @@ def test_light_and_dark_mode_css_and_altair_styling(monkeypatch):
     app_mod.render_theme_css(dark=False)
     light_css = emitted[-1]
     assert "--ds-bg: #F8FAFC;" in light_css
-    assert "--ds-ink: #152C47;" in light_css
+    assert "--ds-ink: #0F2340;" in light_css
     assert "color-scheme: light;" in light_css
     assert '[data-baseweb="select"] > div' in light_css
     assert '[data-testid="stDataFrame"], [data-testid="stJson"]' in light_css
+    assert '[data-testid="stMetricDelta"]' in light_css
+    assert '[data-testid="stAlertContainer"]' in light_css
+    assert "opacity: 1 !important;" in light_css
     assert "filter: invert(0.92)" in light_css
 
     monkeypatch.setattr(app_mod, "_is_native_dark", lambda: False)

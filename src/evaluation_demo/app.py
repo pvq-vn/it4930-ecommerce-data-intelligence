@@ -235,6 +235,11 @@ def render_theme_css(dark: bool) -> None:
             border-radius: .65rem;
             overflow: hidden;
           }
+          [data-testid="stMetricDelta"] {
+            background-color: #113026 !important;
+            color: #6EE7B7 !important;
+            border: 1px solid #1E5641;
+          }
             """
         )
         css = f"""
@@ -244,7 +249,7 @@ def render_theme_css(dark: bool) -> None:
             --ds-surface: #131E33;
             --ds-surface-alt: #1A2842;
             --ds-ink: #E2E8F0;
-            --ds-muted: #94A3B8;
+            --ds-muted: #CBD5E1;
             --ds-blue: #60A5FA;
             --ds-line: #273A58;
             --ds-banner-bg: linear-gradient(112deg, #101C32, #0F172A 60%, #0D262B);
@@ -255,8 +260,9 @@ def render_theme_css(dark: bool) -> None:
             background-color: var(--ds-bg) !important;
             color: var(--ds-ink) !important;
           }}
-          [data-testid="stHeader"] button, [data-testid="stHeader"] svg,
-          [data-testid="stTooltipHoverTarget"] svg {{
+          [data-testid="stHeader"] button, [data-testid="stHeader"] span, [data-testid="stHeader"] svg,
+          [data-testid="stTooltipHoverTarget"], [data-testid="stTooltipHoverTarget"] svg {{
+            opacity: 1 !important;
             color: var(--ds-muted) !important;
           }}
           .block-container {{ max-width: 1320px; }}
@@ -278,11 +284,18 @@ def render_theme_css(dark: bool) -> None:
           [data-testid="stToggle"] label, [data-testid="stToggle"] p {{
             color: var(--ds-ink) !important;
           }}
+          a {{ color: #60A5FA !important; }}
           [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
-          [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {{
+          [data-testid="stImageCaption"], [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {{
+            opacity: 1 !important;
             color: var(--ds-muted) !important;
           }}
           [data-testid="stMetricValue"], [data-testid="stMetricValue"] div {{ color: #F8FAFC !important; }}
+          [data-testid="stMetricDelta"] p, [data-testid="stMetricDelta"] div,
+          [data-testid="stMetricDelta"] span, [data-testid="stMetricDelta"] svg {{
+            color: inherit !important;
+            fill: currentColor !important;
+          }}
           [data-testid="stVerticalBlockBorderWrapper"], [data-testid="stExpander"],
           [data-testid="stMetric"], [data-testid="stForm"] {{
             background-color: var(--ds-surface);
@@ -298,6 +311,39 @@ def render_theme_css(dark: bool) -> None:
             background-color: var(--ds-surface) !important;
             color: var(--ds-ink) !important;
             border-color: var(--ds-line) !important;
+          }}
+          [data-testid="stExpander"] summary:hover {{
+            background-color: var(--ds-surface-alt) !important;
+          }}
+          [data-testid="stRadioOption"] > div > div:first-of-type {{
+            background-color: var(--ds-surface) !important;
+            border: 2px solid #64748B !important;
+          }}
+          [data-testid="stRadioOption"][data-selected="true"] > div > div:first-of-type {{
+            background-color: #3B82F6 !important;
+            border-color: #3B82F6 !important;
+          }}
+          [data-testid="stRadioOption"][data-selected="true"] > div > div:first-of-type > div {{
+            background-color: #FFFFFF !important;
+          }}
+          [data-testid="stCheckbox"] label:has(input[role="switch"]) > div:not([data-testid="stWidgetLabel"]) {{
+            background-color: #334155 !important;
+            border: 1px solid #475569 !important;
+          }}
+          [data-testid="stCheckbox"] label:has(input[role="switch"]) > div:not([data-testid="stWidgetLabel"]) > div {{
+            background-color: #F8FAFC !important;
+          }}
+          [data-testid="stCheckbox"] label:has(input[role="switch"]):has(input:checked) > div:not([data-testid="stWidgetLabel"]) {{
+            background-color: #3B82F6 !important;
+            border-color: #3B82F6 !important;
+          }}
+          [data-testid="stCheckbox"] label:not(:has(input[role="switch"])) > div:not([data-testid="stWidgetLabel"]) {{
+            background-color: var(--ds-surface) !important;
+            border: 1.5px solid #64748B !important;
+          }}
+          [data-testid="stCheckbox"] label:not(:has(input[role="switch"])):has(input:checked) > div:not([data-testid="stWidgetLabel"]) {{
+            background-color: #3B82F6 !important;
+            border-color: #3B82F6 !important;
           }}
           [data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="base-input"],
           [data-testid="stSelectbox"] [role="group"], [data-testid="stNumberInputContainer"],
@@ -342,14 +388,31 @@ def render_theme_css(dark: bool) -> None:
           [data-testid="stBaseButton-primary"] p, [data-testid="stBaseButton-primary"] span {{
             color: #FFFFFF !important;
           }}
-          [data-testid="stAlert"] {{
-            background-color: #16233A !important;
-            border: 1px solid var(--ds-line) !important;
+          [data-testid="stAlertContainer"] {{
+            background-color: #132540 !important;
+            border: 1px solid #2B4C7E !important;
             border-radius: .65rem;
-            color: var(--ds-ink) !important;
+            color: #E2E8F0 !important;
           }}
-          [data-testid="stAlert"] p, [data-testid="stAlert"] div, [data-testid="stAlert"] span {{
-            color: var(--ds-ink) !important;
+          [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {{
+            background-color: #0E2A22 !important;
+            border-color: #1E6B52 !important;
+            color: #D1FAE5 !important;
+          }}
+          [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) {{
+            background-color: #2D220D !important;
+            border-color: #785515 !important;
+            color: #FEF3C7 !important;
+          }}
+          [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) {{
+            background-color: #2E1419 !important;
+            border-color: #7F2330 !important;
+            color: #FEE2E2 !important;
+          }}
+          [data-testid="stAlertContainer"] p, [data-testid="stAlertContainer"] div,
+          [data-testid="stAlertContainer"] span, [data-testid="stAlertContainer"] li,
+          [data-testid="stAlertContainer"] strong {{
+            color: inherit !important;
           }}
           [data-testid="stImage"] img {{
             background-color: #FFFFFF;
@@ -362,7 +425,7 @@ def render_theme_css(dark: bool) -> None:
           [data-baseweb="tab-highlight"] {{ background-color: var(--ds-blue) !important; }}
           [role='tab'] {{ min-height: 44px; padding-inline: .65rem; color: var(--ds-muted) !important; }}
           [role='tab'] p {{ color: inherit !important; }}
-          [role='tab'][aria-selected='true'] {{ color: var(--ds-blue) !important; }}
+          [role='tab'][aria-selected='true'] {{ color: var(--ds-blue) !important; font-weight: 650; }}
           button:focus-visible, [role='tab']:focus-visible {{ outline: 2px solid var(--ds-blue); outline-offset: 2px; }}
           code {{ background-color: var(--ds-surface-alt) !important; color: #93C5FD !important; }}
           {df_invert}
@@ -373,15 +436,20 @@ def render_theme_css(dark: bool) -> None:
         df_invert = (
             """
           [data-testid="stDataFrame"], [data-testid="stJson"] {
-            filter: invert(0.92) hue-rotate(180deg) contrast(1.04);
+            filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
             border: 1px solid #CBD5E1;
             border-radius: .65rem;
             overflow: hidden;
           }
+          [data-testid="stMetricDelta"] {
+            background-color: #E6F4EC !important;
+            color: #0F5132 !important;
+            border: 1px solid #BBF7D0;
+          }
             """
             if native_dark
             else """
-          [data-testid="stDataFrame"] { border: 1px solid #E2E8F0; border-radius: .65rem; overflow: hidden; }
+          [data-testid="stDataFrame"] { border: 1px solid #CBD5E1; border-radius: .65rem; overflow: hidden; }
             """
         )
         css = f"""
@@ -390,8 +458,8 @@ def render_theme_css(dark: bool) -> None:
             --ds-bg: #F8FAFC;
             --ds-surface: #FFFFFF;
             --ds-surface-alt: #F1F5F9;
-            --ds-ink: #152C47;
-            --ds-muted: #475569;
+            --ds-ink: #0F2340;
+            --ds-muted: #334155;
             --ds-blue: #1E40AF;
             --ds-line: #CBD5E1;
             --ds-banner-bg: linear-gradient(112deg,#EFF6FF,#F8FAFC 60%,#EDF8F7);
@@ -402,9 +470,13 @@ def render_theme_css(dark: bool) -> None:
             background-color: var(--ds-bg) !important;
             color: var(--ds-ink) !important;
           }}
-          [data-testid="stHeader"] button, [data-testid="stHeader"] svg,
-          [data-testid="stTooltipHoverTarget"] svg {{
+          [data-testid="stHeader"] button, [data-testid="stHeader"] span, [data-testid="stHeader"] svg,
+          [data-testid="stTooltipHoverTarget"], [data-testid="stTooltipHoverTarget"] svg {{
+            opacity: 1 !important;
             color: #334155 !important;
+          }}
+          [data-testid="stTooltipHoverTarget"] svg {{
+            stroke: currentColor !important;
           }}
           .block-container {{ max-width: 1320px; }}
           .ds-banner {{
@@ -416,7 +488,7 @@ def render_theme_css(dark: bool) -> None:
             background: var(--ds-banner-bg);
           }}
           .ds-banner h1 {{ font-size: clamp(1.55rem,3.4vw,2.45rem); margin: .25rem 0; padding: 0; color: #0F2340 !important; }}
-          .ds-banner p {{ color: #3B5269 !important; font-size: .96rem; margin: .4rem 0 0; line-height: 1.5; }}
+          .ds-banner p {{ color: #1E3A5F !important; font-size: .96rem; margin: .4rem 0 0; line-height: 1.5; }}
           .ds-tag {{ color: var(--ds-blue) !important; font-size: .78rem; font-weight: 750; letter-spacing: .09em; }}
           h1, h2, h3, h4, h5, h6, p, li, label, [data-testid="stMarkdownContainer"],
           [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label,
@@ -425,12 +497,19 @@ def render_theme_css(dark: bool) -> None:
           [data-testid="stToggle"] label, [data-testid="stToggle"] p {{
             color: var(--ds-ink) !important;
           }}
+          a {{ color: #1D4ED8 !important; }}
           [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
-          [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {{
+          [data-testid="stImageCaption"], [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {{
+            opacity: 1 !important;
             color: var(--ds-muted) !important;
           }}
           [data-testid="stMetricValue"], [data-testid="stMetricValue"] div {{
             color: #0F172A !important;
+          }}
+          [data-testid="stMetricDelta"] p, [data-testid="stMetricDelta"] div,
+          [data-testid="stMetricDelta"] span, [data-testid="stMetricDelta"] svg {{
+            color: inherit !important;
+            fill: currentColor !important;
           }}
           [data-testid="stVerticalBlockBorderWrapper"], [data-testid="stExpander"],
           [data-testid="stMetric"], [data-testid="stForm"] {{
@@ -440,13 +519,46 @@ def render_theme_css(dark: bool) -> None:
           }}
           [data-testid="stMetric"] {{
             padding: .75rem .9rem;
-            border: 1px solid #E2E8F0;
+            border: 1px solid #CBD5E1;
           }}
           [data-testid="stExpander"] summary, [data-testid="stExpander"] details,
           [data-testid="stExpanderDetails"] {{
             background-color: var(--ds-surface) !important;
             color: var(--ds-ink) !important;
             border-color: var(--ds-line) !important;
+          }}
+          [data-testid="stExpander"] summary:hover {{
+            background-color: var(--ds-surface-alt) !important;
+          }}
+          [data-testid="stRadioOption"] > div > div:first-of-type {{
+            background-color: #FFFFFF !important;
+            border: 2px solid #64748B !important;
+          }}
+          [data-testid="stRadioOption"][data-selected="true"] > div > div:first-of-type {{
+            background-color: #1E40AF !important;
+            border-color: #1E40AF !important;
+          }}
+          [data-testid="stRadioOption"][data-selected="true"] > div > div:first-of-type > div {{
+            background-color: #FFFFFF !important;
+          }}
+          [data-testid="stCheckbox"] label:has(input[role="switch"]) > div:not([data-testid="stWidgetLabel"]) {{
+            background-color: #CBD5E1 !important;
+            border: 1px solid #94A3B8 !important;
+          }}
+          [data-testid="stCheckbox"] label:has(input[role="switch"]) > div:not([data-testid="stWidgetLabel"]) > div {{
+            background-color: #FFFFFF !important;
+          }}
+          [data-testid="stCheckbox"] label:has(input[role="switch"]):has(input:checked) > div:not([data-testid="stWidgetLabel"]) {{
+            background-color: #1E40AF !important;
+            border-color: #1E40AF !important;
+          }}
+          [data-testid="stCheckbox"] label:not(:has(input[role="switch"])) > div:not([data-testid="stWidgetLabel"]) {{
+            background-color: #FFFFFF !important;
+            border: 1.5px solid #64748B !important;
+          }}
+          [data-testid="stCheckbox"] label:not(:has(input[role="switch"])):has(input:checked) > div:not([data-testid="stWidgetLabel"]) {{
+            background-color: #1E40AF !important;
+            border-color: #1E40AF !important;
           }}
           [data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="base-input"],
           [data-testid="stSelectbox"] [role="group"], [data-testid="stNumberInputContainer"],
@@ -499,11 +611,30 @@ def render_theme_css(dark: bool) -> None:
             color: #FFFFFF !important;
           }}
           [data-testid="stAlertContainer"] {{
-            border: 1px solid #CBD5E1;
+            background-color: #EFF6FF !important;
+            border: 1px solid #93C5FD !important;
             border-radius: .65rem;
+            color: #1E3A8A !important;
           }}
-          [data-testid="stAlert"] p, [data-testid="stAlert"] div, [data-testid="stAlert"] span {{
-            color: var(--ds-ink) !important;
+          [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {{
+            background-color: #ECFDF5 !important;
+            border-color: #6EE7B7 !important;
+            color: #065F46 !important;
+          }}
+          [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) {{
+            background-color: #FFFBEB !important;
+            border-color: #FCD34D !important;
+            color: #78350F !important;
+          }}
+          [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) {{
+            background-color: #FEF2F2 !important;
+            border-color: #FCA5A5 !important;
+            color: #991B1B !important;
+          }}
+          [data-testid="stAlertContainer"] p, [data-testid="stAlertContainer"] div,
+          [data-testid="stAlertContainer"] span, [data-testid="stAlertContainer"] li,
+          [data-testid="stAlertContainer"] strong {{
+            color: inherit !important;
           }}
           [data-testid="stImage"] img {{
             background-color: #FFFFFF;
@@ -516,10 +647,10 @@ def render_theme_css(dark: bool) -> None:
           [data-baseweb="tab-highlight"] {{ background-color: var(--ds-blue) !important; }}
           [role='tab'] {{ min-height: 44px; padding-inline: .65rem; color: var(--ds-muted) !important; }}
           [role='tab'] p {{ color: inherit !important; }}
-          [role='tab'][aria-selected='true'] {{ color: var(--ds-blue) !important; }}
+          [role='tab'][aria-selected='true'] {{ color: var(--ds-blue) !important; font-weight: 650; }}
           [role='tab']:hover {{ color: var(--ds-blue) !important; }}
           button:focus-visible, [role='tab']:focus-visible {{ outline: 2px solid var(--ds-blue); outline-offset: 2px; }}
-          code {{ background-color: #E9EEF6 !important; color: #1E3A8A !important; }}
+          code {{ background-color: #E2E8F0 !important; color: #1E3A8A !important; }}
           {df_invert}
           @media (max-width:640px) {{ .block-container {{ padding: 1.1rem .9rem 2rem; }} }}
         </style>
